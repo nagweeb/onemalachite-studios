@@ -1,0 +1,263 @@
+---
+import Icon from './Icon.astro';
+import { theme, fmt } from '../data/site';
+import { url } from '../lib/url';
+import peaks from '../data/theme-peaks.json';
+
+interface Props {
+  id?: string;
+}
+const { id = 'theme' } = Astro.props;
+
+// Real waveform: peaks decoded from the MP3 itself (scripts in README, "Waveform").
+const bars = peaks.peaks.map((p) => Math.max(0.05, p));
+const W = bars.length * 4;
+const barsPath = bars.map((p, i) => `M${i * 4 + 1} ${24 - (p * 44) / 2}h2v${p * 44}h-2z`).join('');
+---
+
+<div class="tp" data-player data-state="idle" id={id}>
+  <audio preload="none" src={url(theme.src)} data-audio></audio>
+
+  <button class="tp__toggle" type="button" data-toggle aria-label={`Play ${theme.title}`}>
+    <span class="tp__i tp__i--play"><Icon name="play" size={18} /></span>
+    <span class="tp__i tp__i--pause"><Icon name="pause" size={18} /></span>
+    <span class="tp__spin" aria-hidden="true"></span>
+  </button>
+
+  <div class="tp__meta">
+    <p class="tp__status" data-status aria-live="polite">Studio theme</p>
+    <p class="tp__title">{theme.title}</p>
+  </div>
+
+  <div class="tp__wave">
+    <svg viewBox={`0 0 ${W} 48`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <clipPath id={`${id}-progress`}><rect data-progress x="0" y="0" width="0" height="48"></rect></clipPath>
+      </defs>
+      <path d={barsPath} fill="rgb(236 233 224 / .2)"></path>
+      <path d={barsPath} fill="var(--accent)" clip-path={`url(#${id}-progress)`}></path>
+    </svg>
+    <input
+      class="tp__seek"
+      type="range"
+      min="0"
+      max={Math.round(peaks.duration)}
+      step="1"
+      value="0"
+      data-seek
+      aria-label={`Seek in ${theme.title}`}
+      aria-valuetext={`0:00 of ${fmt(peaks.duration)}`}
+    />
+  </div>
+
+  <p class="tp__time tc"><span data-current>0:00</span> / <span data-duration>{fmt(peaks.duration)}</span></p>
+
+  <div class="tp__vol">
+    <button class="tp__mute" type="button" data-mute aria-label="Mute" aria-pressed="false">
+      <span class="tp__i tp__i--on"><Icon name="volume" size={18} /></span>
+      <span class="tp__i tp__i--off"><Icon name="mute" size={18} /></span>
+    </button>
+    <input class="tp__volume" type="range" min="0" max="1" step="0.05" value="0.9" data-volume aria-label="Volume" />
+  </div>
+</div>
+
+<style>
+  .tp {
+    display: grid;
+    grid-template-columns: auto minmax(0, 12rem) minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 20px 16px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--s1);
+  }
+
+  .tp__toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--text);
+    color: #0b0d0c;
+    transition:
+      background-color var(--fast) var(--ease),
+      transform var(--fast) var(--ease);
+  }
+
+  .tp__toggle:hover {
+    background: #fff;
+  }
+
+  .tp__toggle:active {
+    transform: scale(0.96);
+  }
+
+  .tp__i {
+    display: grid;
+    place-items: center;
+  }
+
+  .tp__i--play {
+    margin-left: 2px;
+  }
+
+  .tp__i--pause,
+  .tp__i--off {
+    display: none;
+  }
+
+  .tp[data-state='playing'] .tp__i--play {
+    display: none;
+  }
+
+  .tp[data-state='playing'] .tp__i--pause {
+    display: grid;
+  }
+
+  .tp__spin {
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    border-top-color: var(--accent);
+    opacity: 0;
+  }
+
+  .tp[data-state='loading'] .tp__spin {
+    opacity: 1;
+    animation: tp-spin 0.9s linear infinite;
+  }
+
+  @keyframes tp-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  .tp__meta {
+    min-width: 0;
+  }
+
+  .tp__status {
+    font-size: 0.8125rem;
+    color: var(--text-3);
+  }
+
+  .tp[data-state='playing'] .tp__status {
+    color: var(--accent);
+  }
+
+  .tp[data-state='error'] .tp__status {
+    color: var(--danger);
+  }
+
+  .tp__title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tp__wave {
+    position: relative;
+    height: 48px;
+  }
+
+  .tp__wave svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .tp__seek {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .tp__wave:has(.tp__seek:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  .tp__time {
+    min-width: 6.5rem;
+    text-align: right;
+  }
+
+  .tp__vol {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tp__mute {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-sm);
+    color: var(--text-2);
+  }
+
+  .tp__mute:hover {
+    color: var(--text);
+    background: var(--s3);
+  }
+
+  .tp__mute[aria-pressed='true'] .tp__i--on {
+    display: none;
+  }
+
+  .tp__mute[aria-pressed='true'] .tp__i--off {
+    display: grid;
+  }
+
+  .tp__volume {
+    width: 88px;
+    accent-color: var(--accent);
+  }
+
+  @media (max-width: 960px) {
+    .tp {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'toggle meta vol'
+        'wave wave wave'
+        'time time time';
+      gap: 12px 16px;
+    }
+
+    .tp__toggle {
+      grid-area: toggle;
+    }
+
+    .tp__meta {
+      grid-area: meta;
+    }
+
+    .tp__wave {
+      grid-area: wave;
+    }
+
+    .tp__time {
+      grid-area: time;
+      text-align: left;
+    }
+
+    .tp__vol {
+      grid-area: vol;
+    }
+
+    .tp__volume {
+      display: none;
+    }
+  }
+</style>

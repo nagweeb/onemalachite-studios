@@ -1,278 +1,268 @@
 ---
 import { Image } from 'astro:assets';
 import gem from '../assets/media/gem-emblem.webp';
-import { nav, studio } from '../data/site';
+import Icon from './Icon.astro';
+import { nav, studio, links } from '../data/site';
+import { url } from '../lib/url';
+
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
 ---
 
 <header class="hdr" data-header>
-  <div class="hdr__in">
-    <a class="brand" href="#top">
-      <Image src={gem} alt="" width={26} densities={[1, 2]} class="brand__gem" loading="eager" />
-      <span class="brand__word">
-        <span class="brand__name">OneMalachite</span>
-        <span class="brand__sub"><span class="sr-only">&nbsp;</span>Studios</span>
-      </span>
+  <div class="hdr__in wrap">
+    <a class="brand" href={url()}>
+      <Image src={gem} alt="" width={28} densities={[1, 2]} class="brand__gem" loading="eager" />
+      <span class="brand__name">OneMalachite<span class="brand__sub"><span class="sr-only">&nbsp;</span>Studios</span></span>
     </a>
 
-    <nav class="hdr__nav" aria-label="Main">
+    <nav class="nav" aria-label="Main">
       <ul>
-        {nav.map((n) => (
-          <li>
-            <a href={n.href} data-nav>{n.label}</a>
-          </li>
-        ))}
+        {
+          nav.map((n) => (
+            <li>
+              <a href={url(n.href)} aria-current={current === n.href ? 'page' : undefined}>
+                {n.label}
+              </a>
+            </li>
+          ))
+        }
       </ul>
     </nav>
 
-    <a class="btn btn--gold hdr__cta" href="#contact">Start a project</a>
+    <a class="btn btn--primary btn--sm hdr__cta" href={url('contact/')}>Start a project</a>
 
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-burger>
-      <span class="sr-only">Menu</span>
-      <span class="burger__l" aria-hidden="true"></span>
-      <span class="burger__l" aria-hidden="true"></span>
+      <span class="burger__lines" aria-hidden="true"><span></span><span></span></span>
+      <span class="burger__label" data-burger-label>Menu</span>
     </button>
+  </div>
+
+  <div class="menu" id="menu" data-menu hidden>
+    <nav class="menu__nav wrap" aria-label="Main">
+      <ul>
+        <li><a href={url()} aria-current={current === undefined ? 'page' : undefined}>Home</a></li>
+        {
+          nav.map((n) => (
+            <li>
+              <a href={url(n.href)} aria-current={current === n.href ? 'page' : undefined}>
+                {n.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="menu__foot">
+        <a class="btn btn--primary" href={url('contact/')}>Start a project</a>
+        <a class="menu__mail" href={`mailto:${studio.email}`}><Icon name="mail" />{studio.email}</a>
+        <a class="menu__mail" href={links.youtube} rel="noopener" target="_blank">YouTube<span class="sr-only"> (opens in a new tab)</span></a>
+      </div>
+    </nav>
   </div>
 </header>
 
-<div class="menu" id="menu" data-menu hidden>
-  <nav aria-label="Mobile">
-    <ol>
-      {nav.map((n, i) => (
-        <li style={`--i:${i}`}>
-          <a href={n.href} data-menu-link>
-            <span class="menu__n">{String(i + 1).padStart(2, '0')}</span>
-            {n.label}
-          </a>
-        </li>
-      ))}
-    </ol>
-  </nav>
-  <div class="menu__foot">
-    <a class="btn btn--solid" href="#contact" data-menu-link>Start a project</a>
-    <a class="menu__mail" href={`mailto:${studio.email}`}>{studio.email}</a>
-  </div>
-</div>
-
 <style>
   .hdr {
-    position: fixed;
-    inset: 0 0 auto 0;
-    z-index: 100;
+    position: sticky;
+    top: 0;
+    z-index: 50;
     height: var(--header-h);
-    transition:
-      background-color 0.5s var(--ease),
-      border-color 0.5s,
-      transform 0.5s var(--ease);
+    background: rgb(10 12 11 / 0.72);
+    backdrop-filter: saturate(1.2) blur(14px);
+    -webkit-backdrop-filter: saturate(1.2) blur(14px);
     border-bottom: 1px solid transparent;
+    transition:
+      border-color var(--mid) var(--ease),
+      background-color var(--mid) var(--ease);
   }
+
   .hdr.is-solid {
-    background: rgb(8 10 9 / 0.82);
-    backdrop-filter: blur(14px) saturate(1.2);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    border-color: var(--line);
+    background: rgb(10 12 11 / 0.9);
+    border-bottom-color: var(--line);
   }
+
   .hdr__in {
+    height: 100%;
     display: flex;
     align-items: center;
-    gap: 2rem;
-    height: 100%;
-    max-width: var(--max);
-    margin-inline: auto;
-    padding-inline: var(--pad);
+    gap: 32px;
   }
 
   .brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 0.7rem;
-    text-decoration: none;
+    gap: 12px;
     margin-right: auto;
-  }
-  .brand__gem {
-    width: 26px;
-    height: auto;
-    filter: drop-shadow(0 0 10px rgb(21 150 106 / 0.35));
-    transition: transform 0.8s var(--ease);
-  }
-  .brand:hover .brand__gem {
-    transform: rotate(-8deg) scale(1.06);
-  }
-  .brand__word {
-    display: flex;
-    flex-direction: column;
-    line-height: 1;
-  }
-  .brand__name {
-    font-family: var(--crest);
-    font-weight: 600;
-    font-size: 1.02rem;
-    letter-spacing: 0.06em;
-    color: var(--bone);
-  }
-  .brand__sub {
-    margin-top: 0.3rem;
-    font-size: 0.56rem;
-    font-weight: 700;
-    letter-spacing: 0.5em;
-    text-transform: uppercase;
-    color: var(--gold);
+    padding-block: 8px;
   }
 
-  .hdr__nav ul {
-    display: flex;
-    gap: clamp(1rem, 2vw, 2rem);
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .brand__gem {
+    width: 28px;
+    height: auto;
   }
-  .hdr__nav a {
+
+  .brand__name {
+    display: grid;
+    font-family: var(--brand);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .brand__sub {
+    margin-top: 4px;
+    font-family: var(--font);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .nav ul {
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav a {
     position: relative;
     display: block;
-    padding: 0.5rem 0;
-    font-size: 0.82rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    text-decoration: none;
-    color: var(--bone-dim);
-    transition: color 0.3s;
+    padding: 8px 12px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-2);
+    border-radius: var(--r-sm);
+    transition: color var(--fast) var(--ease);
   }
-  .hdr__nav a::after {
+
+  .nav a:hover {
+    color: var(--text);
+  }
+
+  .nav a[aria-current='page'] {
+    color: var(--text);
+  }
+
+  .nav a[aria-current='page']::after {
     content: '';
     position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: var(--gold);
-    translate: -50% 0;
-    opacity: 0;
-    transform: scale(0);
-    transition:
-      opacity 0.3s,
-      transform 0.4s var(--ease);
-  }
-  .hdr__nav a:hover,
-  .hdr__nav a[aria-current='true'] {
-    color: var(--bone);
-  }
-  .hdr__nav a[aria-current='true']::after {
-    opacity: 1;
-    transform: scale(1);
-  }
-  .hdr__cta {
-    --h: 2.6rem;
-    padding: 0 1.1rem;
-    font-size: 0.7rem;
+    left: 12px;
+    right: 12px;
+    bottom: 2px;
+    height: 1px;
+    background: var(--accent);
   }
 
   .burger {
     display: none;
-    position: relative;
-    width: 48px;
-    height: 48px;
-    margin-right: -12px;
-    border: 0;
-    background: none;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 4px 0 12px;
+    font-size: 0.9375rem;
+    font-weight: 500;
   }
-  .burger__l {
-    position: absolute;
-    left: 13px;
-    right: 13px;
+
+  .burger__lines {
+    display: grid;
+    gap: 6px;
+    width: 20px;
+  }
+
+  .burger__lines span {
     height: 1.5px;
-    background: var(--bone);
-    transition:
-      transform 0.45s var(--ease),
-      top 0.45s var(--ease);
+    background: currentColor;
+    transition: transform var(--mid) var(--ease);
   }
-  .burger__l:nth-of-type(2) {
-    top: 20px;
+
+  .burger[aria-expanded='true'] .burger__lines span:first-child {
+    transform: translateY(3.75px) rotate(45deg);
   }
-  .burger__l:nth-of-type(3) {
-    top: 27px;
-  }
-  .burger[aria-expanded='true'] .burger__l:nth-of-type(2) {
-    top: 24px;
-    transform: rotate(45deg);
-  }
-  .burger[aria-expanded='true'] .burger__l:nth-of-type(3) {
-    top: 24px;
-    transform: rotate(-45deg);
+
+  .burger[aria-expanded='true'] .burger__lines span:last-child {
+    transform: translateY(-3.75px) rotate(-45deg);
   }
 
   .menu {
     position: fixed;
-    inset: 0;
-    z-index: 90;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: calc(var(--header-h) + 2rem) var(--pad) 2rem;
-    background:
-      radial-gradient(120% 60% at 100% 0%, rgb(11 74 51 / 0.55), transparent 60%),
-      var(--obsidian);
-    opacity: 0;
-    transition: opacity 0.4s var(--ease);
+    inset: var(--header-h) 0 0;
+    z-index: 49;
     overflow-y: auto;
-  }
-  .menu[hidden] {
-    display: none;
-  }
-  .menu.is-open {
-    opacity: 1;
-  }
-  .menu ol {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .menu li {
-    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(-8px);
     transition:
-      opacity 0.6s var(--ease),
-      transform 0.6s var(--ease);
-    transition-delay: calc(var(--i) * 45ms + 80ms);
+      opacity var(--mid) var(--ease),
+      transform var(--mid) var(--ease);
   }
-  .menu.is-open li {
+
+  .menu.is-open {
     opacity: 1;
     transform: none;
   }
-  .menu li a {
+
+  .menu__nav {
     display: flex;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 0.85rem 0;
-    font-family: var(--serif);
-    font-size: clamp(2rem, 9vw, 3rem);
-    line-height: 1.1;
-    text-decoration: none;
-  }
-  .menu__n {
-    font-family: var(--sans);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    color: var(--gold);
-  }
-  .menu__foot {
-    display: grid;
-    gap: 1.25rem;
-    padding-top: 2rem;
-  }
-  .menu__mail {
-    color: var(--bone-dim);
-    font-size: 0.95rem;
+    flex-direction: column;
+    min-height: 100%;
+    padding-top: 24px;
   }
 
-  @media (max-width: 1080px) {
-    .hdr__nav,
+  .menu__nav ul {
+    border-top: 1px solid var(--line);
+  }
+
+  .menu__nav li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .menu__nav ul a {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    font-family: var(--display);
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .menu__nav ul a[aria-current='page'] {
+    color: var(--accent);
+  }
+
+  .menu__foot {
+    display: grid;
+    gap: 16px;
+    margin-top: auto;
+    padding-top: 40px;
+  }
+
+  .menu__mail {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--text-2);
+    word-break: break-all;
+  }
+
+  @media (max-width: 1023px) {
+    .nav,
     .hdr__cta {
       display: none;
     }
+
     .burger {
-      display: block;
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .brand__name {
+      font-size: 0.9375rem;
     }
   }
 </style>

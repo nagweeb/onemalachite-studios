@@ -1,0 +1,430 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import Icon from '../../components/Icon.astro';
+import { projects, about, studio, fmt, yt, type Project } from '../../data/site';
+import { url, absolute } from '../../lib/url';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, next: projects[(i + 1) % projects.length] } }));
+}
+
+interface Props {
+  p: Project;
+  next: Project;
+}
+const { p, next } = Astro.props;
+const site = Astro.site;
+const pageUrl = absolute(site, `work/${p.slug}/`);
+const isGame = p.categories.includes('games') && p.relation === 'Original studio production';
+
+// Full-size versions for the viewer
+const stills = await Promise.all(
+  (p.stills ?? []).map(async (s) => ({ ...s, full: (await getImage({ src: s.image, width: 1280, format: 'webp' })).src })),
+);
+const promo = isGame
+  ? await Promise.all(
+      [
+        { image: about.emblem, alt: about.emblemAlt },
+      ].map(async (s) => ({ ...s, full: (await getImage({ src: s.image, width: 1280, format: 'webp' })).src })),
+    )
+  : [];
+const ogImage = await getImage({ src: p.image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+
+const video = {
+  '@type': 'VideoObject',
+  name: p.video.title,
+  description: p.summary,
+  thumbnailUrl: `https://i.ytimg.com/vi/${p.video.id}/maxresdefault.jpg`,
+  uploadDate: p.video.date,
+  duration: `PT${p.video.seconds}S`,
+  embedUrl: `https://www.youtube-nocookie.com/embed/${p.video.id}`,
+  contentUrl: yt(p.video.id),
+};
+const work = {
+  '@type': isGame ? 'VideoGame' : 'CreativeWork',
+  '@id': `${pageUrl}#work`,
+  name: p.title,
+  url: pageUrl,
+  description: p.summary,
+  genre: p.medium,
+  dateCreated: String(p.year),
+  creator: { '@id': `${absolute(site)}#studio` },
+  ...(isGame ? { trailer: video } : { video }),
+};
+---
+
+<Base
+  title={`${p.title} | OneMalachite Studios`}
+  description={p.summary}
+  section="work/"
+  image={ogImage.src}
+  imageAlt={p.alt}
+  schema={[work]}
+  crumbs={[
+    ['Work', 'work/'],
+    [p.title, `work/${p.slug}/`],
+  ]}
+>
+  <article>
+    <header class="pj-head">
+      <div class="wrap pj-head__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href={url()}>Home</a></li>
+            <li><a href={url('work/')}>Work</a></li>
+            <li><span aria-current="page">{p.title}</span></li>
+          </ol>
+        </nav>
+        <p class="pj-line">
+          <span class="relation" data-own={p.relation !== 'Competition entry' && p.relation !== 'Contest entry' ? '' : undefined}>{p.relation}</span>
+          <span class="meta">{p.medium}, {p.year}</span>
+          {p.status && <span class="pj-status">{p.status}</span>}
+        </p>
+        <h1 class="display h1">{p.title}</h1>
+        <p class="lede">{p.summary}</p>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <button
+        class="pj-poster frame zoom"
+        type="button"
+        data-video={p.video.id}
+        data-title={p.video.title}
+        data-meta={`${p.relation} · ${p.role}`}
+      >
+        <Image src={p.image} alt={p.alt} widths={[640, 960, 1280]} sizes="(max-width: 1360px) 100vw, 1280px" loading="eager" fetchpriority="high" />
+        <span class="play"><Icon name="play" /> Watch <span class="tc">{fmt(p.video.seconds)}</span></span>
+      </button>
+    </div>
+
+    <div class="wrap pj-body">
+      <div class="prose pj-text">
+        {p.body.map((para) => <p>{para}</p>)}
+        {p.disclosure && <p class="pj-disclosure"><strong>How it was made.</strong> {p.disclosure}</p>}
+        <div class="pj-actions">
+          <button class="btn btn--primary" type="button" data-video={p.video.id} data-title={p.video.title} data-meta={`${p.relation} · ${p.role}`}>
+            <Icon name="play" /> Watch <span class="tc">{fmt(p.video.seconds)}</span>
+          </button>
+          {
+            p.external && (
+              <a class="btn btn--ghost" href={p.external.href} target="_blank" rel="noopener">
+                {p.external.label} <Icon name="external" />
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            )
+          }
+        </div>
+      </div>
+
+      <aside class="pj-facts" aria-label="Credits">
+        <dl>
+          <div><dt>Studio role</dt><dd>{p.role}</dd></div>
+          <div><dt>Contribution</dt><dd>{p.contribution.join(', ')}</dd></div>
+          {
+            p.credits.map((c) => (
+              <div>
+                <dt>{c.label}</dt>
+                <dd>
+                  {c.href ? (
+                    <a href={c.href} target="_blank" rel="noopener">
+                      {c.value}
+                      <span class="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    c.value
+                  )}
+                </dd>
+              </div>
+            ))
+          }
+          <div><dt>Runtime</dt><dd class="tc">{fmt(p.video.seconds)}</dd></div>
+        </dl>
+      </aside>
+    </div>
+
+    {
+      stills.length > 0 && (
+        <section class="wrap pj-gallery" aria-labelledby="stills-title">
+          <h2 id="stills-title" class="pj-h2">{isGame ? 'In-engine stills' : 'Stills'}</h2>
+          <ul class="gal" data-count={stills.length}>
+            {stills.map((s, i) => (
+              <li>
+                <button class="frame zoom gal__btn" type="button" data-image={s.full} data-title={s.alt} data-meta={`${p.title} · still ${i + 1} of ${stills.length}`} data-group="stills">
+                  <Image src={s.image} alt="" widths={[480, 800]} sizes="(max-width: 760px) 100vw, 50vw" />
+                  <span class="gal__zoom"><Icon name="expand" size={14} /></span>
+                  <span class="sr-only">View full size: {s.alt}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {isGame && <p class="meta">Captured from the official trailer. More will follow as development continues.</p>}
+        </section>
+      )
+    }
+
+    {
+      promo.length > 0 && (
+        <section class="wrap pj-gallery" aria-labelledby="promo-title">
+          <h2 id="promo-title" class="pj-h2">Promotional art</h2>
+          <ul class="gal gal--promo">
+            {promo.map((s, i) => (
+              <li>
+                <button class="frame zoom gal__btn" type="button" data-image={s.full} data-title={s.alt} data-meta={`Promotional art ${i + 1} of ${promo.length}`} data-group="promo">
+                  <Image src={s.image} alt="" widths={[480, 800]} sizes="(max-width: 760px) 100vw, 50vw" />
+                  <span class="gal__zoom"><Icon name="expand" size={14} /></span>
+                  <span class="sr-only">View full size: {s.alt}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <nav class="wrap pj-next" aria-label="Next project">
+      <a href={url(`work/${next.slug}/`)} class="pj-next__a">
+        <span class="meta">Next project</span>
+        <span class="display pj-next__t">{next.title} <Icon name="arrow" size={24} /></span>
+      </a>
+      <a class="link" href={url('work/')}>All work</a>
+    </nav>
+  </article>
+
+  <ContactBand
+    title={isGame ? 'Interested in the game, or in working together?' : 'Want this kind of work on your project?'}
+    body={`Write to ${studio.email}, use the project form, or book a call.`}
+  />
+</Base>
+
+<style>
+  .pj-head__in {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    padding-block: clamp(40px, 6vw, 88px) clamp(32px, 4vw, 56px);
+  }
+
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: var(--text-3);
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 8px;
+  }
+
+  .crumbs a {
+    color: var(--text-2);
+  }
+
+  .crumbs a:hover {
+    color: var(--text);
+  }
+
+  .pj-line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+  }
+
+  .pj-status {
+    font-size: 0.8125rem;
+    color: var(--accent);
+  }
+
+  .pj-head .h1 {
+    max-width: 16ch;
+  }
+
+  .pj-poster {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 78vh;
+    border-radius: var(--r-lg);
+    cursor: pointer;
+  }
+
+  .pj-poster .play {
+    left: 24px;
+    bottom: 24px;
+    height: 48px;
+    padding: 0 18px 0 16px;
+    font-size: 0.9375rem;
+  }
+
+  .pj-body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: clamp(40px, 6vw, 96px);
+    padding-block: clamp(48px, 6vw, 88px);
+  }
+
+  .pj-text p:first-child {
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2rem);
+    line-height: 1.25;
+  }
+
+  .pj-disclosure {
+    margin-top: 24px !important;
+    padding: 16px 20px;
+    border-left: 2px solid var(--accent);
+    background: var(--s1);
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+    font-size: 0.9375rem;
+  }
+
+  .pj-disclosure strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .pj-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .pj-actions .btn--primary .tc {
+    color: #4a504c;
+  }
+
+  .pj-facts dl {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  .pj-facts dl > div {
+    display: grid;
+    gap: 4px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pj-facts dt {
+    font-size: 0.8125rem;
+    color: var(--text-3);
+  }
+
+  .pj-facts dd {
+    color: var(--text);
+  }
+
+  .pj-facts dd a {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  .pj-facts dd a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .pj-facts dd.tc {
+    font-size: 0.9375rem;
+    color: var(--text);
+  }
+
+  .pj-gallery {
+    display: grid;
+    gap: 20px;
+    padding-bottom: clamp(48px, 6vw, 88px);
+  }
+
+  .pj-h2 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .gal {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .gal[data-count='1'] {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 880px;
+  }
+
+  .gal__btn {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    cursor: zoom-in;
+  }
+
+  .gal__zoom {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-sm);
+    background: rgb(10 12 11 / 0.75);
+    opacity: 0.8;
+    transition: opacity var(--fast) var(--ease);
+  }
+
+  .gal__btn:hover .gal__zoom {
+    opacity: 1;
+  }
+
+  .pj-next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px 32px;
+    padding-block: 40px clamp(56px, 7vw, 96px);
+    border-top: 1px solid var(--line);
+  }
+
+  .pj-next__a {
+    display: grid;
+    gap: 8px;
+  }
+
+  .pj-next__t {
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.75rem);
+    line-height: 1.1;
+    transition: color var(--fast) var(--ease);
+  }
+
+  .pj-next__a:hover .pj-next__t {
+    color: var(--accent);
+  }
+
+  @media (max-width: 860px) {
+    .pj-body {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .gal {
+      grid-template-columns: 1fr;
+    }
+
+    .pj-poster .play {
+      left: 12px;
+      bottom: 12px;
+      height: 40px;
+    }
+  }
+</style>

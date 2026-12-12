@@ -1,0 +1,322 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ContactBand from '../components/ContactBand.astro';
+import Icon from '../components/Icon.astro';
+import { about, credits, studio, links, fmt } from '../data/site';
+import { url } from '../lib/url';
+---
+
+<Base
+  title="Studio | OneMalachite Studios"
+  description="About Henry “Malachite” Busili, the Canadian composer, producer and audio engineer behind OneMalachite Studios: background, recognition and selected credits."
+  section="studio/"
+  crumbs={[['Studio', 'studio/']]}
+>
+  <header class="st-head">
+    <div class="wrap st-head__in">
+      <div class="st-head__copy">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href={url()}>Home</a></li>
+            <li><span aria-current="page">Studio</span></li>
+          </ol>
+        </nav>
+        <p class="eyebrow">The studio</p>
+        <h1 class="display h1">Henry “Malachite” Busili</h1>
+        <p class="lede">Founder of OneMalachite Studios. Composer, producer and certified audio engineer, who also writes, directs and edits.</p>
+        <ul class="roles" aria-label="Roles">
+          {about.roles.map((r) => <li>{r}</li>)}
+        </ul>
+      </div>
+      <div class="st-head__portrait frame">
+        <Image src={about.portrait} alt={about.portraitAlt} widths={[320, 386]} sizes="(max-width: 860px) 70vw, 360px" loading="eager" />
+      </div>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="bio-title">
+    <div class="wrap bio">
+      <h2 id="bio-title" class="display h2">Background</h2>
+      <div class="prose bio__text">
+        {about.bio.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section award" aria-labelledby="award-title">
+    <div class="wrap award__in">
+      <button
+        class="award__media frame zoom"
+        type="button"
+        data-video={about.award.speech.id}
+        data-title={about.award.speech.title}
+        data-meta={about.award.event}
+      >
+        <Image src={about.emblem} alt="" widths={[640, 960]} sizes="(max-width: 860px) 100vw, 50vw" />
+        <span class="play"><Icon name="play" /> Winner’s speech <span class="tc">{fmt(about.award.speech.seconds)}</span></span>
+      </button>
+      <div class="award__copy">
+        <p class="eyebrow">Recognition</p>
+        <h2 id="award-title" class="display h2">{about.award.title}</h2>
+        <p class="lede">{about.award.event}, for {about.award.work}.</p>
+        <div class="award__actions">
+          <a class="btn btn--ghost" href={url('work/orbital-periapsis/')}>Hear the winning score <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="credits" aria-labelledby="credits-title">
+    <div class="wrap">
+      <header class="head">
+        <div>
+          <h2 id="credits-title" class="display h2">Selected credits</h2>
+          <p class="muted">As listed on IMDb.</p>
+        </div>
+        <a class="link" href={links.imdb} target="_blank" rel="noopener">
+          Full list on IMDb <Icon name="external" size={14} /><span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </header>
+      <table class="cr">
+        <caption class="sr-only">Selected film and video credits</caption>
+        <thead>
+          <tr><th scope="col">Year</th><th scope="col">Title</th><th scope="col">Role</th></tr>
+        </thead>
+        <tbody>
+          {
+            credits.map((c) => (
+              <tr>
+                <td class="tc">{c.year}</td>
+                <th scope="row">
+                  {c.href ? <a href={url(c.href)}>{c.title}</a> : c.title}
+                  <span class="cr__type">{c.type}</span>
+                </th>
+                <td>{c.role}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section values" aria-labelledby="values-title">
+    <div class="wrap values__in">
+      <div>
+        <h2 id="values-title" class="display h2">{studio.motto}</h2>
+      </div>
+      <div class="prose">
+        <p>{studio.mission}</p>
+        <p>
+          Both lines come from the studio’s own site, and they explain why one studio makes scores, films and a game: different expressions
+          of the same calling.
+        </p>
+        <p class="values__tools">
+          <span class="meta">Tools:</span>
+          {about.tools.join(', ')}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <ContactBand />
+</Base>
+
+<style>
+  .st-head {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .st-head__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+    gap: clamp(32px, 6vw, 96px);
+    align-items: end;
+    padding-block: clamp(40px, 6vw, 88px);
+  }
+
+  .st-head__copy {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+
+  .st-head__portrait {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--r-lg);
+  }
+
+  .crumbs ol {
+    display: flex;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: var(--text-3);
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 8px;
+  }
+
+  .crumbs a {
+    color: var(--text-2);
+  }
+
+  .roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+
+  .roles li + li::before {
+    content: '·';
+    margin-right: 20px;
+    color: var(--text-3);
+  }
+
+  .bio {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(24px, 5vw, 80px);
+  }
+
+  .bio__text p {
+    font-size: 1.125rem;
+    line-height: 1.65;
+  }
+
+  .award {
+    background: var(--s1);
+  }
+
+  .award__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: center;
+  }
+
+  .award__media {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r-lg);
+  }
+
+  .award__copy {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+
+  .award__copy .h2 {
+    color: var(--accent);
+  }
+
+  .cr {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .cr th,
+  .cr td {
+    padding: 16px 16px 16px 0;
+    text-align: left;
+    vertical-align: baseline;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cr thead th {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-3);
+    border-bottom-color: var(--line-strong);
+  }
+
+  .cr tbody th {
+    font-weight: 600;
+  }
+
+  .cr tbody th a {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  .cr tbody th a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .cr__type {
+    margin-left: 10px;
+    font-weight: 400;
+    font-size: 0.8125rem;
+    color: var(--text-3);
+  }
+
+  .cr td:first-child {
+    width: 5rem;
+  }
+
+  .cr td:last-child {
+    color: var(--text-2);
+  }
+
+  .values__in {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(24px, 5vw, 80px);
+  }
+
+  .values__tools {
+    margin-top: 24px !important;
+    font-size: 0.9375rem;
+  }
+
+  @media (max-width: 860px) {
+    .st-head__in,
+    .bio,
+    .award__in,
+    .values__in {
+      grid-template-columns: 1fr;
+    }
+
+    .st-head__portrait {
+      max-width: 300px;
+      order: -1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .cr thead {
+      display: none;
+    }
+
+    .cr tr {
+      display: grid;
+      grid-template-columns: 4rem 1fr;
+      gap: 4px 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cr th,
+    .cr td {
+      padding: 0;
+      border: 0;
+    }
+
+    .cr td:last-child {
+      grid-column: 2;
+    }
+
+    .cr__type {
+      display: block;
+      margin: 2px 0 0;
+    }
+  }
+</style>

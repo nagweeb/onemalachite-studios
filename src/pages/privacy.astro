@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { studio } from '../data/site';
+
+const direct = (import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').length > 0;
+---
+
+<Base
+  title="Privacy | OneMalachite Studios"
+  description="What this site collects, which outside services it uses and when."
+  crumbs={[['Privacy', 'privacy/']]}
+>
+  <PageHead title="Privacy" lede="This site keeps no accounts, sets no cookies of its own and runs no analytics." crumbs={[['Privacy', 'privacy/']]} />
+  <section class="section">
+    <div class="wrap prose pv">
+      <h2>Videos</h2>
+      <p>
+        Videos are hosted on YouTube. Nothing from YouTube loads until you press play. The player then loads from youtube-nocookie.com, YouTube’s
+        privacy-enhanced mode, and YouTube’s own privacy policy applies to it.
+      </p>
+      <h2>Music</h2>
+      <p>The studio theme is served from this site. The composer and editor reels open on ReelCrafter, under its own policy.</p>
+      <h2>Contact form</h2>
+      {
+        direct ? (
+          <p>
+            When you send an inquiry, the details you enter go to {studio.email} through Formspree, which delivers the message. They are used
+            to reply to you.
+          </p>
+        ) : (
+          <p>
+            The form does not send anything itself. It writes your message into a draft in your own email app, addressed to {studio.email}, and
+            you decide whether to send it.
+          </p>
+        )
+      }
+      <h2>Booking</h2>
+      <p>Calls are booked on Calendly, which handles the details you give it under its own privacy policy.</p>
+      <h2>Questions</h2>
+      <p>Write to <a href={`mailto:${studio.email}`}>{studio.email}</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pv h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-top: 32px;
+    margin-bottom: 8px;
+  }
+
+  .pv h2:first-child {
+    margin-top: 0;
+  }
+
+  .pv p:first-child,
+  .pv p {
+    color: var(--text-2);
+    font-family: var(--font);
+    font-size: 1rem;
+  }
+
+  .pv a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

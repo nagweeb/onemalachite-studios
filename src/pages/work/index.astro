@@ -1,0 +1,170 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import Icon from '../../components/Icon.astro';
+import { projects, editorReelOnly, scores, links, fmt } from '../../data/site';
+import { url } from '../../lib/url';
+
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'games', label: 'Games' },
+  { id: 'film', label: 'Film' },
+  { id: 'music', label: 'Music' },
+];
+---
+
+<Base
+  title="Work | OneMalachite Studios"
+  description="Games, short films, concept trailers and scores from OneMalachite Studios, with the studio’s role on each one stated plainly."
+  section="work/"
+  crumbs={[['Work', 'work/']]}
+>
+  <PageHead
+    eyebrow="Work"
+    title="Games, films and scores"
+    lede="Each piece says how the studio was involved: an original production, a concept trailer, or a score written for a contest or competition."
+    crumbs={[['Work', 'work/']]}
+  />
+
+  <section class="section" aria-label="Projects">
+    <div class="wrap" data-work>
+      <fieldset class="seg">
+        <legend class="sr-only">Show</legend>
+        {
+          filters.map((f, i) => (
+            <label class="seg__opt">
+              <input type="radio" name="work-filter" value={f.id} checked={i === 0} data-work-filter />
+              <span>{f.label}</span>
+            </label>
+          ))
+        }
+      </fieldset>
+      <p class="sr-only" aria-live="polite" data-work-status></p>
+
+      <div class="grid">
+        {projects.map((p, i) => <WorkCard p={p} size={i === 0 ? 'lead' : 'normal'} headingLevel="h2" sizes={i === 0 ? '(max-width: 760px) 100vw, 1280px' : '(max-width: 760px) 100vw, 50vw'} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section more" aria-labelledby="more-title">
+    <div class="wrap more__in">
+      <div class="more__col">
+        <h2 id="more-title" class="display h3">More scores to picture</h2>
+        <p class="muted">
+          {scores.length} scores for films, trailers, games, a documentary and an ad parody, each playable with its picture.
+        </p>
+        <a class="btn btn--ghost" href={url('music/')}>Go to the listening room <Icon name="arrow" /></a>
+      </div>
+      <div class="more__col">
+        <h2 class="display h3">Also on the editor reel</h2>
+        <p class="muted">Two studio pieces that live only on ReelCrafter. Each link opens the full editor reel.</p>
+        <ul class="reelonly">
+          {
+            editorReelOnly.map((e) => (
+              <li>
+                <a href={links.editorReel} target="_blank" rel="noopener" class="reelonly__row">
+                  <span class="reelonly__thumb frame">
+                    <Image src={e.image} alt="" widths={[240]} sizes="120px" />
+                  </span>
+                  <span>
+                    <span class="reelonly__t">{e.title}</span>
+                    <span class="meta">{e.role} · on the editor reel</span>
+                  </span>
+                  <span class="tc">{fmt(e.seconds)}</span>
+                  <span class="sr-only">(opens the editor reel on ReelCrafter in a new tab)</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <ContactBand />
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(48px, 5vw, 72px) clamp(24px, 3vw, 40px);
+  }
+
+  .grid > :global(.wc--lead) {
+    grid-column: 1 / -1;
+  }
+
+  .grid > :global([hidden]) {
+    display: none;
+  }
+
+  .more {
+    background: var(--s1);
+  }
+
+  .more__in {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(40px, 6vw, 96px);
+  }
+
+  .more__col {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    justify-items: start;
+  }
+
+  .reelonly {
+    width: 100%;
+    border-top: 1px solid var(--line);
+  }
+
+  .reelonly li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .reelonly__row {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+  }
+
+  .reelonly__thumb {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r-sm);
+  }
+
+  .reelonly__t {
+    display: block;
+    font-weight: 600;
+  }
+
+  .reelonly__row:hover .reelonly__t {
+    color: var(--accent);
+  }
+
+  @media (max-width: 860px) {
+    .grid,
+    .more__in {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .reelonly__row {
+      grid-template-columns: 88px minmax(0, 1fr);
+    }
+
+    .reelonly__row .tc {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+// Malachite's concentric banding, drawn once at build time as contour lines.
+// Deterministic: the same stone every build.
+const rings = 34;
+const cx = 900;
+const cy = 260;
+const paths: { d: string; o: number; w: number }[] = [];
+for (let k = 0; k < rings; k++) {
+  const r = 18 + k * 15 + (k % 3) * 3;
+  const pts: string[] = [];
+  const steps = 96;
+  for (let i = 0; i <= steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    // Slow, layered wobble so bands drift like the mineral, not like a target
+    const wob = Math.sin(a * 3 + k * 0.35) * (4 + k * 0.6) + Math.sin(a * 5 - k * 0.2) * (2 + k * 0.25) + Math.cos(a * 2 + k * 0.5) * k * 0.8;
+    const rr = r + wob;
+    pts.push(`${(cx + Math.cos(a) * rr * 1.35).toFixed(1)},${(cy + Math.sin(a) * rr * 0.9).toFixed(1)}`);
+  }
+  paths.push({ d: `M${pts.join('L')}Z`, o: k % 4 === 0 ? 0.55 : k % 2 ? 0.18 : 0.3, w: k % 4 === 0 ? 1.4 : 0.9 });
+}
+---
+
+<svg class="banding" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  {paths.map((p) => <path d={p.d} fill="none" stroke="#2f9d6f" stroke-opacity={p.o} stroke-width={p.w} />)}
+</svg>

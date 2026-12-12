@@ -25,6 +25,9 @@ jobs:
       SITE_URL: https://${{ github.repository_owner }}.github.io
       BASE_PATH: /${{ github.event.repository.name }}
       INDEXABLE: 'false'
+      # Optional. A Formspree form URL saved as the repository variable FORM_ENDPOINT
+      # (Settings > Secrets and variables > Actions > Variables). Empty means the form opens an email draft instead.
+      PUBLIC_FORM_ENDPOINT: ${{ vars.FORM_ENDPOINT }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

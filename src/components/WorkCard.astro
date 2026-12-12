@@ -1,0 +1,135 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { fmt, type Project } from '../data/site';
+import { url } from '../lib/url';
+
+interface Props {
+  p: Project;
+  size?: 'lead' | 'normal';
+  headingLevel?: 'h2' | 'h3';
+  sizes?: string;
+}
+const { p, size = 'normal', headingLevel = 'h3', sizes = '(max-width: 760px) 100vw, 50vw' } = Astro.props;
+const H = headingLevel;
+const own = p.relation === 'Original studio production' || p.relation === 'Original short film' || p.relation === 'Concept trailer';
+---
+
+<article class:list={['wc', `wc--${size}`]} data-cats={p.categories.join(' ')}>
+  <a class="wc__media frame zoom" href={url(`work/${p.slug}/`)} tabindex="-1" aria-hidden="true">
+    <Image
+      src={p.image}
+      alt=""
+      widths={size === 'lead' ? [640, 960, 1280] : [480, 720, 960]}
+      sizes={sizes}
+      loading={size === 'lead' ? 'eager' : 'lazy'}
+    />
+  </a>
+  <div class="wc__body">
+    <p class="wc__line">
+      <span class="relation" data-own={own ? '' : undefined}>{p.relation}</span>
+      <span class="meta">{p.medium}, {p.year}</span>
+    </p>
+    <H class="wc__title"><a href={url(`work/${p.slug}/`)}>{p.title}</a></H>
+    <p class="wc__sum">{p.summary}</p>
+    <p class="wc__foot">
+      <span class="meta">{p.role}</span>
+      <button
+        class="wc__watch"
+        type="button"
+        data-video={p.video.id}
+        data-title={p.video.title}
+        data-meta={`${p.relation} · ${p.role}`}
+      >
+        <Icon name="play" size={12} /> Watch <span class="tc">{fmt(p.video.seconds)}</span>
+        <span class="sr-only">{p.video.title}</span>
+      </button>
+    </p>
+  </div>
+</article>
+
+<style>
+  .wc {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+  }
+
+  .wc__media {
+    display: block;
+    aspect-ratio: 16 / 9;
+  }
+
+  .wc--lead .wc__media {
+    aspect-ratio: 2 / 1;
+  }
+
+  .wc__body {
+    display: grid;
+    gap: 10px;
+  }
+
+  .wc__line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    align-items: center;
+  }
+
+  .wc__title {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(1.625rem, 1.3rem + 0.9vw, 2.125rem);
+    line-height: 1.1;
+  }
+
+  .wc--lead .wc__title {
+    font-size: clamp(2rem, 1.4rem + 1.8vw, 3rem);
+  }
+
+  .wc__title a {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size var(--mid) var(--ease);
+  }
+
+  .wc__title a:hover {
+    background-size: 100% 1px;
+  }
+
+  .wc__sum {
+    color: var(--text-2);
+    max-width: 36rem;
+    text-wrap: pretty;
+  }
+
+  .wc__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .wc__watch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 12px;
+    margin-right: -12px;
+    border-radius: var(--r-sm);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color var(--fast) var(--ease);
+  }
+
+  .wc__watch:hover {
+    background: var(--s3);
+  }
+</style>

@@ -1,0 +1,168 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { scoreFilters, fmt, type Score } from '../data/site';
+
+interface Props {
+  items: Score[];
+  group: string;
+  filters?: boolean;
+  label: string;
+}
+const { items, group, filters = false, label } = Astro.props;
+---
+
+<div class="sl" data-filterable={filters ? '' : undefined}>
+  {
+    filters && (
+      <fieldset class="seg">
+        <legend class="sr-only">Show scores for</legend>
+        {scoreFilters.map((f, i) => (
+          <label class="seg__opt">
+            <input type="radio" name={`${group}-filter`} value={f.id} data-kinds={f.kinds.join(',')} checked={i === 0} data-filter />
+            <span>{f.label}</span>
+          </label>
+        ))}
+      </fieldset>
+    )
+  }
+  <ul class="sl__list" aria-label={label}>
+    {
+      items.map((s) => (
+        <li id={`score-${s.id}`} data-kind={s.kind}>
+          <button
+            type="button"
+            class="sl__row"
+            data-video={s.id}
+            data-title={s.title}
+            data-meta={`${s.role} · ${s.context}`}
+            data-group={group}
+          >
+            <span class="sl__thumb frame">
+              <Image src={s.image} alt="" widths={[240, 480]} sizes="(max-width: 600px) 112px, 160px" />
+              <span class="sl__glyph"><Icon name="play" size={14} /></span>
+            </span>
+            <span class="sl__txt">
+              <span class="sl__t">{s.title}</span>
+              <span class="sl__c">{s.context}</span>
+            </span>
+            <span class="sl__role">{s.role}</span>
+            <span class="tc">{fmt(s.seconds)}</span>
+            <span class="sr-only">Play video</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  {filters && <p class="sr-only" aria-live="polite" data-filter-status />}
+</div>
+
+<style>
+  .sl__list {
+    border-top: 1px solid var(--line);
+  }
+
+  .sl__list li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sl__row {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr) minmax(0, 11rem) 3.5rem;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    padding: 16px 8px 16px 0;
+    text-align: left;
+    border-radius: var(--r-sm);
+    transition: background-color var(--fast) var(--ease);
+  }
+
+  .sl__row:hover {
+    background: var(--s1);
+  }
+
+  .sl__thumb {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r-sm);
+  }
+
+  .sl__glyph {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgb(10 12 11 / 0.8);
+    color: var(--text);
+    transition:
+      background-color var(--fast) var(--ease),
+      color var(--fast) var(--ease);
+  }
+
+  .sl__glyph :global(svg) {
+    margin-left: 2px;
+  }
+
+  .sl__row:hover .sl__glyph {
+    background: var(--text);
+    color: #0b0d0c;
+  }
+
+  .sl__txt {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .sl__t {
+    font-weight: 600;
+    font-size: 1.0625rem;
+  }
+
+  .sl__c {
+    font-size: 0.875rem;
+    color: var(--text-3);
+  }
+
+  .sl__role {
+    font-size: 0.875rem;
+    color: var(--text-2);
+  }
+
+  .sl__row .tc {
+    text-align: right;
+  }
+
+  li:target .sl__row {
+    background: var(--accent-soft);
+  }
+
+  @media (max-width: 760px) {
+    .sl__row {
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: 4px 16px;
+      align-items: start;
+    }
+
+    .sl__thumb {
+      grid-row: span 3;
+    }
+
+    .sl__role,
+    .sl__row .tc {
+      text-align: left;
+      font-size: 0.8125rem;
+    }
+
+    .sl__c {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+</style>

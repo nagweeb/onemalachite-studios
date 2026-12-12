@@ -1,351 +1,583 @@
 /**
- * Every fact on the site lives here, so updates don't touch the layout.
- * Sources are noted next to each block. Nothing here is invented: when a
- * detail couldn't be verified (release date, platforms, IMDb credits) it is left out.
+ * Every fact on the site lives in this file, so updates never touch the layout.
+ *
+ * Sources, checked December 2026:
+ *  - YouTube video descriptions on youtube.com/@OneMalachite (credits, contest names, collaborators)
+ *  - IMDb, nm16983274 (credits, biography)
+ *  - ReelCrafter composer and editor reels (track names and exact durations)
+ *  - onemalachite.com and linktr.ee/onemalachite (mission, motto, links)
+ * Nothing here is invented. When a detail could not be verified (release dates, platforms,
+ * prices, turnaround times) it is left out on purpose.
  */
 import type { ImageMetadata } from 'astro';
 
-import popStairs from '../assets/media/pop-temple-stairs.jpg';
 import popExterior from '../assets/media/pop-sanctuary-exterior.jpg';
+import popStairs from '../assets/media/pop-temple-stairs.jpg';
 import popTitle from '../assets/media/pop-title.jpg';
 import emblemScene from '../assets/media/studio-emblem-scene.jpg';
-import channelTrailer from '../assets/media/channel-trailer.jpg';
-import brandIntro from '../assets/media/brand-intro.jpg';
-import brightwater from '../assets/media/brightwater.jpg';
-import patterns from '../assets/media/patterns.jpg';
-import dreamsSamurai from '../assets/media/dreams-samurai.jpg';
-import adl from '../assets/media/adl-trailer.jpg';
+import samurai from '../assets/media/dreams-samurai.jpg';
+import brightwater from '../assets/media/brightwater-duel.jpg';
+import patterns from '../assets/media/patterns-window.jpg';
 import orbital from '../assets/media/orbital.jpg';
+import tethergeist from '../assets/media/tethergeist-world.jpg';
+import tethergeistTitle from '../assets/media/tethergeist.jpg';
+import tinyGarden from '../assets/media/tiny-garden.jpg';
+import rootbound from '../assets/media/rootbound.jpg';
+import adl from '../assets/media/adl-trailer.jpg';
 import closingTime from '../assets/media/closing-time.jpg';
 import grizzly from '../assets/media/grizzly-business.jpg';
 import mia from '../assets/media/mias-world.jpg';
 import greg from '../assets/media/greg-its-all-a-game.jpg';
 import journey from '../assets/media/composers-journey.jpg';
-import tethergeist from '../assets/media/tethergeist.jpg';
+import insects from '../assets/media/insect-kingdom.jpg';
+import binocular from '../assets/media/binocular-trick.jpg';
+import cowbell from '../assets/media/cowbell.jpg';
+import brokenMan from '../assets/media/broken-man.jpg';
+import stormCello from '../assets/media/storm-cello.jpg';
+import channelTrailer from '../assets/media/channel-trailer.jpg';
+import brandIntro from '../assets/media/brand-intro.jpg';
 import henry from '../assets/media/henry-busili.jpg';
+
+/* Studio ------------------------------------------------------------------------------ */
 
 export const studio = {
   name: 'OneMalachite Studios',
   short: 'OneMalachite',
   founder: 'Henry “Malachite” Busili',
   founderPlain: "Henry 'Malachite' Busili",
-  tagline: 'There Is Only OneMalachite.',
-  // From onemalachite.com and the trailer description
-  mission: 'Creating and innovating in pursuit of truth, purpose, and hope.',
-  motto: 'Many Expressions, One Calling',
+  tagline: 'There is only OneMalachite',
+  mission: 'Creating and innovating in pursuit of truth, purpose and hope.',
+  motto: 'Many expressions, one calling',
   email: 'malachite@onemalachite.com',
-  // The Stan booking page provided in the brief is deactivated ("under construction", HTTP 404, Dec 2026).
-  // Henry's YouTube descriptions link this Calendly consult instead; it is live (30 min, video call).
+  // The Stan page from the old site returns 404 ("under construction", December 2026).
+  // Every current YouTube description links this Calendly event: "Consult, 30 min, web conferencing".
+  // It shows no price, so the site does not call it free.
   booking: 'https://calendly.com/onemalachite/onemalachite-consult',
-  bookingLabel: 'Book a free 30-minute consult',
+  bookingLabel: 'Book a 30-minute call',
   officialSite: 'https://www.onemalachite.com',
 };
 
 export const links = {
   composerReel: 'https://play.reelcrafter.com/pket7e1dSMW673chNUs10w',
-  videoReel: 'https://play.reelcrafter.com/3rlDbG7NQyKM_6obz5j9Qg',
+  editorReel: 'https://play.reelcrafter.com/3rlDbG7NQyKM_6obz5j9Qg',
   imdb: 'https://www.imdb.com/name/nm16983274/',
-  linkedin: 'https://www.linkedin.com/in/onemalachite/',
+  linkedin: 'https://ca.linkedin.com/in/onemalachite',
   linktree: 'https://linktr.ee/onemalachite',
   youtube: 'https://www.youtube.com/@OneMalachite',
   youtubeSubscribe: 'https://www.youtube.com/@OneMalachite?sub_confirmation=1',
+  instagram: 'https://www.instagram.com/onemalachite/',
   paypal: 'https://paypal.me/formalachite',
   coffee: 'https://buymeacoffee.com/xf9pzvm8fjl',
 };
 
-export type SocialId = 'youtube' | 'instagram' | 'tiktok' | 'x' | 'linkedin' | 'twitch' | 'kick' | 'imdb';
-// All from linktr.ee/onemalachite
+export type SocialId = 'youtube' | 'instagram' | 'linkedin' | 'imdb' | 'x' | 'tiktok' | 'twitch' | 'kick';
+// Professional platforms first. The rest are reachable from Linktree.
 export const socials: { id: SocialId; label: string; href: string }[] = [
   { id: 'youtube', label: 'YouTube', href: links.youtube },
-  { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/onemalachite/' },
-  { id: 'tiktok', label: 'TikTok', href: 'https://www.tiktok.com/@onemalachite' },
-  { id: 'x', label: 'X', href: 'https://x.com/OneMalachite' },
-  { id: 'linkedin', label: 'LinkedIn', href: links.linkedin },
-  { id: 'twitch', label: 'Twitch', href: 'https://www.twitch.tv/onemalachite' },
-  { id: 'kick', label: 'Kick', href: 'https://kick.com/onemalachite' },
   { id: 'imdb', label: 'IMDb', href: links.imdb },
+  { id: 'linkedin', label: 'LinkedIn', href: links.linkedin },
+  { id: 'instagram', label: 'Instagram', href: links.instagram },
 ];
 
 export const nav = [
-  { href: '#purpose', label: 'Projects' },
-  { href: '#music', label: 'Music & Sound' },
-  { href: '#cinematics', label: 'Cinematics' },
-  { href: '#services', label: 'Services' },
-  { href: '#about', label: 'About' },
-  { href: '#contact', label: 'Contact' },
+  { href: 'work/', label: 'Work' },
+  { href: 'music/', label: 'Music' },
+  { href: 'services/', label: 'Services' },
+  { href: 'studio/', label: 'Studio' },
+  { href: 'contact/', label: 'Contact' },
 ];
+
+/* Shared types ------------------------------------------------------------------------- */
 
 export interface Video {
   id: string; // YouTube id
-  title: string;
   seconds: number;
-  date: string; // ISO upload date
+  date: string; // upload date, ISO
+}
+
+export interface Picture {
   image: ImageMetadata;
   alt: string;
 }
 
-// ---------------------------------------------------------------------------
-// The Price of Purpose (source: official trailer + its description, YouTube, 5 Dec 2026)
-export const purpose = {
-  title: 'The Price of Purpose',
-  logline: 'Many desire purpose. Few consider its cost.',
-  summary:
-    'A short, immersive 3D game experience built in Unreal Engine. Set in a mysterious ancient desert sanctuary, it explores the sacrifices, choices and challenges that come with pursuing purpose.',
-  question: 'Have you counted the cost?',
-  facts: [
-    { k: 'Studio', v: 'OneMalachite Studios' },
-    { k: 'Format', v: 'Short 3D game experience' },
-    { k: 'Engine', v: 'Unreal Engine' },
-    { k: 'Status', v: 'In development' },
-  ],
-  trailer: {
-    id: 'H_7C_fkEyTI',
-    title: 'The Price of Purpose · Official Game Trailer',
-    seconds: 66,
-    date: '2026-12-06',
-    image: popTitle,
-    alt: 'The Price of Purpose title card in carved gold lettering',
-  } satisfies Video,
-  stills: [
-    { image: popStairs, alt: 'Torch-lit stone stairs leading to the red doors of the desert sanctuary' },
-    { image: popExterior, alt: 'The ancient sanctuary half-buried in desert sand, seen from above' },
-    { image: popTitle, alt: 'The Price of Purpose title card' },
-    { image: emblemScene, alt: 'The OneMalachite Studios emblem rising over a dark mountain range, from the trailer opening' },
-  ],
-  credits: 'Desert assets: Realistic Desert Pack by DigitalTris Studio; water materials by tharlevfx (both CC BY 4.0).',
-};
+export const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+export const yt = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
-// ---------------------------------------------------------------------------
-// Music (source: Composer Reel on ReelCrafter; durations from the reel)
+/* Projects with their own page --------------------------------------------------------- */
+
+export type Category = 'games' | 'film' | 'music';
+// How the studio was involved. Shown on every piece of work so nothing reads as a commission when it wasn't.
+export type Relation =
+  | 'Original studio production'
+  | 'Original short film'
+  | 'Concept trailer'
+  | 'Competition entry'
+  | 'Contest entry';
+
+export interface Project extends Picture {
+  slug: string;
+  title: string;
+  year: number;
+  medium: string;
+  relation: Relation;
+  categories: Category[];
+  role: string;
+  summary: string;
+  body: string[];
+  contribution: string[];
+  credits: { label: string; value: string; href?: string }[];
+  video: Video & { title: string };
+  stills?: Picture[];
+  status?: string;
+  external?: { label: string; href: string };
+  disclosure?: string;
+}
+
+export const projects: Project[] = [
+  {
+    slug: 'the-price-of-purpose',
+    title: 'The Price of Purpose',
+    year: 2026,
+    medium: 'Game',
+    relation: 'Original studio production',
+    categories: ['games'],
+    role: 'Studio production',
+    status: 'In development',
+    summary:
+      'The studio’s debut game: a short, immersive 3D experience in Unreal Engine, set in an ancient desert sanctuary.',
+    body: [
+      'Many desire purpose. Few consider its cost.',
+      'The Price of Purpose is a short, immersive 3D game experience built in Unreal Engine. It explores the sacrifices, choices and challenges that come with pursuing purpose, inside a mysterious ancient desert sanctuary, and asks players a question that reaches past the game itself: have you counted the cost?',
+      'Its trailer, released in December 2026, marked the public launch of OneMalachite Studios. No release date or platforms have been announced.',
+    ],
+    contribution: ['Game development in Unreal Engine', 'Trailer'],
+    credits: [
+      { label: 'Developer', value: 'OneMalachite Studios' },
+      { label: 'Engine', value: 'Unreal Engine' },
+      { label: 'Status', value: 'In development, no release date announced' },
+      {
+        label: 'Desert assets',
+        value: 'Realistic Desert Pack by DigitalTris Studio, CC BY 4.0',
+        href: 'https://www.fab.com/listings/3d1ccab4-8a4c-470f-a5b8-4a91ca5040d1',
+      },
+      {
+        label: 'Water materials',
+        value: 'tharlevfx, CC BY 4.0',
+        href: 'https://www.fab.com/listings/063155ea-d9d2-4f29-b09f-33270b0bc861',
+      },
+      { label: 'License', value: 'Creative Commons Attribution 4.0', href: 'https://creativecommons.org/licenses/by/4.0/' },
+    ],
+    video: { id: 'H_7C_fkEyTI', seconds: 66, date: '2026-12-06', title: 'The Price of Purpose, official game trailer' },
+    image: popTitle,
+    alt: 'The Price of Purpose title card: the name carved in gold over the sanctuary doors',
+    stills: [
+      { image: popExterior, alt: 'The sanctuary half buried in sand, seen from above' },
+      { image: popStairs, alt: 'Torch-lit stairs climbing to the sanctuary’s red doors, flanked by two cat statues' },
+    ],
+    external: { label: 'Follow development on YouTube', href: links.youtubeSubscribe },
+  },
+  {
+    slug: 'visions-of-victory',
+    title: 'Visions of Victory',
+    year: 2024,
+    medium: 'Short film',
+    relation: 'Original short film',
+    categories: ['film', 'music'],
+    role: 'Writer, director, editor, composer',
+    summary:
+      'A warrior dreams his battles before they happen, so he walks into them at peace. Written, cut and scored by Henry Busili.',
+    body: [
+      'A warrior dreams his battles before they happen. When the time for combat comes he already knows the outcome, and enters with peace.',
+      'Visions of Victory (Yume Miro Hito) grew out of Henry’s love for Japanese culture and for The Last Samurai. He wrote, directed and edited it and composed the score, in the emotionally rich orchestral style of Hans Zimmer.',
+    ],
+    contribution: ['Script', 'Direction', 'Edit', 'Original score'],
+    credits: [
+      { label: 'Writer and director', value: 'Henry Busili' },
+      { label: 'Editor', value: 'Henry Busili' },
+      { label: 'Composer', value: 'Henry Busili' },
+      { label: 'Visuals', value: 'Made with RunwayML and Artlist stock footage' },
+    ],
+    disclosure: 'The visuals were generated with RunwayML and combined with Artlist stock footage. Story, edit and score are original.',
+    video: { id: 'LYuhuINIhrQ', seconds: 112, date: '2024-11-28', title: 'Visions of Victory' },
+    image: samurai,
+    alt: 'A lone samurai in blue mist, sword drawn',
+  },
+  {
+    slug: 'orbital-periapsis',
+    title: 'Periapsis, for Orbital',
+    year: 2025,
+    medium: 'Trailer score',
+    relation: 'Competition entry',
+    categories: ['music'],
+    role: 'Composer, mix',
+    summary:
+      'A sci-fi trailer score for the UJAM scoring contest. As “Periapsis” it won the Platinum Prize for Film/Game Music at the Carl Reinecke International Music Competition 2025.',
+    body: [
+      'Orbital is a science fiction film by Hashem Al-Ghaili. Henry scored its trailer for the UJAM Sci-Fi Trailer Scoring Contest in 2025, building tension and scale around the moody guitar textures of UJAM’s Virtual Guitarist CINEDREAM.',
+      'Under the title “Periapsis”, the score went on to win the Platinum Prize in the Film/Game Music category of the Carl Reinecke International Music Competition 2025.',
+    ],
+    contribution: ['Original score', 'Mix'],
+    credits: [
+      { label: 'Film', value: 'Orbital, by Hashem Al-Ghaili' },
+      { label: 'Contest', value: 'UJAM Sci-Fi Trailer Scoring Contest, 2025' },
+      { label: 'Recognition', value: 'Platinum Prize, Film/Game Music, Carl Reinecke International Music Competition 2025' },
+      { label: 'Composer', value: 'Henry Busili' },
+    ],
+    video: { id: 'q92B98F8OTw', seconds: 125, date: '2025-05-12', title: 'Orbital trailer, score by OneMalachite' },
+    image: orbital,
+    alt: 'A presenter aboard a space station with Earth in the window, from the Orbital trailer',
+  },
+  {
+    slug: 'brightwater',
+    title: 'Brightwater',
+    year: 2024,
+    medium: 'Concept trailer',
+    relation: 'Concept trailer',
+    categories: ['film'],
+    role: 'Writer, director, editor',
+    summary:
+      'A medieval fantasy proof of concept about destiny and the cost of being chosen: a boy hunted for who he is meant to become.',
+    body: [
+      'Brightwater: Hunt of Vecintus is a medieval fantasy concept trailer, a visual proof of concept for a story about destiny, identity and the cost of being chosen.',
+      'It follows the beginning of a young boy’s journey. He is pursued not for what he has done but for who he is meant to become.',
+    ],
+    contribution: ['Story', 'Direction', 'Edit'],
+    credits: [
+      { label: 'Writer, director, editor', value: 'Henry Busili' },
+      { label: 'Visuals', value: 'Made with RunwayML' },
+      { label: 'Narration and music', value: 'Licensed from Artlist' },
+    ],
+    disclosure: 'Visuals were generated with RunwayML. Narration and music are licensed from Artlist, not composed by the studio.',
+    video: { id: '-fWb4n-Yyzg', seconds: 80, date: '2024-11-19', title: 'Brightwater, concept trailer' },
+    image: brightwater,
+    alt: 'Two armoured knights crossing swords in white fog',
+  },
+  {
+    slug: 'patterns',
+    title: 'Patterns',
+    year: 2024,
+    medium: 'Concept trailer',
+    relation: 'Concept trailer',
+    categories: ['film'],
+    role: 'Writer, director, editor, producer',
+    summary:
+      'A personal concept film, based on a true story: a hard season, a divine experience, and the calling that followed.',
+    body: [
+      'Patterns is a deeply personal concept film project, based on a true story and told through a fictional lens.',
+      'After a difficult season of emotional fallout and personal vices, a divine experience changed everything. The trailer explores that moment, where chaos met grace and purpose began to emerge.',
+    ],
+    contribution: ['Story', 'Direction', 'Edit', 'Production'],
+    credits: [
+      { label: 'Writer, director, editor, producer', value: 'Henry Busili' },
+      { label: 'Footage and music', value: 'Licensed from Artlist' },
+    ],
+    disclosure: 'Footage and music are licensed from Artlist. The story, direction and edit are the studio’s.',
+    video: { id: 'xutKLf0-3kA', seconds: 90, date: '2024-11-08', title: 'Patterns, concept trailer' },
+    image: patterns,
+    alt: 'A woman sitting by a window in low light, from the Patterns trailer',
+  },
+  {
+    slug: 'tethergeist',
+    title: 'TetherGeist score',
+    year: 2025,
+    medium: 'Game music',
+    relation: 'Contest entry',
+    categories: ['games', 'music'],
+    role: 'Composer',
+    summary:
+      'An original score for O. and Co. Games’ atmospheric platformer, written for the Indie Game Music Contest.',
+    body: [
+      'TetherGeist is a mysterious, atmospheric game by O. and Co. Games. Henry wrote this score for it as his entry to the Indie Game Music Contest, aiming for tension, movement and recurring motifs that carry a sense of urgency, isolation and exploration.',
+      'The same contest produced a second, gentler score for Ao Norte’s cozy Tiny Garden, which you can hear on the music page.',
+    ],
+    contribution: ['Original game score'],
+    credits: [
+      { label: 'Game', value: 'TetherGeist, by O. and Co. Games', href: 'https://store.steampowered.com/app/2474430/TetherGeist/' },
+      { label: 'Contest', value: 'Indie Game Music Contest, 2025' },
+      { label: 'Composer', value: 'Henry Busili' },
+    ],
+    video: { id: '_Io7FHYI9ME', seconds: 232, date: '2025-05-01', title: 'TetherGeist, game score by OneMalachite' },
+    image: tethergeist,
+    alt: 'A pixel-art world of floating castles and trees, from TetherGeist',
+    stills: [{ image: tethergeistTitle, alt: 'The TetherGeist title screen' }],
+  },
+];
+
+export const project = (slug: string) => projects.find((p) => p.slug === slug)!;
+
+/* Hero: the studio's own productions, shown in turn ------------------------------------- */
+
+// Order matters: the first frame is the one people see on arrival. An image here overrides the project's own.
+export const heroReel = ([] as { slug: string; label: string; note: string; image?: ImageMetadata; alt?: string }[]).concat([
+  { slug: 'visions-of-victory', label: 'Visions of Victory', note: 'Short film, 2024' },
+  { slug: 'brightwater', label: 'Brightwater', note: 'Concept trailer, 2024' },
+  { slug: 'the-price-of-purpose', label: 'The Price of Purpose', note: 'Game, in development', image: popStairs, alt: 'Torch-lit stairs climbing to the red doors of the desert sanctuary, from The Price of Purpose' },
+  { slug: 'patterns', label: 'Patterns', note: 'Concept trailer, 2024' },
+]).map((h) => {
+  const p = project(h.slug);
+  return { ...h, project: p, image: h.image ?? p.image, alt: h.alt ?? p.alt };
+});
+
+/* Music ------------------------------------------------------------------------------- */
+
 export const theme = {
-  title: 'OneMalachite Theme',
-  note: 'The studio’s own theme, from onemalachite.com',
+  title: 'OneMalachite theme',
+  note: 'The studio’s own theme, as heard on onemalachite.com',
   src: 'audio/onemalachite-theme.mp3',
 };
 
-export type Mood = 'Score' | 'Sync';
-export const composerReel: { title: string; mood: string; seconds: number; kind: Mood }[] = [
-  { title: 'Action / Drama Score', mood: 'Intense & orchestral', seconds: 47, kind: 'Score' },
-  { title: 'Love Score', mood: 'Elegant & joyful', seconds: 70, kind: 'Score' },
-  { title: 'Sci-Fi Score', mood: 'Futuristic & atmospheric', seconds: 127, kind: 'Score' },
-  { title: 'Sadness Score', mood: 'Painful & reflective', seconds: 82, kind: 'Score' },
-  { title: 'Anime Score', mood: 'Beautiful & hopeful', seconds: 113, kind: 'Score' },
-  { title: 'Fantasy Score', mood: 'Mysterious & grand', seconds: 110, kind: 'Score' },
-  { title: 'Suspense / Thriller Score', mood: 'Dark & tense', seconds: 40, kind: 'Score' },
-  { title: 'Audio Brand Logo', mood: 'Cinematic brand mnemonic', seconds: 15, kind: 'Sync' },
-  { title: 'Cinematic Sci-Fi', mood: 'Trailer music', seconds: 125, kind: 'Sync' },
-  { title: 'Game Trailer', mood: 'Synced score', seconds: 69, kind: 'Sync' },
-  { title: 'Commercial Sync', mood: 'Quirky score', seconds: 45, kind: 'Sync' },
-  { title: 'Suspense / Thriller', mood: 'Film score to picture', seconds: 39, kind: 'Sync' },
-  { title: 'In-Game Adaptive Score', mood: 'Tethergeist demo', seconds: 232, kind: 'Sync' },
-  { title: 'Plugin Trailer', mood: 'Synced score', seconds: 66, kind: 'Sync' },
-];
-
-// Scores to picture, all on the OneMalachite YouTube channel (descriptions checked for each)
-export const scoredToPicture: (Video & { context: string })[] = [
-  {
-    id: 'pew4hcRrVrI',
-    title: 'Activities of Daily Living',
-    context: 'Trailer score · The Cue Tube competition',
-    seconds: 67,
-    date: '2025-07-14',
-    image: adl,
-    alt: 'An elderly man in close-up, from the Activities of Daily Living trailer',
-  },
-  {
-    id: 'q92B98F8OTw',
-    title: 'Orbital',
-    context: 'Sci-fi trailer score · UJAM contest entry. Film by Hashem Al-Ghaili',
-    seconds: 125,
-    date: '2025-05-12',
-    image: orbital,
-    alt: 'A presenter aboard a space station with Earth through the window, from the Orbital trailer',
-  },
-  {
-    id: 'MIpzjQg69eA',
-    title: 'Closing Time',
-    context: 'Indie Film Contest score. Film by Tané Hopper',
-    seconds: 199,
-    date: '2025-07-31',
-    image: closingTime,
-    alt: 'A woman on a night street, from the short film Closing Time',
-  },
-  {
-    id: 'yic06KZyyUY',
-    title: 'Grizzly Business',
-    context: 'Indie Film Contest score. Film by Kyle Nelson',
-    seconds: 235,
-    date: '2025-07-31',
-    image: grizzly,
-    alt: 'An animated bear at a cluttered desk, from Grizzly Business',
-  },
-  {
-    id: 'RwjOhNkF8lU',
-    title: 'Mia’s World',
-    context: 'Anime trailer score · The Cue Tube competition',
-    seconds: 116,
-    date: '2025-05-14',
-    image: mia,
-    alt: 'Anime artwork of a traveller at a glowing portal',
-  },
-  {
-    id: 'aaL0OOXuA-4',
-    title: 'Greg, It’s All A Game',
-    context: 'Comedy score & sound design · The Cue Tube competition',
-    seconds: 113,
-    date: '2025-06-14',
-    image: greg,
-    alt: 'Title artwork for Greg It’s All A Game',
-  },
-  {
-    id: 'eZ7A0j2S0jE',
-    title: 'The Composer’s Journey',
-    context: 'Orchestral Tools competition. Berlin Free Orchestra only',
-    seconds: 103,
-    date: '2025-06-11',
-    image: journey,
-    alt: 'Illustration of a composer writing in a sunlit forest',
-  },
-];
-
-// ---------------------------------------------------------------------------
-// Cinematics (source: Video Editor Reel on ReelCrafter + YouTube)
-export type FilmKind = 'Original short film' | 'Concept trailer' | 'Studio piece';
-export interface Film {
+export type ScoreKind = 'Film' | 'Trailer' | 'Game' | 'Documentary' | 'Commercial' | 'Arrangement';
+export interface Score extends Video, Picture {
   title: string;
-  kind: FilmKind;
-  roles: string;
-  seconds: number;
-  image: ImageMetadata;
-  alt: string;
-  note?: string;
-  youtube?: string; // playable in place when it's on YouTube
+  kind: ScoreKind;
+  context: string; // contest or commission, and who made the picture
+  role: string;
 }
-export const films: Film[] = [
+
+// Every score here is on the OneMalachite YouTube channel, credits taken from its description.
+export const scores: Score[] = [
   {
-    title: 'Visions of Victory: A Dreamer’s Journey',
-    kind: 'Original short film',
-    roles: 'Writer · Director · Editor · Composer',
-    seconds: 112,
-    image: dreamsSamurai,
-    alt: 'A lone samurai silhouetted in blue mist with a drawn sword',
-    note: 'A warrior who dreams his battles before they happen, and so walks into them at peace. Visuals made with RunwayML and Artlist stock footage; score after Hans Zimmer.',
-    youtube: 'LYuhuINIhrQ',
+    id: 'q92B98F8OTw', title: 'Orbital', kind: 'Trailer', seconds: 125, date: '2025-05-12',
+    context: 'UJAM Sci-Fi Trailer Scoring Contest. Film by Hashem Al-Ghaili. Won Platinum at the Carl Reinecke competition as “Periapsis”',
+    role: 'Score, mix', image: orbital, alt: 'Space station interior from the Orbital trailer',
   },
   {
-    title: 'Brightwater',
-    kind: 'Concept trailer',
-    roles: 'Video editing',
-    seconds: 79,
-    image: brightwater,
-    alt: 'Riders with swords charging through blue fog',
+    id: 'pew4hcRrVrI', title: 'Activities of Daily Living', kind: 'Trailer', seconds: 67, date: '2025-07-14',
+    context: 'The Cue Tube competition', role: 'Trailer score', image: adl, alt: 'An elderly man in close-up',
   },
   {
-    title: 'Patterns',
-    kind: 'Concept trailer',
-    roles: 'Video editing',
-    seconds: 90,
-    image: patterns,
-    alt: 'Shafts of orange light falling between dark columns',
+    id: '_Io7FHYI9ME', title: 'TetherGeist', kind: 'Game', seconds: 232, date: '2025-05-01',
+    context: 'Indie Game Music Contest. Game by O. and Co. Games', role: 'Game score', image: tethergeist, alt: 'Pixel-art castles from TetherGeist',
   },
   {
-    title: 'OneMalachite Channel Trailer',
-    kind: 'Studio piece',
-    roles: 'Video editing',
-    seconds: 62,
-    image: channelTrailer,
-    alt: 'Coins and banknotes scattered on a dark table',
+    id: 'zibmHz_ooYQ', title: 'Tiny Garden', kind: 'Game', seconds: 209, date: '2025-05-01',
+    context: 'Indie Game Music Contest. Game by Ao Norte', role: 'Game score', image: tinyGarden, alt: 'A tiny garden inside a compact, from Tiny Garden',
   },
   {
-    title: 'OneMalachite Brand Intro',
-    kind: 'Studio piece',
-    roles: 'Live-action editing',
-    seconds: 34,
-    image: brandIntro,
-    alt: 'A figure walking on still water at sunset',
+    id: 'cig-5ZZOfGY', title: 'Rootbound', kind: 'Game', seconds: 69, date: '2025-04-12',
+    context: 'Trailer rescore competition. Game by Brainlag Games, original score by Marika Schanz', role: 'Score, sound design', image: rootbound, alt: 'Glowing crystals in a dark forest, from the Rootbound trailer',
+  },
+  {
+    id: 'MIpzjQg69eA', title: 'Closing Time', kind: 'Film', seconds: 199, date: '2025-07-31',
+    context: 'Indie Film Contest. Film by Tané Hopper', role: 'Film score', image: closingTime, alt: 'A woman on a night street',
+  },
+  {
+    id: 'yic06KZyyUY', title: 'Grizzly Business', kind: 'Film', seconds: 235, date: '2025-07-31',
+    context: 'Indie Film Contest. Film by Kyle Nelson', role: 'Film score', image: grizzly, alt: 'An animated bear at a cluttered desk',
+  },
+  {
+    id: 'UbmQZcIEc-Y', title: 'Binocular Trick', kind: 'Film', seconds: 39, date: '2025-04-13',
+    context: 'AirWiggles Film Audio Face-Off. Film by Spencer Zimmerman', role: 'Suspense score', image: binocular, alt: 'A frightened woman in the dark',
+  },
+  {
+    id: 'RwjOhNkF8lU', title: 'Mia’s World', kind: 'Trailer', seconds: 116, date: '2025-05-14',
+    context: 'The Cue Tube competition', role: 'Anime trailer score', image: mia, alt: 'An anime girl with an umbrella on a rainy neon street',
+  },
+  {
+    id: '3QuWR5tMN8s', title: 'Storm Cello trailer', kind: 'Trailer', seconds: 66, date: '2025-03-02',
+    context: 'The Crow Hill Company competition, for Storm Cello with Tina Guo', role: 'Trailer rescore', image: stormCello, alt: 'A cellist silhouetted in orange light',
+  },
+  {
+    id: '8dzxWn2oHjw', title: 'The Insect Kingdom', kind: 'Documentary', seconds: 146, date: '2025-04-14',
+    context: 'The Cue Tube competition', role: 'Documentary score', image: insects, alt: 'A metallic green beetle on white flowers',
+  },
+  {
+    id: 'aaL0OOXuA-4', title: 'Greg, It’s All A Game', kind: 'Film', seconds: 113, date: '2025-06-14',
+    context: 'The Cue Tube competition', role: 'Comedy score, sound design', image: greg, alt: 'A smiling man in a suit in front of office towers',
+  },
+  {
+    id: '-XzmK7sUBjE', title: 'Oops! All Cowbell', kind: 'Commercial', seconds: 45, date: '2025-04-22',
+    context: 'Soundiron Creator Challenge, a 90s cereal ad parody', role: 'Commercial score', image: cowbell, alt: 'Two children at a breakfast table',
+  },
+  {
+    id: 'eZ7A0j2S0jE', title: 'The Composer’s Journey', kind: 'Arrangement', seconds: 103, date: '2025-06-11',
+    context: 'Orchestral Tools competition, using only Berlin Free Orchestra', role: 'Orchestral piece', image: journey, alt: 'A young woman reading a book',
+  },
+  {
+    id: 'QL8ivG-0K34', title: 'A Broken Man, reimagined', kind: 'Arrangement', seconds: 51, date: '2025-04-25',
+    context: 'Spitfire Audio × Dream Theater competition', role: 'Orchestral arrangement', image: brokenMan, alt: 'A soldier in a misty battlefield',
+  },
+];
+export const score = (id: string) => scores.find((s) => s.id === id)!;
+
+export const scoreFilters: { id: string; label: string; kinds: ScoreKind[] }[] = [
+  { id: 'all', label: 'All', kinds: [] },
+  { id: 'film', label: 'Film and trailer', kinds: ['Film', 'Trailer'] },
+  { id: 'game', label: 'Games', kinds: ['Game'] },
+  { id: 'other', label: 'Documentary, ad, concert', kinds: ['Documentary', 'Commercial', 'Arrangement'] },
+];
+
+// The composer reel on ReelCrafter (names and durations from the reel itself).
+// ReelCrafter offers no embed and no per-track links, and downloads are off, so the reel is linked once.
+// Where the same cue is on YouTube with its picture, it is linked to that video instead.
+export const composerReel: { title: string; mood: string; seconds: number; video?: string }[] = [
+  { title: 'Action / drama score', mood: 'Intense, orchestral', seconds: 47 },
+  { title: 'Love score', mood: 'Elegant, joyful', seconds: 70 },
+  { title: 'Sci-fi score', mood: 'Futuristic, atmospheric', seconds: 127 },
+  { title: 'Sadness score', mood: 'Painful, reflective', seconds: 82 },
+  { title: 'Anime score', mood: 'Beautiful, hopeful', seconds: 113 },
+  { title: 'Fantasy score', mood: 'Mysterious, grand', seconds: 110 },
+  { title: 'Suspense / thriller score', mood: 'Dark, tense', seconds: 40 },
+  { title: 'Audio brand logo', mood: 'Cinematic mnemonic', seconds: 15 },
+  { title: 'Cinematic sci-fi', mood: 'Trailer music, Orbital', seconds: 125, video: 'q92B98F8OTw' },
+  { title: 'Game trailer', mood: 'Synced score, Rootbound', seconds: 69, video: 'cig-5ZZOfGY' },
+  { title: 'Commercial sync', mood: 'Quirky, Oops! All Cowbell', seconds: 45, video: '-XzmK7sUBjE' },
+  { title: 'Suspense / thriller to picture', mood: 'Binocular Trick', seconds: 39, video: 'UbmQZcIEc-Y' },
+  { title: 'In-game adaptive score', mood: 'TetherGeist', seconds: 232, video: '_Io7FHYI9ME' },
+  { title: 'Plugin trailer', mood: 'Storm Cello', seconds: 66, video: '3QuWR5tMN8s' },
+];
+
+// The two editor-reel pieces that are not on YouTube.
+export const editorReelOnly: (Picture & { title: string; role: string; seconds: number })[] = [
+  { title: 'OneMalachite channel trailer', role: 'Edit', seconds: 62, image: channelTrailer, alt: 'Coins and banknotes on a dark table' },
+  { title: 'OneMalachite brand intro', role: 'Live-action edit', seconds: 34, image: brandIntro, alt: 'A figure walking on still water at sunset' },
+];
+
+/* Services ------------------------------------------------------------------------------ */
+
+export interface Service {
+  id: string;
+  title: string;
+  forWho: string;
+  what: string;
+  includes: string[];
+  examples: { label: string; href: string }[];
+  cta: string;
+  type: string; // matches a projectTypes value, preselected in the form
+}
+
+export const services: Service[] = [
+  {
+    id: 'film-scoring',
+    title: 'Film scoring',
+    forWho: 'Directors and producers of short films, features and documentaries.',
+    what: 'Original music written to picture, from spotting the film to the final mix.',
+    includes: ['Orchestral, piano and hybrid scores', 'Themes that follow character and story', 'Mixed stems for the dub'],
+    examples: [
+      { label: 'Closing Time', href: 'music/#score-MIpzjQg69eA' },
+      { label: 'El Avicultor (2009)', href: 'studio/#credits' },
+    ],
+    cta: 'Discuss a film score',
+    type: 'Film score',
+  },
+  {
+    id: 'trailer-music',
+    title: 'Trailer and original music',
+    forWho: 'Studios, publishers and brands cutting a trailer, teaser or campaign.',
+    what: 'Music built around the cut, with the lifts, hits and silences where the picture needs them.',
+    includes: ['Trailer and teaser scores', 'Audio logos and short brand cues', 'Commercial and sync music'],
+    examples: [
+      { label: 'Orbital, Platinum Prize', href: 'work/orbital-periapsis/' },
+      { label: 'Storm Cello trailer', href: 'music/#score-3QuWR5tMN8s' },
+    ],
+    cta: 'Discuss a trailer',
+    type: 'Trailer or commercial music',
+  },
+  {
+    id: 'game-music',
+    title: 'Game music and adaptive audio',
+    forWho: 'Indie teams who want a score that responds to play.',
+    what: 'Themes and loops written for interactive scenes, from cozy to tense.',
+    includes: ['Exploration, menu and combat music', 'Layered cues for adaptive playback', 'Trailer scores for your launch'],
+    examples: [
+      { label: 'TetherGeist', href: 'work/tethergeist/' },
+      { label: 'Tiny Garden', href: 'music/#score-zibmHz_ooYQ' },
+    ],
+    cta: 'Listen to game music',
+    type: 'Game music',
+  },
+  {
+    id: 'sound-design',
+    title: 'Sound design and audio engineering',
+    forWho: 'Films, games and videos that need their sound built, cleaned or finished.',
+    what: 'Effects, ambiences and mixing from a certified audio engineer.',
+    includes: ['Sound effects and ambiences', 'Dialogue and music mixing', 'Sonic logos'],
+    examples: [
+      { label: 'Rootbound trailer', href: 'music/#score-cig-5ZZOfGY' },
+      { label: 'Greg, It’s All A Game', href: 'music/#score-aaL0OOXuA-4' },
+    ],
+    cta: 'Request sound design',
+    type: 'Sound design or mixing',
+  },
+  {
+    id: 'cinematics',
+    title: 'Cinematic production',
+    forWho: 'Creators who want a concept trailer or short film taken from idea to screen.',
+    what: 'Story, direction and edit in one place, with the score written alongside the cut when the project calls for it.',
+    includes: ['Concept and proof-of-concept trailers', 'Short films', 'AI-assisted visuals, always disclosed'],
+    examples: [
+      { label: 'Visions of Victory', href: 'work/visions-of-victory/' },
+      { label: 'Brightwater', href: 'work/brightwater/' },
+    ],
+    cta: 'Start a cinematic project',
+    type: 'Cinematic or trailer production',
+  },
+  {
+    id: 'editing',
+    title: 'Video editing and post-production',
+    forWho: 'Brands, channels and filmmakers with footage that needs a cut.',
+    what: 'Commercials, trailers, short films and branded pieces, cut in Final Cut Pro or Premiere Pro.',
+    includes: ['Story and pacing edits', 'Trailers and channel intros', 'Music and sound finished in house'],
+    examples: [
+      { label: 'Patterns', href: 'work/patterns/' },
+      { label: 'Editor reel', href: links.editorReel },
+    ],
+    cta: 'Discuss an edit',
+    type: 'Video editing',
+  },
+  {
+    id: 'games',
+    title: 'Game development',
+    forWho: 'Partners interested in small, story-led experiences in Unreal Engine.',
+    what: 'The studio is building its first game, The Price of Purpose. Collaboration enquiries are welcome.',
+    includes: ['Unreal Engine environments', 'Short narrative experiences', 'Music and sound designed with the build'],
+    examples: [{ label: 'The Price of Purpose', href: 'work/the-price-of-purpose/' }],
+    cta: 'Talk about a game',
+    type: 'Game development or collaboration',
   },
 ];
 
-// ---------------------------------------------------------------------------
-// Services (from onemalachite.com, Linktree, ReelCrafter bios)
-export const services = [
-  {
-    n: '01',
-    title: 'Original Score',
-    body: 'Film, trailer and game music written to picture: orchestral, piano, hybrid and genre work, mixed and delivered.',
-    proof: 'Orbital · Closing Time · Mia’s World',
-    image: orbital,
-    alt: 'Still from the Orbital sci-fi trailer',
-    href: '#music',
-    cta: 'Hear the scores',
-  },
-  {
-    n: '02',
-    title: 'Sound Design & Audio Engineering',
-    body: 'SFX, ambiences, sonic logos and mixing from a certified audio engineer, including the music and SFX for El Avicultor.',
-    proof: 'Audio Brand Logo · Greg, It’s All A Game',
-    image: greg,
-    alt: 'Title art for Greg It’s All A Game',
-    href: links.composerReel,
-    cta: 'Composer reel',
-  },
-  {
-    n: '03',
-    title: 'Game Development & Game Audio',
-    body: 'Unreal Engine experiences and adaptive in-game scores that follow the player.',
-    proof: 'The Price of Purpose · Tethergeist adaptive score',
-    image: tethergeist,
-    alt: 'Tethergeist title screen, for which OneMalachite wrote an adaptive score',
-    href: '#purpose',
-    cta: 'See the game',
-  },
-  {
-    n: '04',
-    title: 'Cinematics & Trailers',
-    body: 'Concept trailers, short films and brand pieces, taken from the first idea through edit and score.',
-    proof: 'Visions of Victory · Brightwater · Patterns',
-    image: brightwater,
-    alt: 'Still from the Brightwater concept trailer',
-    href: '#cinematics',
-    cta: 'Watch the films',
-  },
-  {
-    n: '05',
-    title: 'Video Editing & Post-Production',
-    body: 'Commercials, trailers, short films and branded content, cut in Final Cut Pro and Premiere Pro with pacing and flow in mind.',
-    proof: 'Video editor reel',
-    image: patterns,
-    alt: 'Still from the Patterns concept trailer',
-    href: links.videoReel,
-    cta: 'Editor reel',
-  },
+export const process = [
+  { title: 'Conversation', body: 'A call or an email about the project, its schedule and what it needs.' },
+  { title: 'Direction', body: 'References, themes and the sound or look you are after, agreed before work starts.' },
+  { title: 'Production', body: 'Writing, recording, editing or building, shared in drafts.' },
+  { title: 'Review', body: 'Your notes on each draft, worked into the next version.' },
+  { title: 'Delivery', body: 'Final files in the formats your project needs.' },
 ];
 
-// ---------------------------------------------------------------------------
-// About (ReelCrafter biographies + the competition video on YouTube)
+export const projectTypes = [...services.map((s) => s.type), 'Something else'];
+
+/* Studio / founder ---------------------------------------------------------------------- */
+
 export const about = {
   portrait: henry,
-  portraitAlt: 'Portrait of Henry “Malachite” Busili',
-  roles: ['Composer', 'Producer', 'Audio engineer', 'Video editor', 'Game developer'],
-  influences: 'Hans Zimmer, Max Richter, James Horner, Javier Navarrete',
-  films: 'Gladiator, Interstellar, Manchester by the Sea, The Dark Knight trilogy',
-  tools: 'Unreal Engine, Final Cut Pro, Adobe Premiere Pro',
+  portraitAlt: 'Henry “Malachite” Busili, founder of OneMalachite Studios',
+  emblem: emblemScene,
+  emblemAlt: 'The OneMalachite emblem, a malachite gem in a stone crest, rising over a mountain range',
+  title: popTitle,
+  roles: ['Composer', 'Producer', 'Audio engineer', 'Editor', 'Writer and director', 'Game developer'],
+  bio: [
+    'Henry “Malachite” Busili is a Canadian composer, producer and certified audio engineer, and the founder of OneMalachite Studios.',
+    'He writes cinematic scores, game music and sound design, and he writes, directs and cuts his own concept films. His first film credit, the music and sound design for Gabriel Chiang’s short El Avicultor, dates from 2009.',
+    'In 2024 he left his job to follow that calling. Since then he has scored more than a dozen films, trailers and games, mostly through open scoring competitions, and in 2025 his “Periapsis” score for the Orbital trailer won the Platinum Prize for Film/Game Music at the Carl Reinecke International Music Competition.',
+    'Everything the studio makes starts from the same place: stories that point toward truth, purpose and hope.',
+  ],
+  tools: ['Unreal Engine', 'Final Cut Pro', 'Premiere Pro', 'Spitfire Audio', 'Orchestral Tools', 'UJAM'],
   award: {
     title: 'Platinum Prize, Film/Game Music',
     event: 'Carl Reinecke International Music Competition 2025',
-    work: '“Periapsis”, an original score for the Orbital trailer',
-    video: { id: 'lXBUi4qgsyw', title: 'Platinum Prize winner’s speech', seconds: 70 },
+    work: '“Periapsis”, the score for the Orbital trailer',
+    speech: { id: 'lXBUi4qgsyw', seconds: 70, date: '2025-06-23', title: 'Henry Busili’s Platinum Prize speech' },
   },
 };
 
-export const projectTypes = [
-  'Film or trailer score',
-  'Game music / game audio',
-  'Sound design',
-  'Video editing',
-  'Cinematic / trailer production',
-  'Collaboration or partnership',
-  'Something else',
+// Selected credits as listed on IMDb.
+export const credits: { year: number; title: string; type: string; role: string; href?: string }[] = [
+  { year: 2026, title: 'Mental Camouflage: From Book to Screen', type: 'Short', role: 'Composer' },
+  { year: 2025, title: 'Dangerous Woman', type: 'Short', role: 'Composer, sound design' },
+  { year: 2025, title: 'TetherGeist, game score', type: 'Video', role: 'Composer', href: 'work/tethergeist/' },
+  { year: 2024, title: 'Visions of Victory: Yume Miro Hito', type: 'Short', role: 'Writer, director, editor, composer', href: 'work/visions-of-victory/' },
+  { year: 2024, title: 'Brightwater: Hunt of Vecintus', type: 'Short', role: 'Writer, editor, producer', href: 'work/brightwater/' },
+  { year: 2024, title: 'Patterns', type: 'Short', role: 'Writer, director, producer', href: 'work/patterns/' },
+  { year: 2009, title: 'El Avicultor, by Gabriel Chiang', type: 'Short', role: 'Composer, sound designer' },
 ];
-
-export const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;

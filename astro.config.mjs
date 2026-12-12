@@ -17,9 +17,11 @@ export default defineConfig({
   site: SITE_URL,
   base: BASE_PATH,
   output: 'static',
+  // OUT_DIR lets a test build (for example one wired to a mock form endpoint) sit beside the real one
+  outDir: process.env.OUT_DIR || './dist',
   trailingSlash: 'ignore',
-  // One entry per page (the base path is otherwise listed with and without its trailing slash)
-  integrations: [sitemap({ filter: (page) => page.endsWith('/') })],
+  // One entry per page (the base path is otherwise listed with and without its trailing slash), and no 404
+  integrations: [sitemap({ filter: (page) => page.endsWith('/') && !page.includes('/404') })],
   image: {
     breakpoints: [480, 768, 1080, 1440, 1920],
   },

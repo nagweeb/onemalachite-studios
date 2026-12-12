@@ -1,0 +1,209 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ThemePlayer from '../components/ThemePlayer.astro';
+import ScoreList from '../components/ScoreList.astro';
+import ContactBand from '../components/ContactBand.astro';
+import Icon from '../components/Icon.astro';
+import { scores, composerReel, links, score, fmt } from '../data/site';
+
+const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
+---
+
+<Base
+  title="Music & Sound | OneMalachite Studios"
+  description="Listen to film, trailer and game scores by Henry “Malachite” Busili, each played with its picture, plus the full composer reel."
+  section="music/"
+  crumbs={[['Music', 'music/']]}
+>
+  <PageHead
+    eyebrow="Music and sound"
+    title="The listening room"
+    lede="Every score here plays with the picture it was written for. Credits and contest details come from each video’s own description."
+    crumbs={[['Music', 'music/']]}
+  >
+    <div class="theme">
+      <ThemePlayer id="music-theme" />
+    </div>
+  </PageHead>
+
+  <section class="section" aria-labelledby="stp-title">
+    <div class="wrap">
+      <header class="head">
+        <div>
+          <h2 id="stp-title" class="display h2">Scored to picture</h2>
+          <p class="muted">
+            {scores.length} pieces. Most were written for open scoring competitions, using picture supplied by the organiser or the film’s
+            makers, who are named on each one.
+          </p>
+        </div>
+        <a class="link" href={links.youtube} target="_blank" rel="noopener">
+          All videos on YouTube <Icon name="external" size={14} /><span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </header>
+      <ScoreList items={scores} group="scores" filters label="Scores to picture" />
+    </div>
+  </section>
+
+  <section class="section reel" id="composer-reel" aria-labelledby="reel-title">
+    <div class="wrap reel__in">
+      <div class="reel__intro">
+        <h2 id="reel-title" class="display h2">Composer reel</h2>
+        <p class="lede">
+          Fourteen cues, {Math.round(reelTotal / 60)} minutes, hosted on ReelCrafter. The reel plays there in full. Six cues also exist on
+          YouTube with their picture, and you can watch those here.
+        </p>
+        <a class="btn btn--primary" href={links.composerReel} target="_blank" rel="noopener">
+          Open the composer reel <Icon name="external" /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
+        </a>
+        <p class="meta">ReelCrafter doesn’t offer embeds or links to single tracks, so the reel opens at its start.</p>
+      </div>
+
+      <ol class="cues" aria-label="Composer reel contents">
+        {
+          composerReel.map((c, i) => {
+            const v = c.video ? score(c.video) : undefined;
+            return (
+              <li class="cue">
+                <span class="tc cue__n">{String(i + 1).padStart(2, '0')}</span>
+                <span class="cue__txt">
+                  <span class="cue__t">{c.title}</span>
+                  <span class="cue__m">{c.mood}</span>
+                </span>
+                <span class="tc">{fmt(c.seconds)}</span>
+                {v ? (
+                  <button
+                    class="cue__watch"
+                    type="button"
+                    data-video={v.id}
+                    data-title={v.title}
+                    data-meta={`${v.role} · ${v.context}`}
+                    data-group="reel"
+                  >
+                    <Icon name="play" size={12} /> Watch<span class="sr-only"> {v.title} with picture</span>
+                  </button>
+                ) : (
+                  <span class="cue__only">Reel only</span>
+                )}
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
+  </section>
+
+  <ContactBand title="Need music for your project?" />
+</Base>
+
+<style>
+  .theme {
+    width: 100%;
+    max-width: 880px;
+    margin-top: 16px;
+  }
+
+  .reel {
+    background: var(--s1);
+  }
+
+  .reel__in {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: start;
+  }
+
+  .reel__intro {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+
+  .cues {
+    border-top: 1px solid var(--line);
+  }
+
+  .cue {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) 3.5rem 6.5rem;
+    align-items: center;
+    gap: 16px;
+    min-height: 64px;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cue__txt {
+    display: grid;
+    gap: 2px;
+  }
+
+  .cue__t {
+    font-weight: 600;
+  }
+
+  .cue__m {
+    font-size: 0.875rem;
+    color: var(--text-3);
+  }
+
+  .cue .tc:not(.cue__n) {
+    text-align: right;
+  }
+
+  .cue__watch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line-strong);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color var(--fast) var(--ease);
+  }
+
+  .cue__watch:hover {
+    background: var(--s3);
+  }
+
+  .cue__only {
+    font-size: 0.8125rem;
+    color: var(--text-3);
+    text-align: center;
+  }
+
+  @media (max-width: 960px) {
+    .reel__in {
+      grid-template-columns: 1fr;
+    }
+
+    .reel__intro {
+      position: static;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .cue {
+      grid-template-columns: 2rem minmax(0, 1fr) auto;
+      gap: 4px 12px;
+    }
+
+    .cue > .tc:not(.cue__n) {
+      grid-column: 2;
+      grid-row: 2;
+      text-align: left;
+    }
+
+    .cue__watch,
+    .cue__only {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+      padding-inline: 12px;
+    }
+  }
+</style>

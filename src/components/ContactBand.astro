@@ -1,0 +1,89 @@
+---
+import Icon from './Icon.astro';
+import Banding from './Banding.astro';
+import { studio } from '../data/site';
+import { url } from '../lib/url';
+
+interface Props {
+  title?: string;
+  body?: string;
+}
+const {
+  title = 'Have a film, game or trailer that needs music?',
+  body = 'Send a few lines about what you are making and when you need it, or book a call to talk it through.',
+} = Astro.props;
+---
+
+<section class="cb" aria-labelledby="cb-title">
+  <Banding />
+  <div class="cb__in wrap">
+    <div class="cb__copy">
+      <h2 id="cb-title" class="display h2">{title}</h2>
+      <p class="lede">{body}</p>
+    </div>
+    <div class="cb__actions">
+      <a class="btn btn--primary" href={url('contact/')}>Start a project <Icon name="arrow" /></a>
+      <a class="btn btn--ghost" href={studio.booking} target="_blank" rel="noopener">
+        <Icon name="calendar" />
+        {studio.bookingLabel}<span class="sr-only"> on Calendly (opens in a new tab)</span>
+      </a>
+      <p class="cb__mail">
+        or write to <a href={`mailto:${studio.email}`}>{studio.email}</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cb {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .cb__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 40px;
+    padding-block: clamp(80px, 9vw, 128px);
+  }
+
+  .cb__copy {
+    display: grid;
+    gap: 20px;
+    max-width: 40rem;
+  }
+
+  .cb__actions {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+
+  .cb__actions .btn {
+    width: 100%;
+    max-width: 22rem;
+  }
+
+  .cb__mail {
+    font-size: 0.9375rem;
+    color: var(--text-3);
+    overflow-wrap: anywhere;
+  }
+
+  .cb__mail a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 860px) {
+    .cb__in {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

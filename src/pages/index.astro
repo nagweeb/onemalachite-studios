@@ -1,34 +1,476 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
-import Purpose from '../components/Purpose.astro';
-import Music from '../components/Music.astro';
-import Cinematics from '../components/Cinematics.astro';
-import Services from '../components/Services.astro';
-import About from '../components/About.astro';
-import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
-import Lightbox from '../components/Lightbox.astro';
+import WorkCard from '../components/WorkCard.astro';
+import ThemePlayer from '../components/ThemePlayer.astro';
+import ScoreList from '../components/ScoreList.astro';
+import ContactBand from '../components/ContactBand.astro';
+import Icon from '../components/Icon.astro';
+import { project, score, services, about, links, studio, fmt } from '../data/site';
+import { url } from '../lib/url';
+
+const lead = project('the-price-of-purpose');
+const selected = ['visions-of-victory', 'orbital-periapsis', 'brightwater', 'tethergeist'].map(project);
+const listen = ['q92B98F8OTw', 'pew4hcRrVrI', '_Io7FHYI9ME', 'MIpzjQg69eA'].map(score);
 ---
 
 <Base
   title="OneMalachite Studios | Games, Cinematics & Music"
-  description="OneMalachite Studios is Henry “Malachite” Busili’s independent studio for game development, cinematic production, film and video game music, sound design and video editing. Home of The Price of Purpose."
+  description="OneMalachite Studios is the independent studio of composer and filmmaker Henry “Malachite” Busili: original games, cinematic production, film and game scores, and sound design."
 >
-  <Header />
-  <main id="main">
-    <Hero />
-    <Purpose />
-    <Music />
-    <Cinematics />
-    <Services />
-    <About />
-    <Contact />
-  </main>
-  <Footer />
-  <Lightbox />
-  <script>
-    import '../scripts/main';
-  </script>
+  <Hero />
+
+  <!-- Recognition, right under the fold -->
+  <section class="rec" aria-label="Recognition and credits">
+    <div class="wrap rec__in">
+      <div class="rec__item rec__item--lead">
+        <p class="rec__k">Platinum Prize, Film/Game Music</p>
+        <p class="rec__v">Carl Reinecke International Music Competition 2025, for “Periapsis”, the Orbital trailer score</p>
+        <button
+          class="rec__act"
+          type="button"
+          data-video={about.award.speech.id}
+          data-title={about.award.speech.title}
+          data-meta="Carl Reinecke International Music Competition 2025"
+        >
+          <Icon name="play" size={12} /> Winner’s speech <span class="tc">{fmt(about.award.speech.seconds)}</span>
+        </button>
+      </div>
+      <div class="rec__item">
+        <p class="rec__k">Credited on IMDb</p>
+        <p class="rec__v">As composer, editor, writer, producer and director, from El Avicultor (2009) to today</p>
+        <a class="rec__act" href={links.imdb} target="_blank" rel="noopener">
+          See credits <Icon name="external" size={12} /><span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+      <div class="rec__item">
+        <p class="rec__k">Certified audio engineer</p>
+        <p class="rec__v">Composition, sound design and mixing handled in one studio, from first draft to final stems</p>
+        <a class="rec__act" href={url('studio/')}>About Henry <Icon name="arrow" size={12} /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Selected work -->
+  <section class="section" id="work" aria-labelledby="work-title">
+    <span id="purpose" class="anchor"></span><span id="projects" class="anchor"></span><span id="cinematics" class="anchor"></span>
+    <div class="wrap">
+      <header class="head">
+        <div>
+          <p class="eyebrow">Selected work</p>
+          <h2 id="work-title" class="display h2">A debut game, original films and scores</h2>
+        </div>
+        <a class="link" href={url('work/')}>All work <Icon name="arrow" /></a>
+      </header>
+
+      <div class="lead">
+        <a class="lead__media frame zoom" href={url(`work/${lead.slug}/`)} tabindex="-1" aria-hidden="true">
+          <Image src={lead.image} alt="" widths={[640, 960, 1280]} sizes="(max-width: 1023px) 100vw, 60vw" />
+        </a>
+        <div class="lead__body">
+          <p class="lead__line"><span class="relation" data-own>{lead.relation}</span><span class="status">{lead.status}</span></p>
+          <h3 class="display lead__title"><a href={url(`work/${lead.slug}/`)}>{lead.title}</a></h3>
+          <p class="lead__quote">{lead.body[0]}</p>
+          <p class="lead__sum">{lead.summary}</p>
+          <div class="lead__actions">
+            <button class="btn btn--primary" type="button" data-video={lead.video.id} data-title={lead.video.title} data-meta="Unreal Engine · In development">
+              <Icon name="play" /> Watch the trailer <span class="tc">{fmt(lead.video.seconds)}</span>
+            </button>
+            <a class="btn btn--ghost" href={url(`work/${lead.slug}/`)}>About the game</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        {selected.map((p) => <WorkCard p={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Listen -->
+  <section class="section listen" id="music" aria-labelledby="music-title">
+    <div class="wrap listen__in">
+      <div class="listen__intro">
+        <p class="eyebrow">Music and sound</p>
+        <h2 id="music-title" class="display h2">Scores written to picture</h2>
+        <p class="lede">
+          Orchestral, piano and hybrid music for films, trailers and games, composed, produced and mixed in house. Start with the studio theme,
+          or pick a score and watch it with its picture.
+        </p>
+        <ThemePlayer id="home-theme" />
+        <a class="link" href={url('music/')}>Open the listening room <Icon name="arrow" /></a>
+      </div>
+      <div class="listen__list">
+        <ScoreList items={listen} group="home-scores" label="Featured scores" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="section" id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <header class="head">
+        <div>
+          <p class="eyebrow">Services</p>
+          <h2 id="services-title" class="display h2">Seven ways to work with the studio</h2>
+        </div>
+        <a class="link" href={url('services/')}>How projects work <Icon name="arrow" /></a>
+      </header>
+      <ul class="svc">
+        {
+          services.map((s) => (
+            <li>
+              <a class="svc__row" href={url(`services/#${s.id}`)}>
+                <span class="svc__t">{s.title}</span>
+                <span class="svc__w">{s.forWho}</span>
+                <Icon name="arrow" class="svc__i" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Studio -->
+  <section class="section studio" id="studio" aria-labelledby="studio-title">
+    <span id="about" class="anchor"></span>
+    <div class="wrap studio__in">
+      <div class="studio__portrait frame">
+        <Image src={about.portrait} alt={about.portraitAlt} widths={[320, 386]} sizes="(max-width: 760px) 60vw, 320px" />
+      </div>
+      <div class="studio__copy">
+        <p class="eyebrow">The studio</p>
+        <h2 id="studio-title" class="display h2">One person, one calling</h2>
+        <div class="prose">
+          <p>{about.bio[0]}</p>
+          <p>{about.bio[1]}</p>
+        </div>
+        <p class="studio__motto">“{studio.motto}.”</p>
+        <a class="link" href={url('studio/')}>More about Henry and the studio <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <div id="contact">
+    <ContactBand />
+  </div>
 </Base>
+
+<style>
+  .anchor {
+    position: absolute;
+    top: 0;
+  }
+
+  section {
+    position: relative;
+  }
+
+  /* Recognition */
+  .rec {
+    background: var(--s1);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rec__in {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+  }
+
+  .rec__item {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    padding: 32px 32px 32px 0;
+  }
+
+  .rec__item + .rec__item {
+    padding-left: 32px;
+    border-left: 1px solid var(--line);
+  }
+
+  .rec__k {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+
+  .rec__item--lead .rec__k {
+    color: var(--accent);
+  }
+
+  .rec__v {
+    font-size: 0.9375rem;
+    color: var(--text-2);
+    max-width: 28rem;
+  }
+
+  .rec__act {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-self: start;
+    min-height: 40px;
+    margin-top: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--line-strong);
+    min-height: 32px;
+    transition: border-color var(--fast) var(--ease);
+  }
+
+  .rec__act:hover {
+    border-color: var(--accent);
+  }
+
+  /* Lead project */
+  .lead {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+    padding-bottom: clamp(48px, 6vw, 80px);
+    margin-bottom: clamp(48px, 6vw, 80px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lead__media {
+    display: block;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-lg);
+  }
+
+  .lead__body {
+    display: grid;
+    gap: 16px;
+  }
+
+  .lead__line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+  }
+
+  .status {
+    font-size: 0.8125rem;
+    color: var(--accent);
+  }
+
+  .lead__title {
+    font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.75rem);
+    line-height: 1;
+  }
+
+  .lead__title a:hover {
+    color: var(--accent);
+  }
+
+  .lead__quote {
+    font-family: var(--display);
+    font-size: 1.375rem;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .lead__sum {
+    color: var(--text-2);
+  }
+
+  .lead__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .lead__actions .tc {
+    color: #4a504c;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(40px, 5vw, 64px) clamp(24px, 3vw, 40px);
+  }
+
+  /* Listen */
+  .listen {
+    background: var(--s1);
+  }
+
+  .listen__in {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .listen__intro {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+
+  .listen__intro :global(.tp) {
+    width: 100%;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'toggle meta vol'
+      'wave wave wave'
+      'time time time';
+    gap: 12px 16px;
+    margin-block: 8px;
+    background: var(--bg);
+  }
+
+  .listen__intro :global(.tp__toggle) {
+    grid-area: toggle;
+  }
+
+  .listen__intro :global(.tp__meta) {
+    grid-area: meta;
+  }
+
+  .listen__intro :global(.tp__wave) {
+    grid-area: wave;
+  }
+
+  .listen__intro :global(.tp__time) {
+    grid-area: time;
+    text-align: left;
+  }
+
+  .listen__intro :global(.tp__vol) {
+    grid-area: vol;
+  }
+
+  /* Services */
+  .svc {
+    border-top: 1px solid var(--line);
+  }
+
+  .svc li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .svc__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 24px;
+    align-items: center;
+    gap: 24px;
+    min-height: 80px;
+    padding-block: 16px;
+    transition: color var(--fast) var(--ease);
+  }
+
+  .svc__t {
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2rem);
+    line-height: 1.1;
+  }
+
+  .svc__w {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+
+  .svc__row :global(.svc__i) {
+    color: var(--text-3);
+    transition:
+      transform var(--fast) var(--ease),
+      color var(--fast) var(--ease);
+  }
+
+  .svc__row:hover .svc__t {
+    color: var(--accent);
+  }
+
+  .svc__row:hover :global(.svc__i) {
+    color: var(--text);
+    transform: translateX(4px);
+  }
+
+  /* Studio */
+  .studio__in {
+    display: grid;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    gap: clamp(32px, 6vw, 96px);
+    align-items: center;
+  }
+
+  .studio__portrait {
+    aspect-ratio: 4 / 5;
+    border-radius: var(--r-lg);
+  }
+
+  .studio__copy {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    max-width: 44rem;
+  }
+
+  .studio__motto {
+    font-family: var(--display);
+    font-size: 1.5rem;
+    color: var(--text);
+  }
+
+  @media (max-width: 1023px) {
+    .rec__in {
+      grid-template-columns: 1fr;
+    }
+
+    .rec__item,
+    .rec__item + .rec__item {
+      padding: 24px 0;
+      border-left: 0;
+    }
+
+    .rec__item + .rec__item {
+      border-top: 1px solid var(--line);
+    }
+
+    .lead,
+    .listen__in {
+      grid-template-columns: 1fr;
+    }
+
+    .listen__intro {
+      position: static;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .svc__row {
+      grid-template-columns: minmax(0, 1fr) 24px;
+      gap: 4px 16px;
+    }
+
+    .svc__w {
+      grid-row: 2;
+    }
+
+    .svc__row :global(.svc__i) {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+    }
+
+    .studio__in {
+      grid-template-columns: 1fr;
+    }
+
+    .studio__portrait {
+      max-width: 280px;
+    }
+  }
+</style>

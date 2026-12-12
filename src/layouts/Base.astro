@@ -1,111 +1,122 @@
 ---
 import '@fontsource-variable/manrope';
 import '@fontsource/instrument-serif/latin-400.css';
-import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/cinzel/latin-600.css';
 import '../styles/global.css';
-import { studio, links, socials, purpose, about } from '../data/site';
+// The body, display and logo faces are fetched early so text doesn't reflow when they arrive
+import fontBody from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import fontDisplay from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
+import fontBrand from '@fontsource/cinzel/files/cinzel-latin-600-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import VideoDialog from '../components/VideoDialog.astro';
+import { studio, links, socials, about } from '../data/site';
+import { url, absolute } from '../lib/url';
 
 interface Props {
   title: string;
   description: string;
+  /** Site-relative path of a 1200×630 social image; defaults to the studio card */
+  image?: string;
+  imageAlt?: string;
+  /** Extra JSON-LD nodes for this page */
+  schema?: Record<string, unknown>[];
+  /** Breadcrumb trail after Home, as [label, path] */
+  crumbs?: [string, string][];
+  /** Which top-level nav item is current */
+  section?: string;
 }
-const { title, description } = Astro.props;
+const { title, description, image = 'og-image.jpg', imageAlt, schema = [], crumbs, section } = Astro.props;
 
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const asset = (p: string) => base + p;
-const site = (Astro.site?.href ?? '').replace(/\/$/, '');
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const abs = (p: string) => site + base + p;
-// The demo stays out of search results so it can't compete with onemalachite.com.
+const site = Astro.site;
+const canonical = new URL(Astro.url.pathname, site ?? 'https://www.onemalachite.com').href;
+const home = absolute(site);
+// A path starting with "/" is already a full site path (e.g. from getImage); anything else is relative to the base.
+const ogImage = image.startsWith('/') ? new URL(image, site ?? 'https://www.onemalachite.com').href : absolute(site, image);
+// This preview must not compete with onemalachite.com in search. INDEXABLE=true switches it on for production.
 const indexable = process.env.INDEXABLE === 'true';
 
-const sameAs = [...socials.map((s) => s.href), links.linktree, links.composerReel, links.videoReel];
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': `${canonical}#studio`,
-      name: studio.name,
-      alternateName: 'OneMalachite',
-      url: canonical,
-      logo: abs('android-chrome-512x512.png'),
-      image: abs('og-image.jpg'),
-      email: studio.email,
-      slogan: studio.tagline,
-      description,
-      founder: { '@id': `${canonical}#henry` },
-      sameAs,
-    },
-    {
-      '@type': 'Person',
-      '@id': `${canonical}#henry`,
-      name: 'Henry Busili',
-      alternateName: studio.founderPlain,
-      jobTitle: 'Composer, sound designer, video editor and game developer',
-      worksFor: { '@id': `${canonical}#studio` },
-      award: `${about.award.title}, ${about.award.event}`,
-      sameAs: [links.imdb, links.linkedin],
-    },
-    {
-      '@type': 'VideoGame',
-      name: purpose.title,
-      description: purpose.summary,
-      author: { '@id': `${canonical}#studio` },
-      trailer: {
-        '@type': 'VideoObject',
-        name: purpose.trailer.title,
-        description: purpose.logline,
-        thumbnailUrl: `https://i.ytimg.com/vi/${purpose.trailer.id}/maxresdefault.jpg`,
-        uploadDate: purpose.trailer.date,
-        duration: `PT${purpose.trailer.seconds}S`,
-        embedUrl: `https://www.youtube-nocookie.com/embed/${purpose.trailer.id}`,
-        contentUrl: `https://www.youtube.com/watch?v=${purpose.trailer.id}`,
-      },
-    },
-  ],
-};
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': `${home}#studio`,
+    name: studio.name,
+    alternateName: studio.short,
+    url: home,
+    logo: absolute(site, 'android-chrome-512x512.png'),
+    image: absolute(site, 'og-image.jpg'),
+    email: studio.email,
+    slogan: studio.tagline,
+    description: 'Independent multimedia studio for original game development, cinematic production, film and game music, and sound design.',
+    founder: { '@id': `${home}#henry` },
+    sameAs: [...socials.map((s) => s.href), links.linktree, studio.officialSite],
+  },
+  {
+    '@type': 'Person',
+    '@id': `${home}#henry`,
+    name: 'Henry Busili',
+    alternateName: studio.founderPlain,
+    nationality: 'Canadian',
+    jobTitle: 'Composer, producer and audio engineer',
+    worksFor: { '@id': `${home}#studio` },
+    award: `${about.award.title}, ${about.award.event}`,
+    sameAs: [links.imdb, links.linkedin],
+  },
+  ...schema,
+];
+if (crumbs) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [['Home', ''], ...crumbs].map(([name, path], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: absolute(site, path),
+    })),
+  });
+}
+const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
+    {[fontBody, fontDisplay, fontBrand].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
     <meta name="author" content={studio.founderPlain} />
-    <meta name="theme-color" content="#080a09" />
+    <meta name="theme-color" content="#0a0c0b" />
     <meta name="color-scheme" content="dark" />
 
-    <link rel="icon" href={asset('favicon.ico')} sizes="48x48" />
-    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
-    <link rel="icon" href={asset('favicon-32x32.png')} type="image/png" sizes="32x32" />
-    <link rel="icon" href={asset('favicon-16x16.png')} type="image/png" sizes="16x16" />
-    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} sizes="180x180" />
-    <link rel="manifest" href={asset('site.webmanifest')} />
-    <link rel="sitemap" href={asset('sitemap-index.xml')} />
+    <link rel="icon" href={url('favicon.ico')} sizes="48x48" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={url('favicon-32x32.png')} type="image/png" sizes="32x32" />
+    <link rel="icon" href={url('favicon-16x16.png')} type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} sizes="180x180" />
+    <link rel="manifest" href={url('site.webmanifest')} />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={studio.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={abs('og-image.jpg')} />
+    <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The OneMalachite Studios emblem: a malachite gem in a gold-and-stone crest" />
+    <meta property="og:image:alt" content={imageAlt ?? 'OneMalachite Studios: games, cinematics and original music'} />
     <meta property="og:locale" content="en_CA" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@OneMalachite" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={abs('og-image.jpg')} />
+    <meta name="twitter:image" content={ogImage} />
 
-    <link rel="preconnect" href="https://i.ytimg.com" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script is:inline>
       document.documentElement.classList.add('js');
@@ -113,6 +124,14 @@ const jsonLd = {
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <slot />
+    <Header current={section} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <VideoDialog />
+    <script>
+      import '../scripts/main';
+    </script>
   </body>
 </html>

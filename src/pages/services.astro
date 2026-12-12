@@ -1,0 +1,214 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ContactBand from '../components/ContactBand.astro';
+import Icon from '../components/Icon.astro';
+import { services, process, studio } from '../data/site';
+import { url, isExternal } from '../lib/url';
+---
+
+<Base
+  title="Services | OneMalachite Studios"
+  description="Film scoring, trailer and game music, sound design, cinematic production and video editing from OneMalachite Studios. Who each service is for and how a project runs."
+  section="services/"
+  crumbs={[['Services', 'services/']]}
+>
+  <PageHead
+    eyebrow="Services"
+    title="Music, sound and picture for your project"
+    lede="Seven ways to work with the studio. Each one names who it suits, what you get and where to hear or see it first."
+    crumbs={[['Services', 'services/']]}
+  />
+
+  <section class="section" aria-label="Services">
+    <div class="wrap">
+      <ul class="svcs">
+        {
+          services.map((s) => (
+            <li class="svc" id={s.id}>
+              <div class="svc__head">
+                <h2 class="display h3">{s.title}</h2>
+                <p class="svc__for">{s.forWho}</p>
+              </div>
+              <div class="svc__body">
+                <p class="svc__what">{s.what}</p>
+                <ul class="svc__inc">
+                  {s.includes.map((x) => (
+                    <li>{x}</li>
+                  ))}
+                </ul>
+                <p class="svc__ex">
+                  <span class="meta">Hear or see it:</span>
+                  {s.examples.map((e) => (
+                    <a href={url(e.href)} target={isExternal(e.href) ? '_blank' : undefined} rel={isExternal(e.href) ? 'noopener' : undefined}>
+                      {e.label}
+                      {isExternal(e.href) && <span class="sr-only"> (opens in a new tab)</span>}
+                    </a>
+                  ))}
+                </p>
+                <a class="btn btn--ghost btn--sm" href={url(`contact/?type=${encodeURIComponent(s.type)}`)}>
+                  {s.cta} <Icon name="arrow" />
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section proc" aria-labelledby="proc-title">
+    <div class="wrap">
+      <header class="head">
+        <div>
+          <h2 id="proc-title" class="display h2">How a project runs</h2>
+          <p class="muted">
+            Fees, schedule and the number of review rounds are agreed for each project before work starts. Ask about them in your first message
+            or on a call.
+          </p>
+        </div>
+      </header>
+      <ol class="steps">
+        {
+          process.map((p, i) => (
+            <li>
+              <span class="tc">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <ContactBand title="Not sure which service fits?" body={`Describe the project in a few lines through the form, or write to ${studio.email}.`} />
+</Base>
+
+<style>
+  .svcs {
+    border-top: 1px solid var(--line);
+  }
+
+  .svc {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 24px clamp(32px, 6vw, 96px);
+    padding-block: clamp(32px, 4vw, 56px);
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-h) + 8px);
+  }
+
+  .svc:target {
+    background: linear-gradient(var(--accent-soft), var(--accent-soft)) left top / 2px 100% no-repeat;
+    padding-left: 24px;
+  }
+
+  .svc__head {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .svc__for {
+    color: var(--text-2);
+    max-width: 26rem;
+  }
+
+  .svc__body {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+
+  .svc__what {
+    font-size: 1.125rem;
+    line-height: 1.55;
+    max-width: 38rem;
+  }
+
+  .svc__inc {
+    display: grid;
+    gap: 8px;
+  }
+
+  .svc__inc li {
+    position: relative;
+    padding-left: 20px;
+    color: var(--text-2);
+  }
+
+  .svc__inc li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.8em;
+    width: 8px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .svc__ex {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    font-size: 0.9375rem;
+  }
+
+  .svc__ex a {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  .svc__ex a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .proc {
+    background: var(--s1);
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .steps li {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .steps h3 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+
+  .steps p {
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+
+  @media (max-width: 960px) {
+    .svc {
+      grid-template-columns: 1fr;
+    }
+
+    .steps {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

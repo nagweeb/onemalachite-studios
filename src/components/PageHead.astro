@@ -1,0 +1,71 @@
+---
+import { url } from '../lib/url';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lede?: string;
+  crumbs?: [string, string][];
+}
+const { eyebrow, title, lede, crumbs } = Astro.props;
+---
+
+<header class="ph">
+  <div class="wrap ph__in">
+    {
+      crumbs && (
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href={url()}>Home</a></li>
+            {crumbs.map(([label, path], i) => (
+              <li>{i === crumbs.length - 1 ? <span aria-current="page">{label}</span> : <a href={url(path)}>{label}</a>}</li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <h1 class="display h1">{title}</h1>
+    {lede && <p class="lede">{lede}</p>}
+    <slot />
+  </div>
+</header>
+
+<style>
+  .ph {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .ph__in {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    padding-block: clamp(48px, 7vw, 104px) clamp(40px, 5vw, 72px);
+  }
+
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: var(--text-3);
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 8px;
+    color: var(--text-3);
+  }
+
+  .crumbs a {
+    color: var(--text-2);
+  }
+
+  .crumbs a:hover {
+    color: var(--text);
+  }
+
+  .ph .h1 {
+    max-width: 18ch;
+  }
+</style>
