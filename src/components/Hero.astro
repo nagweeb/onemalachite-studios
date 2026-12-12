@@ -1,11 +1,17 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import Icon from './Icon.astro';
 import { heroReel, fmt } from '../data/site';
 import { url } from '../lib/url';
+
+// Tiny, heavily blurred copies of each slide light the room behind the screen
+const glows = await Promise.all(heroReel.map((h) => getImage({ src: h.image, width: 96, format: 'webp', quality: 60 })));
 ---
 
 <section class="hero" aria-labelledby="hero-title">
+  <div class="hero__glow" aria-hidden="true">
+    {glows.map((g, i) => <img class:list={[{ 'is-on': i === 0 }]} src={g.src} alt="" data-glow fetchpriority={i === 0 ? 'high' : 'low'} />)}
+  </div>
   <div class="hero__in wrap">
     <div class="hero__copy">
       <p class="eyebrow hero__rise">Independent multimedia studio</p>
@@ -81,8 +87,55 @@ import { url } from '../lib/url';
 <style>
   .hero {
     position: relative;
+    isolation: isolate;
     overflow: hidden;
     border-bottom: 1px solid var(--line);
+  }
+
+  .hero__glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .hero__glow img {
+    position: absolute;
+    top: -15%;
+    right: -10%;
+    width: 85%;
+    height: 130%;
+    object-fit: cover;
+    filter: blur(72px) saturate(1.25);
+    opacity: 0;
+    transition: opacity 1600ms var(--ease);
+  }
+
+  .hero__glow img.is-on {
+    opacity: 0.5;
+  }
+
+  /* Keep the copy side calm and fade the light out before the next section */
+  .hero__glow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, var(--bg) 8%, rgb(13 21 19 / 0.55) 45%, rgb(13 21 19 / 0.2) 100%),
+      linear-gradient(0deg, var(--bg), transparent 35%);
+  }
+
+  @media (max-width: 1023px) {
+    .hero__glow img {
+      top: 30%;
+      right: -20%;
+      width: 140%;
+      height: 80%;
+    }
+
+    .hero__glow::after {
+      background: linear-gradient(180deg, var(--bg) 20%, rgb(13 21 19 / 0.35) 60%, var(--bg) 100%);
+    }
   }
 
   .hero__in {

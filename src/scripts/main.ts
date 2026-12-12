@@ -62,6 +62,7 @@ const reel = $('[data-reel]');
 if (reel) {
   const slides = $$('[data-slide]', reel);
   const captions = $$('[data-caption]', reel);
+  const glows = $$('[data-glow]');
   const count = $('[data-reel-count]', reel)!;
   const toggle = $<HTMLButtonElement>('[data-reel-toggle]', reel)!;
   const watch = $<HTMLButtonElement>('[data-reel-watch]', reel)!;
@@ -81,6 +82,7 @@ if (reel) {
       else s.setAttribute('aria-hidden', 'true');
     });
     captions.forEach((c, k) => (c.hidden = k !== i));
+    glows.forEach((g, k) => g.classList.toggle('is-on', k === i));
     count.textContent = `${String(i + 1).padStart(2, '0')} / ${total}`;
     watch.dataset.video = data[i].id;
     watch.dataset.title = data[i].title;

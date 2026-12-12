@@ -6,10 +6,16 @@
 
 :root {
   /* Neutrals, tinted toward the stone */
-  --bg: #0a0c0b;
-  --s1: #0f1211;
-  --s2: #151918;
-  --s3: #1d2220;
+  --bg: #0d1513;
+  --s1: #121c19;
+  --s2: #18241f;
+  --s3: #212e29;
+  /* Deep malachite for alternating sections: polished stone catching a little light */
+  --deep: #0b2119;
+  --deep-bg:
+    radial-gradient(90% 70% at 12% 0%, rgb(30 140 95 / 0.2), transparent 62%),
+    radial-gradient(70% 60% at 100% 100%, rgb(20 100 70 / 0.14), transparent 60%),
+    linear-gradient(180deg, #0c241b, #0b1c16);
   --line: rgb(236 233 224 / 0.09);
   --line-strong: rgb(236 233 224 / 0.16);
 
@@ -65,7 +71,10 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  /* A soft malachite light at the top of every page, as if from a screen just out of view */
+  background:
+    radial-gradient(1400px 720px at 78% -160px, rgb(32 150 102 / 0.16), transparent 70%) no-repeat,
+    var(--bg);
   color: var(--text);
   font-family: var(--font);
   font-size: 1rem;
