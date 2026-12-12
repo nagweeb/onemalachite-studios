@@ -1,0 +1,238 @@
+---
+import { Picture } from 'astro:assets';
+import still from '../assets/media/pop-temple-stairs.jpg';
+import { purpose } from '../data/site';
+---
+
+<section class="hero grain" id="top" aria-labelledby="hero-title">
+  <div class="hero__media" aria-hidden="true">
+    <Picture
+      src={still}
+      alt=""
+      widths={[640, 960, 1280]}
+      sizes="100vw"
+      formats={['avif', 'webp']}
+      loading="eager"
+      fetchpriority="high"
+      class="hero__img"
+    />
+  </div>
+  <div class="hero__shade" aria-hidden="true"></div>
+
+  <div class="hero__in wrap">
+    <p class="hero__kicker label label--gold" data-hero="1">OneMalachite Studios<span class="hero__kicker-x"> · Independent multimedia studio</span></p>
+    <h1 id="hero-title" class="hero__title display" data-hero="2">
+      <span class="line"><span>There is only</span></span>{' '}
+      <span class="line"><span><em>One</em>Malachite.</span></span>
+    </h1>
+    <p class="hero__lede" data-hero="3">
+      Game development, cinematic production and original sound, made for stories worth experiencing.
+    </p>
+    <div class="hero__actions" data-hero="4">
+      <button
+        class="btn btn--solid"
+        type="button"
+        data-video={purpose.trailer.id}
+        data-video-title={purpose.trailer.title}
+      >
+        <svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0l12 7-12 7z" fill="currentColor"></path></svg>
+        Watch the trailer
+      </button>
+      <a class="btn btn--line" href="#purpose">
+        Explore the work
+        <svg class="arrow" width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
+      </a>
+    </div>
+  </div>
+
+  <p class="hero__caption" data-hero="5">
+    <span class="label">Now in development</span>
+    <span class="hero__caption-t">{purpose.title}</span>
+    <span class="hero__caption-s">In-engine still · Unreal Engine</span>
+  </p>
+
+  <a class="hero__scroll" href="#purpose" aria-label="Scroll to projects">
+    <span class="hero__scroll-line" aria-hidden="true"></span>
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    min-height: 100svh;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+    padding-block: calc(var(--header-h) + 4rem) clamp(5rem, 12vh, 8rem);
+  }
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+  }
+  .hero__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 45%;
+    transform: scale(1.12);
+    animation: push 22s var(--ease) forwards;
+    filter: saturate(1.05) contrast(1.08) brightness(1.15);
+  }
+  @keyframes push {
+    from { transform: scale(1.12); }
+    to { transform: scale(1.02); }
+  }
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(180deg, rgb(8 10 9 / 0.6) 0%, rgb(8 10 9 / 0) 25%, rgb(8 10 9 / 0.1) 58%, var(--obsidian) 100%),
+      linear-gradient(90deg, rgb(8 10 9 / 0.8) 0%, rgb(8 10 9 / 0.3) 42%, transparent 70%),
+      radial-gradient(60% 50% at 62% 40%, rgb(201 162 75 / 0.12), transparent 70%);
+  }
+
+  .hero__in {
+    position: relative;
+  }
+  .hero__kicker {
+    margin-bottom: 1.6rem;
+  }
+  .hero__title {
+    font-size: clamp(3.3rem, 10.5vw, 10.5rem);
+    max-width: 11ch;
+  }
+  .hero__title .line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+  .hero__title .line > span {
+    display: block;
+  }
+  .hero__title em {
+    font-style: italic;
+    color: var(--gold-soft);
+    padding-right: 0.04em;
+  }
+  .hero__lede {
+    margin-top: 1.8rem;
+    max-width: 31rem;
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+    color: var(--bone-dim);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    margin-top: 2.4rem;
+  }
+
+  .hero__caption {
+    position: absolute;
+    right: var(--pad);
+    bottom: clamp(5rem, 12vh, 8rem);
+    display: grid;
+    gap: 0.35rem;
+    text-align: right;
+    padding-right: 1.1rem;
+    border-right: 1px solid var(--gold);
+  }
+  .hero__caption-t {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+  .hero__caption-s {
+    font-size: 0.78rem;
+    color: var(--silver);
+  }
+
+  .hero__scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 1.5rem;
+    translate: -50% 0;
+    display: block;
+    width: 44px;
+    height: 56px;
+  }
+  .hero__scroll-line {
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    width: 1px;
+    height: 44px;
+    background: var(--line-strong);
+    overflow: hidden;
+  }
+  .hero__scroll-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold-soft);
+    transform: translateY(-100%);
+    animation: drip 2.4s var(--ease-in-out) infinite;
+  }
+  @keyframes drip {
+    0% { transform: translateY(-100%); }
+    55% { transform: translateY(0); }
+    100% { transform: translateY(100%); }
+  }
+
+  /* Opening reveal */
+  .js [data-hero] {
+    opacity: 0;
+    transform: translateY(18px);
+    animation: rise 1.2s var(--ease) forwards;
+  }
+  .js [data-hero='1'] { animation-delay: 0.15s; }
+  .js [data-hero='3'] { animation-delay: 0.75s; }
+  .js [data-hero='4'] { animation-delay: 0.9s; }
+  .js [data-hero='5'] { animation-delay: 1.2s; }
+  .js .hero__title[data-hero] {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .js .hero__title .line > span {
+    transform: translateY(105%);
+    animation: lineup 1.3s var(--ease) forwards;
+  }
+  .js .hero__title .line:nth-child(1) > span { animation-delay: 0.3s; }
+  .js .hero__title .line:nth-child(2) > span { animation-delay: 0.45s; }
+  @keyframes rise {
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes lineup {
+    to { transform: none; }
+  }
+
+  @media (max-width: 900px) {
+    .hero__caption {
+      display: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .hero {
+      padding-bottom: 6rem;
+    }
+    .hero__media :global(img) {
+      object-position: 50% 50%;
+    }
+    .hero__shade {
+      background:
+        linear-gradient(180deg, rgb(8 10 9 / 0.65) 0%, rgb(8 10 9 / 0.1) 30%, rgb(8 10 9 / 0.75) 62%, var(--obsidian) 100%);
+    }
+    .hero__actions .btn {
+      flex: 1 1 100%;
+    }
+    .hero__kicker-x {
+      display: none;
+    }
+  }
+</style>

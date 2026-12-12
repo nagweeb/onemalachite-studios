@@ -1,0 +1,310 @@
+---
+import { Image, Picture, getImage } from 'astro:assets';
+import aerial from '../assets/media/pop-sanctuary-exterior.jpg';
+import { purpose, links, fmt } from '../data/site';
+
+// Full-size versions for the still viewer
+const large = await Promise.all(purpose.stills.map((s) => getImage({ src: s.image, width: 1280, format: 'webp' })));
+---
+
+<section class="pop" id="purpose" aria-labelledby="pop-title">
+  <div class="pop__banner grain">
+    <Picture
+      src={aerial}
+      alt=""
+      widths={[640, 960, 1280]}
+      sizes="100vw"
+      formats={['avif', 'webp']}
+      class="pop__banner-img"
+      data-parallax
+    />
+    <div class="pop__banner-in wrap">
+      <p class="chapter" data-reveal><b>01</b> Featured game</p>
+      <h2 id="pop-title" class="pop__title display" data-reveal style="--d:.1s">
+        The Price<br /><em>of</em> Purpose
+      </h2>
+    </div>
+  </div>
+
+  <div class="pop__body wrap">
+    <div class="pop__copy">
+      <p class="pop__logline display" data-reveal>“{purpose.logline}”</p>
+      <p class="lede" data-reveal style="--d:.1s">{purpose.summary}</p>
+      <p class="pop__q" data-reveal style="--d:.15s">{purpose.question}</p>
+
+      <dl class="pop__facts" data-reveal style="--d:.2s">
+        {purpose.facts.map((f) => (
+          <div>
+            <dt class="label">{f.k}</dt>
+            <dd>
+              {f.k === 'Status' && <span class="pulse" aria-hidden="true" />}
+              {f.v}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="pop__note" data-reveal style="--d:.25s">
+        The studio’s debut. No release date or platforms announced yet; the trailer marked the studio’s public launch in December 2026.
+      </p>
+
+      <div class="pop__actions" data-reveal style="--d:.3s">
+        <a class="btn btn--gold" href={links.youtubeSubscribe} target="_blank" rel="noopener">
+          Follow development
+          <svg class="arrow" width="16" height="10" viewBox="0 0 16 10" aria-hidden="true"><path d="M0 5h14M10 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
+        </a>
+      </div>
+    </div>
+
+    <figure class="pop__trailer" data-reveal="mask">
+      <button
+        class="poster"
+        type="button"
+        data-video={purpose.trailer.id}
+        data-video-title={purpose.trailer.title}
+        aria-label={`Play: ${purpose.trailer.title}, ${fmt(purpose.trailer.seconds)}`}
+      >
+        <Image src={purpose.trailer.image} alt={purpose.trailer.alt} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 55vw" />
+        <span class="play" aria-hidden="true">
+          <svg width="16" height="18" viewBox="0 0 12 14"><path d="M0 0l12 7-12 7z" fill="currentColor"></path></svg>
+        </span>
+      </button>
+      <figcaption>
+        <span class="label">Official game trailer</span>
+        <span class="duration">{fmt(purpose.trailer.seconds)}</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="pop__stills wrap">
+    <div class="pop__stills-head">
+      <h3 class="label">In-engine stills</h3>
+      <span class="pop__hint" aria-hidden="true">Drag or scroll →</span>
+    </div>
+    <ul class="pop__strip" data-strip>
+      {purpose.stills.map((s, i) => (
+        <li>
+          <button
+            type="button"
+            class="still"
+            data-image={large[i].src}
+            data-image-alt={s.alt}
+          >
+            <span class="sr-only">Enlarge image: </span>
+            <Image src={s.image} alt={s.alt} widths={[480, 800]} sizes="(max-width: 700px) 80vw, 40vw" />
+          </button>
+        </li>
+      ))}
+    </ul>
+    <p class="pop__credits">{purpose.credits}</p>
+  </div>
+</section>
+
+<style>
+  .pop {
+    position: relative;
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+  .pop__banner .chapter {
+    text-shadow: 0 1px 12px rgb(0 0 0 / 0.9);
+    color: var(--bone-dim);
+  }
+  .pop__banner {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(26rem, 78vh, 52rem);
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .pop__banner :global(picture),
+  .pop__banner :global(.pop__banner-img) {
+    position: absolute;
+    inset: -8% 0;
+    z-index: -2;
+    width: 100%;
+    height: 116%;
+    object-fit: cover;
+    object-position: 50% 40%;
+  }
+  .pop__banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(180deg, var(--obsidian) 0%, rgb(8 10 9 / 0.2) 30%, rgb(8 10 9 / 0.15) 60%, var(--obsidian) 100%),
+      radial-gradient(80% 70% at 20% 90%, rgb(8 10 9 / 0.75), transparent 70%);
+  }
+  .pop__banner-in {
+    padding-bottom: clamp(2rem, 5vw, 4rem);
+  }
+  .pop__title {
+    margin-top: 1.4rem;
+    font-size: clamp(3.6rem, 13vw, 13rem);
+    line-height: 0.86;
+    text-shadow: 0 4px 60px rgb(8 10 9 / 0.6);
+  }
+  .pop__title em {
+    font-size: 0.55em;
+    vertical-align: 0.35em;
+    color: var(--gold-soft);
+  }
+
+  .pop__body {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2.5rem, 6vw, 7rem);
+    align-items: start;
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+  .pop__copy {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .pop__logline {
+    font-size: clamp(1.9rem, 3vw, 2.8rem);
+    line-height: 1.1;
+    font-style: italic;
+  }
+  .pop__q {
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    color: var(--gold-soft);
+  }
+  .pop__facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0.5rem 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .pop__facts div {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pop__facts div:nth-child(odd) {
+    padding-right: 1rem;
+  }
+  .pop__facts dd {
+    margin: 0.35rem 0 0;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 600;
+  }
+  .pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--jade);
+    box-shadow: 0 0 0 0 rgb(88 214 165 / 0.6);
+    animation: pulse 2.4s infinite;
+  }
+  @keyframes pulse {
+    70% { box-shadow: 0 0 0 9px rgb(88 214 165 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(88 214 165 / 0); }
+  }
+  .pop__note {
+    font-size: 0.9rem;
+    color: var(--silver);
+    max-width: 30rem;
+  }
+  .pop__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+
+  .pop__trailer {
+    margin: 0;
+    position: sticky;
+    top: calc(var(--header-h) + 2rem);
+  }
+  .pop__trailer .poster {
+    aspect-ratio: 16 / 9;
+    box-shadow:
+      0 40px 80px -30px rgb(0 0 0 / 0.8),
+      0 0 0 1px var(--line);
+  }
+  .pop__trailer figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.9rem;
+  }
+
+  .pop__stills {
+    margin-top: clamp(4rem, 8vw, 7rem);
+  }
+  .pop__stills-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1.25rem;
+  }
+  .pop__hint {
+    font-size: 0.8rem;
+    color: var(--silver);
+  }
+  .pop__strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(16rem, 40%, 36rem);
+    gap: 1rem;
+    list-style: none;
+    margin: 0 calc(var(--pad) * -1);
+    padding: 0 var(--pad) 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--pad);
+    scrollbar-width: thin;
+    scrollbar-color: rgb(201 162 75 / 0.5) rgb(238 235 227 / 0.06);
+    cursor: grab;
+  }
+  .pop__strip.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+  .pop__strip li {
+    scroll-snap-align: start;
+  }
+  .still {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    border: 0;
+    background: var(--charcoal);
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .still img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.2s var(--ease);
+    -webkit-user-drag: none;
+  }
+  .still:hover img,
+  .still:focus-visible img {
+    transform: scale(1.05);
+  }
+  .pop__credits {
+    margin-top: 1rem;
+    font-size: 0.78rem;
+    color: var(--silver);
+  }
+
+  @media (max-width: 900px) {
+    .pop__body {
+      grid-template-columns: 1fr;
+    }
+    .pop__trailer {
+      position: static;
+      order: -1;
+    }
+    .pop__strip {
+      grid-auto-columns: 80%;
+    }
+  }
+</style>

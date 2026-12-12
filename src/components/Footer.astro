@@ -1,0 +1,223 @@
+---
+import { Image } from 'astro:assets';
+import gem from '../assets/media/gem-emblem.webp';
+import { studio, nav, socials, links } from '../data/site';
+import SocialIcon from './SocialIcon.astro';
+---
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__top">
+      <div class="ftr__brand">
+        <Image src={gem} alt="" width={32} densities={[1, 2]} class="ftr__gem" />
+        <p class="ftr__word">OneMalachite<span>Studios</span></p>
+        <p class="ftr__statement">{studio.mission}</p>
+      </div>
+
+      <nav class="ftr__col" aria-label="Footer">
+        <h2 class="label">Explore</h2>
+        <ul>
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="ftr__col">
+        <h2 class="label">Studio</h2>
+        <ul>
+          <li><a href={`mailto:${studio.email}`}>{studio.email}</a></li>
+          <li><a href={studio.booking} target="_blank" rel="noopener">Book a consult</a></li>
+          <li><a href={links.composerReel} target="_blank" rel="noopener">Composer reel</a></li>
+          <li><a href={links.videoReel} target="_blank" rel="noopener">Editor reel</a></li>
+        </ul>
+      </div>
+
+      <div class="ftr__col">
+        <h2 class="label">Support the studio</h2>
+        <p class="ftr__support">Help bring future games, cinematics and music to life.</p>
+        <ul class="ftr__give">
+          <li>
+            <a href={links.paypal} target="_blank" rel="noopener"><SocialIcon id="paypal" size={15} /> PayPal</a>
+          </li>
+          <li>
+            <a href={links.coffee} target="_blank" rel="noopener"><SocialIcon id="coffee" size={15} /> Buy Me a Coffee</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="ftr__motto display" aria-hidden="true">{studio.tagline}</p>
+
+    <div class="ftr__bottom">
+      <ul class="ftr__social" aria-label="Social media">
+        {socials.map((s) => (
+          <li>
+            <a href={s.href} target="_blank" rel="noopener" aria-label={`${s.label} (opens in a new tab)`} title={s.label}>
+              <SocialIcon id={s.id} size={16} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="ftr__legal">
+        © <span data-year>2026</span> OneMalachite Studios.
+        <span class="ftr__demo">Redesign preview. The official site is <a href={studio.officialSite}>onemalachite.com</a>.</span>
+      </p>
+      <a class="ftr__top-btn" href="#top">
+        Back to top
+        <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true"><path d="M5 13V1M1 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    padding: clamp(4rem, 8vw, 6rem) 0 2rem;
+    background: var(--obsidian);
+    border-top: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .ftr__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+  .ftr__brand {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+  }
+  .ftr__gem {
+    width: 32px;
+    height: auto;
+  }
+  .ftr__word {
+    font-family: var(--crest);
+    font-weight: 600;
+    font-size: 1.3rem;
+    letter-spacing: 0.05em;
+  }
+  .ftr__word span {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: var(--sans);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .ftr__statement {
+    max-width: 18rem;
+    color: var(--silver);
+    font-size: 0.92rem;
+  }
+  .ftr__col {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .ftr__col ul {
+    display: grid;
+    gap: 0.15rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ftr__col a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    color: var(--bone-dim);
+    text-decoration: none;
+    font-size: 0.92rem;
+    word-break: break-word;
+  }
+  .ftr__col a:hover {
+    color: var(--gold-soft);
+  }
+  .ftr__support {
+    font-size: 0.88rem;
+    color: var(--silver);
+  }
+
+  .ftr__motto {
+    margin: clamp(3rem, 6vw, 5rem) 0 clamp(1.5rem, 3vw, 2.5rem);
+    font-size: clamp(2.6rem, 9.4vw, 9.5rem);
+    line-height: 0.9;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(201 162 75 / 0.45);
+    letter-spacing: -0.01em;
+  }
+
+  .ftr__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .ftr__social {
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .ftr__social a {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--silver);
+    transition: color 0.3s;
+  }
+  .ftr__social a:hover {
+    color: var(--gold-soft);
+  }
+  .ftr__legal {
+    font-size: 0.8rem;
+    color: var(--silver);
+  }
+  .ftr__demo {
+    margin-left: 0.4rem;
+  }
+  .ftr__top-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .ftr__top-btn svg {
+    transition: transform 0.4s var(--ease);
+  }
+  .ftr__top-btn:hover svg {
+    transform: translateY(-3px);
+  }
+
+  @media (max-width: 1000px) {
+    .ftr__top {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .ftr__top {
+      grid-template-columns: 1fr;
+    }
+    .ftr__motto {
+      white-space: normal;
+    }
+    .ftr__demo {
+      display: block;
+      margin: 0.3rem 0 0;
+    }
+  }
+</style>

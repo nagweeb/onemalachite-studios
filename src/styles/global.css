@@ -1,0 +1,416 @@
+/* OneMalachite Studios: base tokens and shared pieces. Section styles live with their components. */
+
+:root {
+  --obsidian: #080a09;
+  --charcoal: #101412;
+  --charcoal-2: #161b18;
+  --emerald-deep: #062a1e;
+  --emerald: #0b4a33;
+  --malachite: #15966a;
+  --jade: #58d6a5;
+  --bone: #eeebe3;
+  --bone-dim: #c9c7bf;
+  --silver: #9aa39e;
+  --gold: #c9a24b;
+  --gold-soft: #e2c77f;
+  --line: rgb(238 235 227 / 0.12);
+  --line-strong: rgb(238 235 227 / 0.22);
+
+  --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --crest: 'Cinzel', 'Trajan Pro', Georgia, serif;
+
+  --pad: clamp(1.25rem, 4.5vw, 4.5rem);
+  --max: 1440px;
+  --header-h: 72px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
+  -webkit-text-size-adjust: 100%;
+  background: var(--obsidian);
+}
+
+body {
+  margin: 0;
+  background: var(--obsidian);
+  color: var(--bone);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 400;
+}
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--malachite);
+  color: var(--obsidian);
+}
+
+.skip {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 200;
+  background: var(--bone);
+  color: var(--obsidian);
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 0.2s;
+}
+.skip:focus {
+  top: 1rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+/* Type -------------------------------------------------------------------- */
+
+.display {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+.display em {
+  font-style: italic;
+  color: var(--gold-soft);
+}
+
+.label {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--silver);
+}
+.label--gold {
+  color: var(--gold);
+}
+
+/* Section index: a numbered rule that opens each chapter */
+.chapter {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--silver);
+}
+.chapter::after {
+  content: '';
+  flex: 0 1 6rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+.chapter b {
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.lede {
+  font-size: clamp(1.05rem, 1.3vw, 1.2rem);
+  line-height: 1.65;
+  color: var(--bone-dim);
+  max-width: 38rem;
+}
+
+/* Buttons ------------------------------------------------------------------- */
+
+.btn {
+  --h: 3.25rem;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: var(--h);
+  padding: 0 1.6rem;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.35s var(--ease),
+    color 0.35s var(--ease),
+    border-color 0.35s var(--ease);
+}
+.btn svg {
+  flex: none;
+  transition: transform 0.35s var(--ease);
+}
+.btn:hover svg.arrow,
+.btn:focus-visible svg.arrow {
+  transform: translateX(4px);
+}
+
+.btn--solid {
+  background: var(--bone);
+  color: var(--obsidian);
+}
+.btn--solid:hover {
+  background: var(--gold-soft);
+}
+
+.btn--line {
+  border-color: var(--line-strong);
+  color: var(--bone);
+  background: rgb(8 10 9 / 0.2);
+}
+.btn--line:hover {
+  border-color: var(--gold);
+  color: var(--gold-soft);
+}
+
+.btn--gold {
+  border-color: var(--gold);
+  color: var(--gold-soft);
+}
+.btn--gold:hover {
+  background: var(--gold);
+  color: var(--obsidian);
+}
+
+/* Text link with a drawn underline */
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--bone);
+}
+.link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(0.35);
+  transition: transform 0.5s var(--ease);
+}
+.link:hover::after,
+.link:focus-visible::after {
+  transform: scaleX(1);
+}
+.link:hover {
+  color: var(--gold-soft);
+}
+
+/* Round play control used on video posters */
+.play {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: rgb(8 10 9 / 0.45);
+  border: 1px solid rgb(238 235 227 / 0.55);
+  color: var(--bone);
+  backdrop-filter: blur(6px);
+  transition:
+    transform 0.5s var(--ease),
+    background-color 0.4s,
+    border-color 0.4s;
+}
+.play svg {
+  margin-left: 3px;
+}
+
+/* Poster: an image that opens a video */
+.poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--charcoal);
+  overflow: hidden;
+  text-align: left;
+  color: inherit;
+}
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 1.2s var(--ease),
+    filter 0.6s;
+}
+.poster .play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+.poster:hover img,
+.poster:focus-visible img {
+  transform: scale(1.04);
+}
+.poster:hover .play,
+.poster:focus-visible .play {
+  transform: scale(1.08);
+  background: var(--bone);
+  color: var(--obsidian);
+  border-color: var(--bone);
+}
+
+.duration {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--silver);
+}
+
+/* Film grain, shared by the dark cinematic sections */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  animation: grain 1.2s steps(6) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Scroll reveal (only once JS is running) -------------------------------- */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 1s var(--ease),
+    transform 1.1s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+.js [data-reveal='mask'] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.3s var(--ease-in-out);
+  transition-delay: var(--d, 0s);
+}
+.js [data-reveal='mask'].is-in {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+  .js [data-reveal],
+  .js [data-reveal='mask'] {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+}
