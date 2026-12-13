@@ -80,11 +80,14 @@ const legacy: Record<string, string> = {
           class="form"
           data-inquiry
           data-routes={JSON.stringify(routes)}
-          action={directDefault ? routes.creative.endpoint : `mailto:${routes.creative.to}`}
-          method={directDefault ? 'post' : 'get'}
+          action={directDefault ? routes.creative.endpoint : undefined}
+          method={directDefault ? 'post' : undefined}
           novalidate
           aria-describedby="form-note"
         >
+          <noscript>
+            <p class="form__quote">This form needs JavaScript. You can write to <a href={`mailto:${routes.creative.to}`}>{routes.creative.to}</a> instead.</p>
+          </noscript>
           <p class="form__quote" data-quote hidden>Quote request. Add what you can below, a budget range helps.</p>
           <p class="form__req" id="form-req">Fields marked <span aria-hidden="true">*</span><span class="sr-only">required</span> are required.</p>
           <input type="hidden" name="request" value="" />
