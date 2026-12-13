@@ -80,24 +80,3 @@ To turn on direct sending with [Formspree](https://formspree.io) (free tier avai
 Formspree's own spam filtering applies, plus a hidden honeypot field. The form sends `name`, `email`, `type`,
 `details`, `budget`, `timeline`, `_subject` and `_replyto`.
 
-## Facts to confirm with Henry
-
-- **Booking link.** The Stan page is deactivated (404, December 2026). The site uses the Calendly consult linked
-  from his YouTube videos, `calendly.com/onemalachite/onemalachite-consult` (30 minutes; no price is stated, so the
-  site doesn't call it free). onemalachite.com still links to the Stan page.
-- **The Price of Purpose** has no announced platforms or release date; the site says so.
-- **Recognition.** The Platinum Prize is taken from Henry's own speech video. No third-party coverage was found.
-
-## Deploy
-
-Every push to `main` builds and publishes to **https://nagweeb.github.io/onemalachite-studios/** through
-`.github/workflows/deploy.yml`, which sets `SITE_URL`, `BASE_PATH` and `INDEXABLE` for the preview.
-
-## Going live
-
-1. In `.github/workflows/deploy.yml` set `SITE_URL: https://www.onemalachite.com`, `BASE_PATH: /`,
-   `INDEXABLE: 'true'` (or build elsewhere with the same variables). This lifts the noindex and opens robots.txt.
-2. Point the domain at the host and check `https://www.onemalachite.com/og-image.jpg` loads.
-3. Remove the “Independent redesign preview” line in `src/components/Footer.astro`.
-
-Image and audio credits: [IMAGE_CREDITS.md](IMAGE_CREDITS.md).
