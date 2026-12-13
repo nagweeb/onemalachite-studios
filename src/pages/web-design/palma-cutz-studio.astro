@@ -1,0 +1,453 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Device from '../../components/Device.astro';
+import Icon from '../../components/Icon.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { webProject } from '../../data/site';
+import { url, absolute } from '../../lib/url';
+
+const p = webProject('palma-cutz-studio');
+const og = await getImage({ src: p.shots.hero.image, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg', quality: 80 });
+const host = p.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const page = absolute(Astro.site, `web-design/${p.slug}/`);
+
+const schema = [
+  {
+    '@type': 'CreativeWork',
+    '@id': `${page}#work`,
+    name: `${p.name} website concept`,
+    genre: 'Website design',
+    about: `${p.industry} in ${p.location}`,
+    url: page,
+    sameAs: p.url,
+    dateCreated: String(p.year),
+    creator: { '@id': `${absolute(Astro.site)}#studio` },
+    description: p.summary,
+  },
+];
+---
+
+<Base
+  title={`${p.name} website concept | OneMalachite Web Design`}
+  description={`Case study: a responsive website concept for ${p.name}, a ${p.industry.toLowerCase()} in ${p.location}. Service menu, team booking links, gallery and visit details.`}
+  image={og.src}
+  imageAlt={p.shots.hero.alt}
+  section="web-design/"
+  crumbs={[
+    ['Web design', 'web-design/'],
+    [p.name, `web-design/${p.slug}/`],
+  ]}
+  schema={schema}
+>
+  <article>
+    <header class="cs">
+      <div class="wrap cs__in">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href={url()}>Home</a></li>
+            <li><a href={url('web-design/')}>Web design</a></li>
+            <li><span aria-current="page">{p.name}</span></li>
+          </ol>
+        </nav>
+        <div class="cs__top">
+          <div class="cs__copy">
+            <p class="eyebrow">{p.kind}</p>
+            <h1 class="display h1">{p.name}</h1>
+            <p class="lede">{p.summary}</p>
+          </div>
+          <dl class="facts">
+            <div>
+              <dt>Industry</dt>
+              <dd>{p.industry}</dd>
+            </div>
+            <div>
+              <dt>Location</dt>
+              <dd>{p.location}</dd>
+            </div>
+            <div>
+              <dt>Project</dt>
+              <dd>{p.kind}, {p.year}</dd>
+            </div>
+            <div class="facts__actions">
+              <a class="btn btn--primary" href={p.url} target="_blank" rel="noopener">
+                View live website <Icon name="external" />
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </header>
+
+    <section class="shot" aria-label="The website on desktop and phone">
+      <div class="wrap shot__in">
+        <Device kind="browser" image={p.shots.hero.image} alt={p.shots.hero.alt} address={host} sizes="(max-width: 1024px) 92vw, 1000px" eager />
+        <Device kind="phone" image={p.shots.mobileHero.image} alt={p.shots.mobileHero.alt} sizes="(max-width: 1024px) 28vw, 240px" class="shot__phone" />
+      </div>
+      <p class="wrap shot__note">{p.disclosure}</p>
+    </section>
+
+    <section class="section brief" aria-labelledby="ov-title">
+      <div class="wrap brief__in">
+        <div class="brief__col">
+          <h2 id="ov-title" class="display h3">Overview</h2>
+          <div class="prose">
+            {p.overview.map((t) => <p>{t}</p>)}
+          </div>
+        </div>
+        <div class="brief__col">
+          <h2 class="display h3">Objectives</h2>
+          <ul class="ticks">
+            {p.objectives.map((o) => <li>{o}</li>)}
+          </ul>
+        </div>
+        <div class="brief__col">
+          <h2 class="display h3">Visual direction</h2>
+          <ul class="ticks">
+            {p.direction.map((d) => <li>{d}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section pages" aria-labelledby="pages-title">
+      <div class="wrap">
+        <header class="head">
+          <div>
+            <h2 id="pages-title" class="display h2">Inside the site</h2>
+          </div>
+        </header>
+        <ul class="pages__grid">
+          {
+            p.shots.desktop.map((s) => (
+              <li>
+                <Device kind="browser" image={s.image} alt={s.alt} sizes="(max-width: 860px) 92vw, 640px" />
+                <p class="pages__cap">{s.caption}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="section feat" aria-labelledby="feat-title">
+      <div class="wrap">
+        <header class="head">
+          <div>
+            <h2 id="feat-title" class="display h2">What the site does</h2>
+          </div>
+        </header>
+        <ul class="feat__list">
+          {
+            p.features.map((f) => (
+              <li>
+                <h3>{f.title}</h3>
+                <p>{f.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="section resp" aria-labelledby="resp-title">
+      <div class="wrap resp__in">
+        <div class="resp__copy">
+          <h2 id="resp-title" class="display h2">Built for the phone first</h2>
+          <p class="lede">The layout was designed on a phone screen first. On small screens the menu, team and gallery keep their full content, and calling, directions and booking stay one tap away at the bottom of the screen.</p>
+          <h3 class="resp__h">How it was built</h3>
+          <ul class="ticks">
+            {p.built.map((b) => <li>{b}</li>)}
+          </ul>
+        </div>
+        <ul class="resp__phones">
+          {
+            p.shots.mobile.map((s) => (
+              <li>
+                <Device kind="phone" image={s.image} alt={s.alt} sizes="(max-width: 860px) 30vw, 220px" />
+                <p class="pages__cap">{s.caption}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="live" aria-label="Live website">
+      <div class="wrap live__in">
+        <p>
+          See every section working, including the gallery filters, the service tabs and the open now status.
+        </p>
+        <div class="live__actions">
+          <a class="btn btn--primary" href={p.url} target="_blank" rel="noopener">
+            View live website <Icon name="external" />
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          <a class="btn btn--ghost" href={url('web-design/')}>Back to web design</a>
+        </div>
+      </div>
+    </section>
+  </article>
+
+  <ContactBand
+    id="similar-title"
+    title="Want a website like this for your business?"
+    body="Tell the studio what you do, who your customers are and how they book with you today."
+    primary={{ label: 'Start a similar project', href: 'contact/?type=web-design' }}
+    secondary={{ label: 'Request a quote', href: 'contact/?type=web-design&quote=1' }}
+  />
+</Base>
+
+<style>
+  .cs__in {
+    display: grid;
+    gap: 24px;
+    padding-block: clamp(32px, 4vw, 56px) clamp(32px, 4vw, 48px);
+  }
+
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: var(--text-3);
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 8px;
+  }
+
+  .crumbs a {
+    color: var(--text-2);
+  }
+
+  .cs__top {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    gap: 32px clamp(32px, 6vw, 96px);
+    align-items: end;
+  }
+
+  .cs__copy {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+
+  .cs .h1 {
+    font-size: clamp(2.75rem, 1.6rem + 3.6vw, 4.75rem);
+  }
+
+  .facts {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .facts > div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .facts dt {
+    font-size: 0.875rem;
+    color: var(--text-3);
+  }
+
+  .facts dd {
+    font-size: 0.9375rem;
+  }
+
+  .facts .facts__actions {
+    display: flex;
+    padding-top: 20px;
+    border-bottom: 0;
+  }
+
+  .shot__in {
+    position: relative;
+    padding-right: clamp(32px, 8vw, 140px);
+    padding-bottom: 48px;
+  }
+
+  .shot__in :global(.shot__phone) {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 0;
+    width: clamp(104px, 18%, 230px);
+  }
+
+  .shot__note {
+    margin-top: 16px;
+    font-size: 0.875rem;
+    color: var(--text-3);
+    max-width: 48rem;
+  }
+
+  .brief {
+    margin-top: clamp(48px, 6vw, 88px);
+  }
+
+  .brief__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px clamp(32px, 4vw, 64px);
+  }
+
+  .brief__col {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+
+  .ticks {
+    display: grid;
+    gap: 10px;
+  }
+
+  .ticks li {
+    position: relative;
+    padding-left: 20px;
+    color: var(--text-2);
+  }
+
+  .ticks li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.8em;
+    width: 8px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .pages {
+    background: var(--s1);
+  }
+
+  .pages__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 32px;
+  }
+
+  .pages__cap {
+    margin-top: 12px;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+
+  .feat__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(32px, 5vw, 80px);
+  }
+
+  .feat__list li {
+    display: grid;
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    gap: 8px 24px;
+    padding-block: 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  .feat__list h3 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .feat__list p {
+    color: var(--text-2);
+    font-size: 0.9375rem;
+  }
+
+  .resp {
+    background: var(--deep-bg);
+  }
+
+  .resp__in {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: center;
+  }
+
+  .resp__copy {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+  }
+
+  .resp__h {
+    margin-top: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .resp__phones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(12px, 2vw, 32px);
+  }
+
+  .resp__phones li:nth-child(2) {
+    transform: translateY(32px);
+  }
+
+  .live {
+    border-top: 1px solid var(--line);
+  }
+
+  .live__in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 40px;
+    padding-block: 40px;
+  }
+
+  .live__in p {
+    color: var(--text-2);
+    max-width: 36rem;
+  }
+
+  .live__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 1024px) {
+    .cs__top,
+    .brief__in,
+    .resp__in {
+      grid-template-columns: 1fr;
+    }
+
+    .feat__list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .pages__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .feat__list li {
+      grid-template-columns: 1fr;
+    }
+
+    .resp__phones li:nth-child(2) {
+      transform: none;
+    }
+  }
+</style>

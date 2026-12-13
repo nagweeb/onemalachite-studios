@@ -17,8 +17,8 @@ const glows = await Promise.all(heroReel.map((h) => getImage({ src: h.image, wid
       <p class="eyebrow hero__rise">Independent multimedia studio</p>
       <h1 id="hero-title" class="display hero__title hero__rise">OneMalachite Studios</h1>
       <p class="lede hero__rise">
-        Original games, cinematic storytelling, and music for film and interactive worlds. Founded by composer and filmmaker Henry “Malachite”
-        Busili.
+        Original games, cinematic storytelling, and music for film and interactive worlds, with a web design division for businesses and
+        creators. Founded by composer and filmmaker Henry “Malachite” Busili.
       </p>
       <div class="hero__actions hero__rise">
         <a class="btn btn--primary" href={url('work/')}>View the work <Icon name="arrow" /></a>
@@ -41,14 +41,18 @@ const glows = await Promise.all(heroReel.map((h) => getImage({ src: h.image, wid
               <Image
                 src={h.image}
                 alt={h.alt}
-                widths={[640, 960, 1280]}
+                widths={[640, 960, 1280, 1600, 1920]}
                 sizes="(max-width: 1023px) 100vw, 56vw"
+                quality={82}
                 loading={i === 0 ? 'eager' : 'lazy'}
                 fetchpriority={i === 0 ? 'high' : 'auto'}
               />
             </div>
           ))
         }
+        <button class="screen__play" type="button" data-reel-play tabindex="-1" aria-hidden="true">
+          <span class="play"><Icon name="play" size={20} /></span>
+        </button>
       </div>
       <figcaption class="screen__cap">
         <div class="screen__now" aria-live="off" data-reel-caption>
@@ -62,7 +66,9 @@ const glows = await Promise.all(heroReel.map((h) => getImage({ src: h.image, wid
           }
         </div>
         <div class="screen__ctrl">
+          <button class="screen__btn" type="button" data-reel-prev aria-label="Previous slide"><Icon name="prev" size={16} /></button>
           <p class="tc" data-reel-count>01 / {String(heroReel.length).padStart(2, '0')}</p>
+          <button class="screen__btn" type="button" data-reel-next aria-label="Next slide"><Icon name="next" size={16} /></button>
           <button class="screen__btn" type="button" data-reel-toggle aria-label="Pause slideshow" hidden>
             <span data-i-pause><Icon name="pause" size={14} /></span>
             <span data-i-play hidden><Icon name="play" size={14} /></span>
@@ -112,7 +118,7 @@ const glows = await Promise.all(heroReel.map((h) => getImage({ src: h.image, wid
   }
 
   .hero__glow img.is-on {
-    opacity: 0.5;
+    opacity: 0.62;
   }
 
   /* Keep the copy side calm and fade the light out before the next section */
@@ -234,6 +240,28 @@ const glows = await Promise.all(heroReel.map((h) => getImage({ src: h.image, wid
     font-family: var(--display);
     font-size: 1.375rem;
     line-height: 1.2;
+  }
+
+  .screen__frame {
+    touch-action: pan-y;
+  }
+
+  .screen__play {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .screen__play .play {
+    opacity: 0;
+    transition: opacity var(--fast) var(--ease);
+  }
+
+  .screen__play:hover .play {
+    opacity: 1;
   }
 
   .screen__t:hover {

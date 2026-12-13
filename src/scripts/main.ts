@@ -12,46 +12,153 @@ const onScroll = () => header?.classList.toggle('is-solid', window.scrollY > 8);
 onScroll();
 window.addEventListener('scroll', onScroll, { passive: true });
 
-/* Mobile menu ------------------------------------------------------------------------- */
+/* Desktop dropdowns ------------------------------------------------------------------
+ * Click or Enter toggles; hovering opens with a short grace period on the way out, so moving the pointer
+ * from the button into the panel never closes it. Esc closes and returns focus to the button. */
+const dropdowns = $$('[data-dd]');
+const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+function setDropdown(dd: HTMLElement, open: boolean, focusBack = false) {
+  const btn = $<HTMLButtonElement>('[data-dd-btn]', dd)!;
+  const panel = $('[data-dd-panel]', dd)!;
+  btn.setAttribute('aria-expanded', String(open));
+  panel.hidden = !open;
+  if (!open && focusBack) btn.focus();
+}
+const closeAllDropdowns = (except?: HTMLElement) => dropdowns.forEach((d) => d !== except && setDropdown(d, false));
+dropdowns.forEach((dd) => {
+  const btn = $<HTMLButtonElement>('[data-dd-btn]', dd)!;
+  let leaveTimer = 0;
+  let hoverOpenedAt = 0;
+  btn.addEventListener('click', () => {
+    // A click that lands just after hover opened the panel means "open", not "toggle closed"
+    if (Date.now() - hoverOpenedAt < 600) return;
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    closeAllDropdowns(dd);
+    setDropdown(dd, open);
+  });
+  dd.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse' || !canHover.matches) return;
+    window.clearTimeout(leaveTimer);
+    if (btn.getAttribute('aria-expanded') !== 'true') hoverOpenedAt = Date.now();
+    closeAllDropdowns(dd);
+    setDropdown(dd, true);
+  });
+  dd.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse' || !canHover.matches) return;
+    leaveTimer = window.setTimeout(() => setDropdown(dd, false), 220);
+  });
+  dd.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+      e.stopPropagation();
+      setDropdown(dd, false, true);
+    }
+    // Arrow keys move through the links in an open panel
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const links = $$<HTMLAnchorElement>('a', dd);
+      if (btn.getAttribute('aria-expanded') !== 'true') setDropdown(dd, true);
+      const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+      const next = e.key === 'ArrowDown' ? (i + 1) % links.length : i <= 0 ? links.length - 1 : i - 1;
+      e.preventDefault();
+      links[next]?.focus();
+    }
+  });
+  dd.addEventListener('focusout', (e) => {
+    if (!dd.contains(e.relatedTarget as Node)) setDropdown(dd, false);
+  });
+});
+document.addEventListener('click', (e) => {
+  if (!(e.target as HTMLElement).closest('[data-dd]')) closeAllDropdowns();
+});
+
+/* Mobile menu ------------------------------------------------------------------------
+ * A modal <dialog>: the browser puts it in the top layer, traps focus, makes the page behind it inert and
+ * handles Esc. The page under it is locked by fixing the body in place, which also holds on iOS Safari. */
 const burger = $<HTMLButtonElement>('[data-burger]');
-const menu = $('[data-menu]');
-const burgerLabel = $('[data-burger-label]');
-function setMenu(open: boolean) {
-  if (!burger || !menu) return;
-  burger.setAttribute('aria-expanded', String(open));
-  if (burgerLabel) burgerLabel.textContent = open ? 'Close' : 'Menu';
-  document.documentElement.style.overflow = open ? 'hidden' : '';
-  if (open) {
-    menu.hidden = false;
-    requestAnimationFrame(() => menu.classList.add('is-open'));
-    header?.classList.add('is-solid');
-    $<HTMLAnchorElement>('a', menu)?.focus();
+const mnav = $<HTMLDialogElement>('[data-mnav]');
+let lockedY = 0;
+function lockScroll(on: boolean) {
+  const b = document.body.style;
+  const root = document.documentElement;
+  if (on) {
+    lockedY = window.scrollY;
+    b.position = 'fixed';
+    b.top = `-${lockedY}px`;
+    b.left = '0';
+    b.right = '0';
   } else {
-    menu.classList.remove('is-open');
-    window.setTimeout(() => (menu.hidden = true), reduceMotion.matches ? 0 : 240);
-    onScroll();
+    b.position = b.top = b.left = b.right = '';
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, lockedY);
+    root.style.scrollBehavior = '';
   }
 }
-burger?.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
-menu?.addEventListener('click', (e) => {
-  if ((e.target as HTMLElement).closest('a')) setMenu(false);
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && burger?.getAttribute('aria-expanded') === 'true') {
-    setMenu(false);
-    burger.focus();
-  }
-});
-// Keep Tab inside the open menu; the menu button counts as part of it
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Tab' || !burger || !menu || burger.getAttribute('aria-expanded') !== 'true') return;
-  const items = [burger, ...$$<HTMLElement>('a, button', menu)];
-  const i = items.indexOf(document.activeElement as HTMLElement);
-  const nextIndex = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : i === items.length - 1 ? 0 : i + 1;
-  e.preventDefault();
-  items[nextIndex].focus();
-});
-window.matchMedia('(min-width: 1024px)').addEventListener('change', (m) => m.matches && setMenu(false));
+// Restore the page and put focus back on the menu button. Called directly on close, because some browsers
+// deliver the dialog's close event late.
+let menuLocked = false;
+function afterClose() {
+  if (!menuLocked) return;
+  menuLocked = false;
+  lockScroll(false);
+  burger?.setAttribute('aria-expanded', 'false');
+  burger?.focus({ preventScroll: true });
+}
+function openMenu() {
+  if (!mnav || mnav.open) return;
+  lockScroll(true);
+  menuLocked = true;
+  mnav.classList.remove('is-closing');
+  mnav.showModal();
+  burger?.setAttribute('aria-expanded', 'true');
+  $<HTMLButtonElement>('[data-mnav-close]', mnav)?.focus();
+}
+function closeMenu(animate = true) {
+  if (!mnav || !mnav.open) return;
+  const finish = () => {
+    mnav.classList.remove('is-closing');
+    if (mnav.open) mnav.close();
+    afterClose();
+  };
+  if (animate && !reduceMotion.matches) {
+    mnav.classList.add('is-closing');
+    window.setTimeout(finish, 160);
+  } else finish();
+}
+if (mnav && burger) {
+  burger.addEventListener('click', openMenu);
+  $('[data-mnav-close]', mnav)!.addEventListener('click', () => closeMenu());
+  mnav.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    closeMenu();
+  });
+  // The close event also covers any other way the dialog closes; afterClose only acts once
+  mnav.addEventListener('close', afterClose);
+  // Choosing a link closes the menu first, so same-page anchors land in the right place
+  mnav.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest('a');
+    if (a) closeMenu(false);
+    if (e.target === mnav) closeMenu();
+  });
+  // Work and Services expand in place; opening one closes the other so the list stays short
+  const toggles = $$<HTMLButtonElement>('[data-acc]', mnav);
+  toggles.forEach((t) =>
+    t.addEventListener('click', () => {
+      const open = t.getAttribute('aria-expanded') !== 'true';
+      toggles.forEach((o) => {
+        o.setAttribute('aria-expanded', String(o === t && open));
+        document.getElementById(o.getAttribute('aria-controls')!)!.hidden = !(o === t && open);
+      });
+      // Bring the opened links into view, without scrolling the toggle itself out of sight
+      if (open) {
+        const body = $('.mnav__body', mnav)!;
+        const sub = document.getElementById(t.getAttribute('aria-controls')!)!;
+        const overflow = sub.getBoundingClientRect().bottom - body.getBoundingClientRect().bottom;
+        const room = t.getBoundingClientRect().top - body.getBoundingClientRect().top;
+        if (overflow > 0) body.scrollBy({ top: Math.min(overflow + 16, room), behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      }
+    }),
+  );
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (m) => m.matches && closeMenu(false));
+}
 
 /* Shared media coordination: only one thing plays at a time --------------------------- */
 type PlaySource = HTMLAudioElement | 'video';
@@ -119,6 +226,53 @@ if (reel) {
       schedule();
     }).observe(reel);
   }
+  // Previous and next step through the slides and restart the timer, so a slide never changes right after a click
+  const step = (d: number) => {
+    show(i + d);
+    schedule();
+  };
+  $('[data-reel-prev]', reel)?.addEventListener('click', () => step(-1));
+  $('[data-reel-next]', reel)?.addEventListener('click', () => step(1));
+  // Clicking the picture plays the film it shows
+  $('[data-reel-play]', reel)?.addEventListener('click', () => watch.click());
+  // Swipe on touch screens
+  const frame = $('.screen__frame', reel)!;
+  let x0 = 0;
+  let y0 = 0;
+  let swiped = false;
+  frame.addEventListener(
+    'touchstart',
+    (e) => {
+      x0 = e.touches[0].clientX;
+      y0 = e.touches[0].clientY;
+      swiped = false;
+    },
+    { passive: true },
+  );
+  frame.addEventListener(
+    'touchend',
+    (e) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      const dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        swiped = true;
+        step(dx < 0 ? 1 : -1);
+      }
+    },
+    { passive: true },
+  );
+  frame.addEventListener('click', (e) => {
+    if (swiped) {
+      e.stopPropagation();
+      e.preventDefault();
+      swiped = false;
+    }
+  }, true);
+  reel.addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement).closest('input, textarea')) return;
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
   paint();
   schedule();
 }
@@ -290,6 +444,9 @@ if (viewer) {
     loading.hidden = false;
     titleEl.textContent = trigger.dataset.title ?? '';
     metaEl.textContent = trigger.dataset.meta ?? '';
+    // Mark the row that is playing, so it is easy to find again after closing
+    $$('[data-active]').forEach((n) => n.removeAttribute('data-active'));
+    if (trigger.classList.contains('sl__row')) trigger.setAttribute('data-active', '');
     const vid = trigger.dataset.video;
     if (vid) {
       const watchUrl = `https://www.youtube.com/watch?v=${vid}`;
@@ -397,37 +554,57 @@ if (viewer) {
   });
 }
 
-/* Filters --------------------------------------------------------------------------- */
+/* Filters ---------------------------------------------------------------------------
+ * Both lists read ?filter= so a link can open them filtered (music/?filter=game, work/?filter=games),
+ * and write it back when the choice changes, so a refresh or a shared link keeps it. */
+const filterParam = new URLSearchParams(location.search).get('filter');
+function writeFilter(value: string) {
+  const params = new URLSearchParams(location.search);
+  if (value === 'all') params.delete('filter');
+  else params.set('filter', value);
+  const q = params.toString();
+  history.replaceState(history.state, '', `${location.pathname}${q ? `?${q}` : ''}${location.hash}`);
+}
+function bindFilter(radios: HTMLInputElement[], apply: (r: HTMLInputElement) => void) {
+  radios.forEach((r) =>
+    r.addEventListener('change', () => {
+      apply(r);
+      writeFilter(r.value);
+    }),
+  );
+  const start = filterParam && radios.find((r) => r.value === filterParam);
+  if (start) {
+    start.checked = true;
+    apply(start);
+  }
+}
+
 $$('[data-filterable]').forEach((box) => {
   const status = $('[data-filter-status]', box);
   const items = $$<HTMLLIElement>('li[data-kind]', box);
-  $$<HTMLInputElement>('[data-filter]', box).forEach((r) =>
-    r.addEventListener('change', () => {
-      const kinds = r.dataset.kinds ? r.dataset.kinds.split(',') : [];
-      let n = 0;
-      items.forEach((li) => {
-        li.hidden = kinds.length > 0 && !kinds.includes(li.dataset.kind!);
-        if (!li.hidden) n++;
-      });
-      if (status) status.textContent = `Showing ${n} ${n === 1 ? 'score' : 'scores'}`;
-    }),
-  );
+  bindFilter($$<HTMLInputElement>('[data-filter]', box), (r) => {
+    const kinds = r.dataset.kinds ? r.dataset.kinds.split(',') : [];
+    let n = 0;
+    items.forEach((li) => {
+      li.hidden = kinds.length > 0 && !kinds.includes(li.dataset.kind!);
+      if (!li.hidden) n++;
+    });
+    if (status) status.textContent = `Showing ${n} ${n === 1 ? 'score' : 'scores'}`;
+  });
 });
 
 const work = $('[data-work]');
 if (work) {
   const status = $('[data-work-status]', work);
   const cards = $$<HTMLElement>('[data-cats]', work);
-  $$<HTMLInputElement>('[data-work-filter]', work).forEach((r) =>
-    r.addEventListener('change', () => {
-      let n = 0;
-      cards.forEach((c) => {
-        c.hidden = r.value !== 'all' && !c.dataset.cats!.split(' ').includes(r.value);
-        if (!c.hidden) n++;
-      });
-      if (status) status.textContent = `Showing ${n} ${n === 1 ? 'project' : 'projects'}`;
-    }),
-  );
+  bindFilter($$<HTMLInputElement>('[data-work-filter]', work), (r) => {
+    let n = 0;
+    cards.forEach((c) => {
+      c.hidden = r.value !== 'all' && !c.dataset.cats!.split(' ').includes(r.value);
+      if (!c.hidden) n++;
+    });
+    if (status) status.textContent = `Showing ${n} ${n === 1 ? 'project' : 'projects'}`;
+  });
 }
 
 /* Copy helpers ------------------------------------------------------------------------ */
@@ -454,28 +631,83 @@ $$<HTMLButtonElement>('[data-copy]').forEach((b) =>
 );
 
 /* Inquiry form -------------------------------------------------------------------------
+ * The project type decides the division (creative or web). Each division has its own recipient and endpoint
+ * in data-routes, so website inquiries can move to another inbox without touching this code.
  * With an endpoint: sends with fetch and shows success only when the service accepts it.
  * Without one: opens an email draft and says plainly that nothing has been sent. */
+type Division = 'creative' | 'web';
+type Route = { to: string; endpoint: string };
 const formEl = $<HTMLFormElement>('[data-inquiry]');
 if (formEl) {
   const form = formEl;
-  const to = form.dataset.to!;
-  const endpoint = form.dataset.endpoint;
+  const routes = JSON.parse(form.dataset.routes!) as Record<Division, Route>;
   const submit = $<HTMLButtonElement>('[data-submit]', form)!;
   const submitLabel = $('[data-submit-label]', form)!;
+  const submitIcon = $('[data-submit-icon]', form);
   const summary = $('[data-error]', form)!;
+  const note = $('[data-note]', form)!;
   const statusBox = $('[data-status]', form)!;
   const statusTitle = $('[data-status-title]', form)!;
   const statusBody = $('[data-status-body]', form)!;
   const statusActions = $('[data-status-actions]', form)!;
   const sent = $('[data-sent]');
-  const fields = $$<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input:not([name="_gotcha"]), select, textarea', form);
-  const typeSelect = $<HTMLSelectElement>('#f-type', form);
+  const typeSelect = $<HTMLSelectElement>('#f-type', form)!;
+  const quoteInput = $<HTMLInputElement>('[name="request"]', form)!;
+  const groups = $$<HTMLFieldSetElement>('[data-for]', form);
+  // Fields to validate: only enabled ones, so questions for the other division never block sending
+  const fields = () =>
+    $$<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input:not([type="hidden"]):not([name="_gotcha"]), select, textarea', form).filter(
+      (f) => !f.disabled && f.type !== 'checkbox',
+    );
   let busy = false;
 
-  // A service page can preselect the project type: /contact/?type=Film%20score
-  const wanted = new URLSearchParams(location.search).get('type');
-  if (wanted && typeSelect && [...typeSelect.options].some((o) => o.value === wanted)) typeSelect.value = wanted;
+  const division = (): Division => (typeSelect.selectedOptions[0]?.dataset.division as Division) || 'creative';
+  const route = () => routes[division()];
+
+  // Show the questions for the chosen division and swap the labels that read differently for websites
+  function applyType(updateUrl: boolean) {
+    const d = division();
+    const chosen = Boolean(typeSelect.value);
+    groups.forEach((g) => {
+      const on = chosen && g.dataset.for === d;
+      g.hidden = !on;
+      g.disabled = !on;
+    });
+    $$<HTMLElement>('[data-label-web]').forEach((el) => {
+      el.dataset.labelCreative ??= el.textContent ?? '';
+      el.textContent = d === 'web' ? el.dataset.labelWeb! : el.dataset.labelCreative;
+    });
+    $$<HTMLElement>('[data-only]').forEach((el) => (el.hidden = el.dataset.only !== d));
+    const direct = Boolean(route().endpoint);
+    if (!busy) submitLabel.textContent = direct ? (quoteInput.value ? 'Send quote request' : 'Send inquiry') : 'Open email draft';
+    if (submitIcon) submitIcon.hidden = direct;
+    note.textContent = direct
+      ? `Your message goes to ${route().to} through Formspree, the studio’s form service, and is used only to reply to you. `
+      : `This opens your email app with your message written out, addressed to ${route().to}. Nothing is sent until you press send there. `;
+    if (updateUrl) {
+      const params = new URLSearchParams(location.search);
+      if (typeSelect.value) params.set('type', typeSelect.value);
+      else params.delete('type');
+      const q = params.toString();
+      history.replaceState(history.state, '', `${location.pathname}${q ? `?${q}` : ''}${location.hash}`);
+    }
+  }
+
+  // Links preselect the type: contact/?type=web-design. Older links used the visible label, which still works.
+  const params = new URLSearchParams(location.search);
+  const wanted = (params.get('type') ?? '').trim().toLowerCase();
+  if (wanted) {
+    const match = [...typeSelect.options].find((o) => o.value && [o.value, o.text, o.dataset.alias ?? ''].some((x) => x.toLowerCase() === wanted));
+    if (match) typeSelect.value = match.value;
+  }
+  if (params.get('quote') === '1' && division() === 'web') quoteInput.value = 'Quote';
+  $$('[data-quote]').forEach((el) => (el.hidden = !quoteInput.value));
+  typeSelect.addEventListener('change', () => {
+    if (division() !== 'web') quoteInput.value = '';
+    $$('[data-quote]').forEach((el) => (el.hidden = !quoteInput.value));
+    applyType(true);
+  });
+  applyType(false);
 
   const errFor = (f: Element) => document.getElementById(`e-${f.id.replace(/^f-/, '')}`);
   const check = (f: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
@@ -486,28 +718,55 @@ if (formEl) {
     if (err) err.hidden = ok;
     return ok;
   };
-  fields.forEach((f) =>
-    f.addEventListener('blur', () => {
-      if (f.getAttribute('aria-invalid') === 'true' || f.value) check(f);
-    }),
-  );
+  form.addEventListener('focusout', (e) => {
+    const f = e.target as HTMLInputElement;
+    if (f.matches?.('input:not([type="checkbox"]), select, textarea') && (f.getAttribute('aria-invalid') === 'true' || f.value)) check(f);
+  });
 
-  const values = () => {
+  const read = () => {
     const d = new FormData(form);
     const v = (k: string) => String(d.get(k) ?? '').trim();
-    return { name: v('name'), email: v('email'), type: v('type'), details: v('details'), budget: v('budget'), timeline: v('timeline'), trap: v('_gotcha') };
+    return { d, v, typeLabel: typeSelect.selectedOptions[0]?.text ?? '' };
   };
+  // A plain, organized message: who, what, then the details, in the same order for every inquiry
   const compose = () => {
-    const v = values();
-    const subject = `Project inquiry: ${v.type} (${v.name})`;
-    const lines = [`Name: ${v.name}`, `Email: ${v.email}`, `Project type: ${v.type}`];
-    if (v.budget) lines.push(`Budget: ${v.budget}`);
-    if (v.timeline) lines.push(`Timeline: ${v.timeline}`);
-    return { subject, body: [...lines, '', v.details].join('\n') };
+    const { d, v, typeLabel } = read();
+    const web = division() === 'web';
+    const quote = web && v('request');
+    const subject = web
+      ? `${quote ? 'Website Quote Request' : 'Website Design Inquiry'} | ${v('business') || v('name')}`
+      : `Project Inquiry | ${typeLabel} | ${v('name')}`;
+    const row = (label: string, value: string) => (value ? [`${label}: ${value}`] : []);
+    const lines: string[] = [];
+    lines.push(web ? (quote ? 'WEBSITE QUOTE REQUEST' : 'WEBSITE DESIGN INQUIRY') : 'PROJECT INQUIRY', '');
+    lines.push(...row('Name', v('name')), ...row('Email', v('email')), ...row('Project type', typeLabel));
+    if (web) {
+      const features = d.getAll('features').map(String).filter(Boolean);
+      lines.push(
+        '',
+        'BUSINESS',
+        ...row('Business or brand', v('business')),
+        ...row('Current website', v('site') || 'None yet'),
+        ...row('Website type', v('siteType')),
+        '',
+        'PROJECT',
+        ...row('Features', features.join(', ')),
+        ...row('Budget', v('budget')),
+        ...row('Launch date', v('timeline')),
+        '',
+        'WHAT THE WEBSITE NEEDS TO DO',
+        v('details'),
+      );
+      if (v('extra')) lines.push('', 'ANYTHING ELSE', v('extra'));
+    } else {
+      lines.push(...row('Length or runtime', v('length')), ...row('Budget', v('budget')), ...row('Timeline', v('timeline')), '', 'PROJECT DETAILS', v('details'));
+      if (v('refs')) lines.push('', 'LINKS AND REFERENCES', v('refs'));
+    }
+    return { subject, body: lines.join('\n') };
   };
   const mailto = () => {
     const { subject, body } = compose();
-    return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return `mailto:${route().to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   const showStatus = (tone: 'info' | 'error', title: string, body: string, actions: HTMLElement[]) => {
@@ -536,7 +795,7 @@ if (formEl) {
   const copyMessage = () => {
     const b = actionButton('Copy message', async () => {
       const { subject, body } = compose();
-      const ok = await copyText(`To: ${to}\nSubject: ${subject}\n\n${body}`);
+      const ok = await copyText(`To: ${route().to}\nSubject: ${subject}\n\n${body}`);
       b.textContent = ok ? 'Copied' : 'Copy failed, select the text in the form';
     });
     return b;
@@ -545,23 +804,23 @@ if (formEl) {
     busy = on;
     submit.disabled = on;
     form.setAttribute('aria-busy', String(on));
-    submitLabel.textContent = on ? 'Sending' : endpoint ? 'Send inquiry' : 'Open email draft';
+    if (on) submitLabel.textContent = 'Sending';
+    else applyType(false);
   };
 
   async function send() {
-    const v = values();
-    if (v.trap) {
-      // A bot filled the hidden field. Pretend nothing happened.
-      return;
-    }
+    const { v } = read();
+    if (v('_gotcha')) return; // A bot filled the hidden field. Pretend nothing happened.
     setBusy(true);
     statusBox.hidden = true;
     try {
-      const { subject } = compose();
+      const { subject, body: message } = compose();
       const body = new FormData(form);
       body.set('_subject', subject);
-      body.set('_replyto', v.email);
-      const res = await fetch(endpoint!, { method: 'POST', body, headers: { Accept: 'application/json' } });
+      body.set('_replyto', v('email'));
+      body.set('division', division());
+      body.set('message', message);
+      const res = await fetch(route().endpoint, { method: 'POST', body, headers: { Accept: 'application/json' } });
       if (res.ok) {
         form.hidden = true;
         form.reset();
@@ -594,7 +853,7 @@ if (formEl) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (busy) return;
-    const bad = fields.filter((f) => !check(f));
+    const bad = fields().filter((f) => !check(f));
     if (bad.length) {
       summary.textContent =
         bad.length === 1 ? 'One field needs attention before you continue.' : `${bad.length} fields need attention before you continue.`;
@@ -603,7 +862,7 @@ if (formEl) {
       return;
     }
     summary.hidden = true;
-    if (endpoint) {
+    if (route().endpoint) {
       void send();
       return;
     }
@@ -611,8 +870,8 @@ if (formEl) {
     showStatus(
       'info',
       'Your email app should open with this message',
-      `Nothing has been sent yet: press send in your email app. If no draft opened, copy the message and email it to ${to}.`,
-      [copyMessage(), actionLink(`Email ${to}`, `mailto:${to}`)],
+      `Nothing has been sent yet: press send in your email app. If no draft opened, copy the message and email it to ${route().to}.`,
+      [copyMessage(), actionLink(`Email ${route().to}`, `mailto:${route().to}`)],
     );
   });
 
@@ -620,7 +879,8 @@ if (formEl) {
     if (sent) sent.hidden = true;
     form.hidden = false;
     statusBox.hidden = true;
-    fields[0]?.focus();
+    applyType(false);
+    fields()[0]?.focus();
   });
 }
 

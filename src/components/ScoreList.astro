@@ -39,7 +39,7 @@ const { items, group, filters = false, label } = Astro.props;
             data-group={group}
           >
             <span class="sl__thumb frame">
-              <Image src={s.image} alt="" widths={[240, 480]} sizes="(max-width: 600px) 112px, 160px" />
+              <Image src={s.image} alt="" widths={[280, 420, 560]} sizes="(max-width: 760px) 132px, 208px" />
               <span class="sl__glyph"><Icon name="play" size={14} /></span>
             </span>
             <span class="sl__txt">
@@ -68,7 +68,7 @@ const { items, group, filters = false, label } = Astro.props;
 
   .sl__row {
     display: grid;
-    grid-template-columns: 160px minmax(0, 1fr) minmax(0, 11rem) 3.5rem;
+    grid-template-columns: 208px minmax(0, 1fr) minmax(0, 11rem) 3.5rem;
     align-items: center;
     gap: 24px;
     width: 100%;
@@ -137,13 +137,19 @@ const { items, group, filters = false, label } = Astro.props;
     text-align: right;
   }
 
-  li:target .sl__row {
+  li:target .sl__row,
+  .sl__row[data-active] {
     background: var(--accent-soft);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+
+  .sl__row[data-active] .sl__t {
+    color: var(--accent);
   }
 
   @media (max-width: 760px) {
     .sl__row {
-      grid-template-columns: 112px minmax(0, 1fr);
+      grid-template-columns: 132px minmax(0, 1fr);
       gap: 4px 16px;
       align-items: start;
     }

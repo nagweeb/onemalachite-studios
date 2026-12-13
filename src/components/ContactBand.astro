@@ -7,26 +7,46 @@ import { url } from '../lib/url';
 interface Props {
   title?: string;
   body?: string;
+  /** The main action. Defaults to the general inquiry form */
+  primary?: { label: string; href: string };
+  /** A second action. Defaults to the Calendly call, which is for music, film and game projects */
+  secondary?: { label: string; href: string } | null;
+  id?: string;
 }
 const {
   title = 'Have a film, game or trailer that needs music?',
   body = 'Send a few lines about what you are making and when you need it, or book a call to talk it through.',
+  primary = { label: 'Start a project', href: 'contact/' },
+  secondary,
+  id = 'cb-title',
 } = Astro.props;
+const booking = secondary === undefined;
 ---
 
-<section class="cb" aria-labelledby="cb-title">
+<section class="cb" aria-labelledby={id}>
   <Banding />
   <div class="cb__in wrap">
     <div class="cb__copy">
-      <h2 id="cb-title" class="display h2">{title}</h2>
+      <h2 id={id} class="display h2">{title}</h2>
       <p class="lede">{body}</p>
     </div>
     <div class="cb__actions">
-      <a class="btn btn--primary" href={url('contact/')}>Start a project <Icon name="arrow" /></a>
-      <a class="btn btn--ghost" href={studio.booking} target="_blank" rel="noopener">
-        <Icon name="calendar" />
-        {studio.bookingLabel}<span class="sr-only"> on Calendly (opens in a new tab)</span>
-      </a>
+      <a class="btn btn--primary" href={url(primary.href)}>{primary.label} <Icon name="arrow" /></a>
+      {
+        booking ? (
+          <a class="btn btn--ghost" href={studio.booking} target="_blank" rel="noopener">
+            <Icon name="calendar" />
+            {studio.bookingLabel}
+            <span class="sr-only"> on Calendly (opens in a new tab)</span>
+          </a>
+        ) : (
+          secondary && (
+            <a class="btn btn--ghost" href={url(secondary.href)}>
+              {secondary.label}
+            </a>
+          )
+        )
+      }
       <p class="cb__mail">
         or write to <a href={`mailto:${studio.email}`}>{studio.email}</a>
       </p>
@@ -48,7 +68,7 @@ const {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     align-items: end;
     gap: 40px;
-    padding-block: clamp(80px, 9vw, 128px);
+    padding-block: clamp(72px, 8vw, 120px);
   }
 
   .cb__copy {
@@ -70,7 +90,7 @@ const {
 
   .cb__mail {
     font-size: 0.9375rem;
-    color: var(--text-3);
+    color: var(--text-2);
     overflow-wrap: anywhere;
   }
 

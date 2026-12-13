@@ -17,7 +17,7 @@ const newTab = { target: '_blank', rel: 'noopener' };
           <Image src={gem} alt="" width={40} densities={[1, 2]} />
           <span>OneMalachite Studios</span>
         </a>
-        <p>An independent studio for original games, cinematic production, and music and sound for film and interactive worlds.</p>
+        <p>An independent creative studio for original games, cinematic production, music and sound, with a web design division for businesses and creators.</p>
         <p class="ftr__motto">{studio.mission}</p>
       </div>
 
@@ -26,6 +26,14 @@ const newTab = { target: '_blank', rel: 'noopener' };
           <h2>Studio</h2>
           <ul>
             {nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2>Web design</h2>
+          <ul>
+            <li><a href={url('web-design/')}>Web design and development</a></li>
+            <li><a href={url('web-design/palma-cutz-studio/')}>Palma Cutz Studio</a></li>
+            <li><a href={url('contact/?type=web-design')}>Start a website project</a></li>
           </ul>
         </div>
         <div>
@@ -70,7 +78,7 @@ const newTab = { target: '_blank', rel: 'noopener' };
       <p>© <span data-year>2026</span> OneMalachite Studios</p>
       <p><a href={url('privacy/')}>Privacy</a></p>
       <p class="ftr__note">
-        Independent redesign preview. The official site is <a href={studio.officialSite} {...newTab}>onemalachite.com</a>.
+        Website preview ahead of launch. The current site remains at <a href={studio.officialSite} {...newTab}>onemalachite.com</a>.
       </p>
       <a class="ftr__top-link" href="#main" data-to-top>Back to top <Icon name="up" size={14} /></a>
     </div>
@@ -87,7 +95,7 @@ const newTab = { target: '_blank', rel: 'noopener' };
 
   .ftr__top {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
     gap: 48px;
   }
 
@@ -126,7 +134,7 @@ const newTab = { target: '_blank', rel: 'noopener' };
 
   .ftr__cols {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr);
     gap: 32px;
   }
 
@@ -248,7 +256,9 @@ const newTab = { target: '_blank', rel: 'noopener' };
     }
 
     .ftr__cols > div:last-child {
+      order: -1;
       grid-column: 1 / -1;
     }
+
   }
 </style>

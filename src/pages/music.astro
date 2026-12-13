@@ -19,7 +19,7 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
   <PageHead
     eyebrow="Music and sound"
     title="The listening room"
-    lede="Every score here plays with the picture it was written for. Credits and contest details come from each video’s own description."
+    lede="Film, trailer and game scores, each played with the picture it was written for, plus the full composer reel."
     crumbs={[['Music', 'music/']]}
   >
     <div class="theme">
@@ -27,7 +27,7 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
     </div>
   </PageHead>
 
-  <section class="section" aria-labelledby="stp-title">
+  <section class="section" id="scores" aria-labelledby="stp-title">
     <div class="wrap">
       <header class="head">
         <div>
@@ -50,13 +50,17 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
       <div class="reel__intro">
         <h2 id="reel-title" class="display h2">Composer reel</h2>
         <p class="lede">
-          Fourteen cues, {Math.round(reelTotal / 60)} minutes, hosted on ReelCrafter. The reel plays there in full. Six cues also exist on
-          YouTube with their picture, and you can watch those here.
+          Listen to the complete composer reel: fourteen cues, {Math.round(reelTotal / 60)} minutes, from action and romance to sci-fi and
+          suspense. Six of them can also be watched here with their picture.
         </p>
-        <a class="btn btn--primary" href={links.composerReel} target="_blank" rel="noopener">
-          Open the composer reel <Icon name="external" /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
-        </a>
-        <p class="meta">ReelCrafter doesn’t offer embeds or links to single tracks, so the reel opens at its start.</p>
+        <div class="reel__actions">
+          <a class="btn btn--primary" href={links.composerReel} target="_blank" rel="noopener">
+            Composer reel <Icon name="external" /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
+          </a>
+          <a class="btn btn--ghost" href={links.editorReel} target="_blank" rel="noopener">
+            Editor reel <Icon name="external" /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
+          </a>
+        </div>
       </div>
 
       <ol class="cues" aria-label="Composer reel contents">
@@ -120,6 +124,12 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
     justify-items: start;
     position: sticky;
     top: calc(var(--header-h) + 32px);
+  }
+
+  .reel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 
   .cues {

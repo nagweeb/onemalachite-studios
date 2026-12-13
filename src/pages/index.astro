@@ -7,17 +7,19 @@ import ThemePlayer from '../components/ThemePlayer.astro';
 import ScoreList from '../components/ScoreList.astro';
 import ContactBand from '../components/ContactBand.astro';
 import Icon from '../components/Icon.astro';
-import { project, score, services, about, links, studio, fmt } from '../data/site';
+import Device from '../components/Device.astro';
+import { project, score, services, about, links, studio, fmt, webProject } from '../data/site';
 import { url } from '../lib/url';
 
 const lead = project('the-price-of-purpose');
 const selected = ['visions-of-victory', 'orbital-periapsis', 'brightwater', 'tethergeist'].map(project);
 const listen = ['q92B98F8OTw', 'pew4hcRrVrI', '_Io7FHYI9ME', 'MIpzjQg69eA'].map(score);
+const palma = webProject('palma-cutz-studio');
 ---
 
 <Base
   title="OneMalachite Studios | Games, Cinematics & Music"
-  description="OneMalachite Studios is the independent studio of composer and filmmaker Henry “Malachite” Busili: original games, cinematic production, film and game scores, and sound design."
+  description="OneMalachite Studios, founded by composer and filmmaker Henry “Malachite” Busili: original games, cinematic production, film and game scores, sound design, and custom websites."
 >
   <Hero />
 
@@ -113,15 +115,15 @@ const listen = ['q92B98F8OTw', 'pew4hcRrVrI', '_Io7FHYI9ME', 'MIpzjQg69eA'].map(
       <header class="head">
         <div>
           <p class="eyebrow">Services</p>
-          <h2 id="services-title" class="display h2">Seven ways to work with the studio</h2>
+          <h2 id="services-title" class="display h2">Music, picture and websites</h2>
         </div>
-        <a class="link" href={url('services/')}>How projects work <Icon name="arrow" /></a>
+        <a class="link" href={url('services/')}>All services <Icon name="arrow" /></a>
       </header>
       <ul class="svc">
         {
           services.map((s) => (
             <li>
-              <a class="svc__row" href={url(`services/#${s.id}`)}>
+              <a class="svc__row" href={url(s.page ?? `services/#${s.id}`)}>
                 <span class="svc__t">{s.title}</span>
                 <span class="svc__w">{s.forWho}</span>
                 <Icon name="arrow" class="svc__i" />
@@ -133,8 +135,33 @@ const listen = ['q92B98F8OTw', 'pew4hcRrVrI', '_Io7FHYI9ME', 'MIpzjQg69eA'].map(
     </div>
   </section>
 
-  <!-- Studio -->
-  <section class="section studio" id="studio" aria-labelledby="studio-title">
+  <!-- Web design: its own division, kept apart from the film and music work -->
+  <section class="section web" id="web-design" aria-labelledby="web-title">
+    <div class="wrap web__in">
+      <div class="web__copy">
+        <p class="eyebrow">Web design and development</p>
+        <h2 id="web-title" class="display h2">Websites for businesses and creators</h2>
+        <p class="lede">
+          The studio’s web division designs and builds custom websites: clear on a phone, quick to load, and connected to the way customers already
+          book.
+        </p>
+        <p class="web__case">
+          <span class="web__case-k">Featured</span>
+          <a href={url(`web-design/${palma.slug}/`)}>{palma.name}</a>
+          <span class="muted">{palma.kind}, {palma.industry.toLowerCase()}</span>
+        </p>
+        <div class="web__actions">
+          <a class="btn btn--primary" href={url('web-design/')}>See the web design work <Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href={url('contact/?type=web-design')}>Start a website project</a>
+        </div>
+      </div>
+      <a class="web__visual" href={url(`web-design/${palma.slug}/`)} tabindex="-1" aria-hidden="true">
+        <Device kind="browser" image={palma.shots.hero.image} alt="" address="palma-cutz-studio" sizes="(max-width: 1023px) 92vw, 720px" />
+      </a>
+    </div>
+  </section>
+
+  <!-- Studio -->  <section class="section studio" id="studio" aria-labelledby="studio-title">
     <span id="about" class="anchor"></span>
     <div class="wrap studio__in">
       <div class="studio__portrait frame">
@@ -142,7 +169,7 @@ const listen = ['q92B98F8OTw', 'pew4hcRrVrI', '_Io7FHYI9ME', 'MIpzjQg69eA'].map(
       </div>
       <div class="studio__copy">
         <p class="eyebrow">The studio</p>
-        <h2 id="studio-title" class="display h2">One person, one calling</h2>
+        <h2 id="studio-title" class="display h2">Founded on one calling</h2>
         <div class="prose">
           <p>{about.bio[0]}</p>
           <p>{about.bio[1]}</p>
@@ -395,6 +422,62 @@ const listen = ['q92B98F8OTw', 'pew4hcRrVrI', '_Io7FHYI9ME', 'MIpzjQg69eA'].map(
     transform: translateX(4px);
   }
 
+  /* Web design */
+  .web {
+    background: var(--s1);
+  }
+
+  .web__in {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: center;
+  }
+
+  .web__copy {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+
+  .web__case {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    width: 100%;
+    font-size: 0.9375rem;
+  }
+
+  .web__case-k {
+    font-size: 0.8125rem;
+    color: var(--accent);
+  }
+
+  .web__case a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  .web__case a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .web__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .web__visual {
+    display: block;
+  }
+
   /* Studio */
   .studio__in {
     display: grid;
@@ -437,7 +520,8 @@ const listen = ['q92B98F8OTw', 'pew4hcRrVrI', '_Io7FHYI9ME', 'MIpzjQg69eA'].map(
     }
 
     .lead,
-    .listen__in {
+    .listen__in,
+    .web__in {
       grid-template-columns: 1fr;
     }
 

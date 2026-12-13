@@ -21,8 +21,8 @@
 
   /* Text roles */
   --text: #ece9e0;
-  --text-2: #b4b9b4;
-  --text-3: #8b928d;
+  --text-2: #c3c7c1;
+  --text-3: #9ca29d;
 
   /* Malachite. --accent is for text and marks on dark, --accent-fill carries white text */
   --accent: #4cc892;
@@ -47,7 +47,7 @@
   --wrap: 1360px;
   --gutter: clamp(20px, 4vw, 48px);
   --header-h: 72px;
-  --section: clamp(80px, 10vw, 144px);
+  --section: clamp(72px, 8vw, 120px);
 
   color-scheme: dark;
 }
@@ -202,6 +202,11 @@ ol {
 
 .section + .section {
   border-top: 1px solid var(--line);
+}
+
+/* The first section under a page header starts close to it */
+.ph + .section {
+  padding-top: clamp(32px, 4vw, 56px);
 }
 
 /* Type ------------------------------------------------------------------------------- */

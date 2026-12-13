@@ -24,3 +24,10 @@ Cue Tube competition films and others) are credited to their makers on the page,
 
 The Price of Purpose uses the Realistic Desert Pack by DigitalTris Studio and water materials by tharlevfx,
 both CC BY 4.0, credited and linked on its page.
+
+## Web design screenshots
+
+`src/assets/web/palma/` holds screenshots of the Palma Cutz Studio website concept
+(https://nagweeb.github.io/palma-cutz-studio/), captured from the live site in December 2026 at 1440 and 390 pixels
+wide. The photos inside them belong to Palma Cutz Studio and come from its public Instagram, as credited on that
+site. They are shown only as part of the website concept.

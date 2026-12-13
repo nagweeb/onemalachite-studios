@@ -2,66 +2,170 @@
 import { Image } from 'astro:assets';
 import gem from '../assets/media/gem-emblem.webp';
 import Icon from './Icon.astro';
-import { nav, studio, links } from '../data/site';
+import { nav, studio } from '../data/site';
 import { url } from '../lib/url';
 
 interface Props {
-  current?: string;
+  current?: string; // the page's section path, like 'work/' or 'web-design/'; undefined on the home page
 }
 const { current } = Astro.props;
+const section = current?.split('/')[0];
+// Web design pages sit under Services in the menu
+const isCurrent = (id: string) => section === id || (section === 'web-design' && id === 'services');
+
+// Services menu: the creative services, then the web division on its own
+const servicesItem = nav.find((n) => n.id === 'services')!;
+const creative = servicesItem.children!.filter((c) => !c.href.startsWith('web-design'));
+const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!;
 ---
 
 <header class="hdr" data-header>
   <div class="hdr__in wrap">
-    <a class="brand" href={url()}>
+    <a class="brand" href={url()} aria-label="OneMalachite Studios, home">
       <Image src={gem} alt="" width={28} densities={[1, 2]} class="brand__gem" loading="eager" />
-      <span class="brand__name">OneMalachite<span class="brand__sub"><span class="sr-only">&nbsp;</span>Studios</span></span>
+      <span class="brand__name" aria-hidden="true">OneMalachite<span class="brand__sub">Studios</span></span>
     </a>
 
     <nav class="nav" aria-label="Main">
-      <ul>
+      <ul class="nav__list">
         {
-          nav.map((n) => (
-            <li>
-              <a href={url(n.href)} aria-current={current === n.href ? 'page' : undefined}>
-                {n.label}
-              </a>
-            </li>
-          ))
+          nav.map((n) =>
+            n.children ? (
+              <li class="dd" data-dd>
+                <button
+                  class="nav__item"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={`dd-${n.id}`}
+                  data-dd-btn
+                  data-current={isCurrent(n.id) ? 'true' : undefined}
+                >
+                  {n.label}
+                  <Icon name="down" size={14} class="nav__chev" />
+                </button>
+                <div class:list={['dd__panel', { 'dd__panel--wide': n.id === 'services' }]} id={`dd-${n.id}`} data-dd-panel hidden>
+                  {n.id === 'services' ? (
+                    <div class="dd__cols">
+                      <div>
+                        <p class="dd__label">Music, film and games</p>
+                        <ul>
+                          <li>
+                            <a href={url('services/')}>All services</a>
+                          </li>
+                          {creative.map((c) => (
+                            <li>
+                              <a href={url(c.href)}>{c.label}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div class="dd__web">
+                        <p class="dd__label">Websites</p>
+                        <a class="dd__feature" href={url(web.href)}>
+                          <span class="dd__feature-t">{web.label}</span>
+                          <span class="dd__feature-b">Custom websites for businesses, creators and brands</span>
+                          <span class="dd__feature-l">
+                            Explore web design <Icon name="arrow" size={14} />
+                          </span>
+                        </a>
+                      </div>
+                    </div>
+                  ) : (
+                    <ul>
+                      {n.children.map((c) => (
+                        <li class:list={{ 'dd__sep': c.href.startsWith('web-design') }}>
+                          <a href={url(c.href)}>{c.label}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            ) : (
+              <li>
+                <a class="nav__item" href={url(n.href)} aria-current={isCurrent(n.id) ? 'page' : undefined}>
+                  {n.label}
+                </a>
+              </li>
+            ),
+          )
         }
       </ul>
     </nav>
 
     <a class="btn btn--primary btn--sm hdr__cta" href={url('contact/')}>Start a project</a>
 
-    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-burger>
-      <span class="burger__lines" aria-hidden="true"><span></span><span></span></span>
-      <span class="burger__label" data-burger-label>Menu</span>
+    <button class="burger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="mnav" data-burger>
+      <Icon name="menu" size={20} />
+      <span>Menu</span>
+    </button>
+  </div>
+</header>
+
+<!-- Mobile menu. A modal dialog sits in the browser's top layer, above every section and outside any parent's
+     clipping, filters or stacking, so it always opens to the full screen. -->
+<dialog class="mnav" id="mnav" aria-label="Menu" data-mnav>
+  <div class="mnav__top">
+    <a class="brand" href={url()} aria-label="OneMalachite Studios, home">
+      <Image src={gem} alt="" width={28} densities={[1, 2]} class="brand__gem" />
+      <span class="brand__name" aria-hidden="true">OneMalachite<span class="brand__sub">Studios</span></span>
+    </a>
+    <button class="mnav__close" type="button" data-mnav-close>
+      <Icon name="close" size={20} />
+      <span>Close</span>
     </button>
   </div>
 
-  <div class="menu" id="menu" data-menu hidden>
-    <nav class="menu__nav wrap" aria-label="Main">
-      <ul>
-        <li><a href={url()} aria-current={current === undefined ? 'page' : undefined}>Home</a></li>
-        {
-          nav.map((n) => (
+  <nav class="mnav__body" aria-label="Mobile">
+    <ul class="mnav__list">
+      <li>
+        <a class="mnav__link" href={url()} aria-current={current === undefined ? 'page' : undefined}>Home</a>
+      </li>
+      {
+        nav.map((n) =>
+          n.children ? (
             <li>
-              <a href={url(n.href)} aria-current={current === n.href ? 'page' : undefined}>
+              <button
+                class="mnav__link mnav__toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls={`mnav-${n.id}`}
+                data-acc
+                data-current={isCurrent(n.id) ? 'true' : undefined}
+              >
+                {n.label}
+                <Icon name="down" size={20} class="mnav__chev" />
+              </button>
+              <ul class="mnav__sub" id={`mnav-${n.id}`} hidden>
+                {n.id === 'services' && (
+                  <li>
+                    <a href={url('services/')}>All services</a>
+                  </li>
+                )}
+                {n.children.map((c) => (
+                  <li class:list={{ 'mnav__web': c.href.startsWith('web-design') }}>
+                    <a href={url(c.href)}>{c.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ) : (
+            <li>
+              <a class="mnav__link" href={url(n.href)} aria-current={isCurrent(n.id) ? 'page' : undefined}>
                 {n.label}
               </a>
             </li>
-          ))
-        }
-      </ul>
-      <div class="menu__foot">
-        <a class="btn btn--primary" href={url('contact/')}>Start a project</a>
-        <a class="menu__mail" href={`mailto:${studio.email}`}><Icon name="mail" />{studio.email}</a>
-        <a class="menu__mail" href={links.youtube} rel="noopener" target="_blank">YouTube<span class="sr-only"> (opens in a new tab)</span></a>
-      </div>
-    </nav>
+          ),
+        )
+      }
+    </ul>
+  </nav>
+
+  <div class="mnav__foot">
+    <a class="btn btn--primary mnav__cta" href={url('contact/')}>Start a project <Icon name="arrow" /></a>
+    <a class="mnav__mail" href={`mailto:${studio.email}`}><Icon name="mail" />{studio.email}</a>
   </div>
-</header>
+</dialog>
 
 <style>
   .hdr {
@@ -69,7 +173,7 @@ const { current } = Astro.props;
     top: 0;
     z-index: 50;
     height: var(--header-h);
-    background: rgb(13 21 19 / 0.35);
+    background: rgb(13 21 19 / 0.4);
     backdrop-filter: saturate(1.2) blur(14px);
     -webkit-backdrop-filter: saturate(1.2) blur(14px);
     border-bottom: 1px solid transparent;
@@ -79,7 +183,7 @@ const { current } = Astro.props;
   }
 
   .hdr.is-solid {
-    background: rgb(13 21 19 / 0.88);
+    background: rgb(13 21 19 / 0.9);
     border-bottom-color: var(--line);
   }
 
@@ -87,7 +191,7 @@ const { current } = Astro.props;
     height: 100%;
     display: flex;
     align-items: center;
-    gap: 32px;
+    gap: 24px;
   }
 
   .brand {
@@ -98,7 +202,7 @@ const { current } = Astro.props;
     padding-block: 8px;
   }
 
-  .brand__gem {
+  .brand :global(.brand__gem) {
     width: 28px;
     height: auto;
   }
@@ -107,146 +211,377 @@ const { current } = Astro.props;
     display: grid;
     font-family: var(--brand);
     font-weight: 600;
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
     line-height: 1;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
+    color: var(--text);
   }
 
   .brand__sub {
-    margin-top: 4px;
+    margin-top: 5px;
     font-family: var(--font);
     font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.24em;
+    font-weight: 600;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--text-3);
+    color: var(--text-2);
   }
 
-  .nav ul {
+  /* Desktop navigation */
+  .nav__list {
     display: flex;
+    align-items: center;
     gap: 4px;
   }
 
-  .nav a {
+  .nav__item {
     position: relative;
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
     padding: 8px 12px;
     font-size: 0.9375rem;
     font-weight: 500;
     color: var(--text-2);
     border-radius: var(--r-sm);
-    transition: color var(--fast) var(--ease);
+    transition:
+      color var(--fast) var(--ease),
+      background-color var(--fast) var(--ease);
   }
 
-  .nav a:hover {
+  .nav__item:hover,
+  .nav__item[aria-expanded='true'] {
+    color: var(--text);
+    background: rgb(236 233 224 / 0.05);
+  }
+
+  .nav__item[aria-current='page'],
+  .nav__item[data-current] {
     color: var(--text);
   }
 
-  .nav a[aria-current='page'] {
-    color: var(--text);
-  }
-
-  .nav a[aria-current='page']::after {
+  .nav__item[aria-current='page']::after,
+  .nav__item[data-current]::after {
     content: '';
     position: absolute;
     left: 12px;
     right: 12px;
-    bottom: 2px;
+    bottom: 3px;
     height: 1px;
     background: var(--accent);
+  }
+
+  .nav__item :global(.nav__chev) {
+    color: var(--text-3);
+    transition: transform var(--fast) var(--ease);
+  }
+
+  .nav__item[aria-expanded='true'] :global(.nav__chev) {
+    transform: rotate(180deg);
+  }
+
+  .dd {
+    position: relative;
+  }
+
+  /* The panel starts flush with the button; its top padding bridges the gap so the pointer never leaves it */
+  .dd__panel {
+    position: absolute;
+    top: 100%;
+    left: -8px;
+    z-index: 60;
+    min-width: 232px;
+    padding-top: 12px;
+  }
+
+  .dd__panel--wide {
+    left: 50%;
+    min-width: 0;
+    width: 560px;
+    transform: translateX(-50%);
+  }
+
+  .dd__panel > ul,
+  .dd__cols {
+    padding: 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-lg);
+    background: #131d1a;
+    box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.6);
+    animation: dd-in var(--mid) var(--ease);
+  }
+
+  @keyframes dd-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  .dd__panel a {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: var(--r-sm);
+    font-size: 0.9375rem;
+    color: var(--text-2);
+    transition:
+      color var(--fast) var(--ease),
+      background-color var(--fast) var(--ease);
+  }
+
+  .dd__panel a:hover,
+  .dd__panel a:focus-visible {
+    color: var(--text);
+    background: var(--s3);
+  }
+
+  .dd__sep {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+
+  .dd__cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .dd__label {
+    padding: 10px 12px 6px;
+    font-size: 0.8125rem;
+    color: var(--text-3);
+  }
+
+  .dd__web {
+    display: grid;
+    align-content: start;
+    padding-left: 8px;
+    border-left: 1px solid var(--line);
+  }
+
+  .dd__panel a.dd__feature {
+    display: grid;
+    gap: 6px;
+    align-items: start;
+    padding: 12px;
+  }
+
+  .dd__feature-t {
+    font-family: var(--display);
+    font-size: 1.375rem;
+    line-height: 1.15;
+    color: var(--text);
+  }
+
+  .dd__feature-b {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+
+  .dd__feature-l {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--accent);
   }
 
   .burger {
     display: none;
     align-items: center;
-    gap: 10px;
-    height: 44px;
-    padding: 0 4px 0 12px;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 8px 0 12px;
+    margin-right: -8px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    border-radius: var(--r-sm);
+  }
+
+  /* Mobile menu ---------------------------------------------------------------------- */
+  .mnav {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  .mnav[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    animation: mnav-in var(--mid) var(--ease);
+  }
+
+  .mnav.is-closing {
+    animation: mnav-out 160ms var(--ease) forwards;
+  }
+
+  .mnav::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  @keyframes mnav-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @keyframes mnav-out {
+    to {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  .mnav__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: var(--header-h);
+    padding: env(safe-area-inset-top) max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
+    box-sizing: content-box;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mnav__close {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    margin-right: -8px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r);
     font-size: 0.9375rem;
     font-weight: 500;
   }
 
-  .burger__lines {
-    display: grid;
-    gap: 6px;
-    width: 20px;
-  }
-
-  .burger__lines span {
-    height: 1.5px;
-    background: currentColor;
-    transition: transform var(--mid) var(--ease);
-  }
-
-  .burger[aria-expanded='true'] .burger__lines span:first-child {
-    transform: translateY(3.75px) rotate(45deg);
-  }
-
-  .burger[aria-expanded='true'] .burger__lines span:last-child {
-    transform: translateY(-3.75px) rotate(-45deg);
-  }
-
-  .menu {
-    position: fixed;
-    inset: var(--header-h) 0 0;
-    z-index: 49;
+  .mnav__body {
     overflow-y: auto;
-    background: var(--bg);
-    padding-bottom: max(24px, env(safe-area-inset-bottom));
-    opacity: 0;
-    transform: translateY(-8px);
-    transition:
-      opacity var(--mid) var(--ease),
-      transform var(--mid) var(--ease);
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px max(var(--gutter), env(safe-area-inset-right)) 24px max(var(--gutter), env(safe-area-inset-left));
   }
 
-  .menu.is-open {
-    opacity: 1;
-    transform: none;
-  }
-
-  .menu__nav {
-    display: flex;
-    flex-direction: column;
-    min-height: 100%;
-    padding-top: 24px;
-  }
-
-  .menu__nav ul {
-    border-top: 1px solid var(--line);
-  }
-
-  .menu__nav li {
+  .mnav__list > li {
     border-bottom: 1px solid var(--line);
   }
 
-  .menu__nav ul a {
+  .mnav__link {
     display: flex;
     align-items: center;
-    min-height: 64px;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 60px;
     font-family: var(--display);
-    font-size: 2rem;
-    line-height: 1;
+    font-size: 1.875rem;
+    line-height: 1.1;
+    text-align: left;
+    color: var(--text);
   }
 
-  .menu__nav ul a[aria-current='page'] {
+  .mnav__link[aria-current='page'],
+  .mnav__link[data-current] {
     color: var(--accent);
   }
 
-  .menu__foot {
-    display: grid;
-    gap: 16px;
-    margin-top: auto;
-    padding-top: 40px;
+  .mnav__toggle :global(.mnav__chev) {
+    color: var(--text-2);
+    transition: transform var(--mid) var(--ease);
   }
 
-  .menu__mail {
+  .mnav__toggle[aria-expanded='true'] :global(.mnav__chev) {
+    transform: rotate(180deg);
+  }
+
+  .mnav__sub {
+    display: grid;
+    padding: 0 0 12px;
+  }
+
+  .mnav__sub a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-left: 16px;
+    border-left: 1px solid var(--line-strong);
+    font-size: 1.0625rem;
+    color: var(--text-2);
+  }
+
+  .mnav__sub a:hover,
+  .mnav__sub a:focus-visible {
+    color: var(--text);
+    border-left-color: var(--accent);
+  }
+
+  .mnav__web {
+    margin-top: 4px;
+  }
+
+  .mnav__web a {
+    color: var(--text);
+  }
+
+  .mnav__foot {
+    display: grid;
+    gap: 8px;
+    padding: 16px max(var(--gutter), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+    border-top: 1px solid var(--line);
+    background: var(--s1);
+  }
+
+  .mnav__cta {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .mnav__mail {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    justify-content: center;
+    gap: 8px;
     min-height: 44px;
+    font-size: 0.9375rem;
     color: var(--text-2);
-    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+
+  /* Short landscape phones: tighter rows so more of the list fits */
+  @media (max-height: 500px) {
+    .mnav__link {
+      min-height: 48px;
+      font-size: 1.5rem;
+    }
+
+    .mnav__foot {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .nav__item {
+      padding-inline: 10px;
+    }
   }
 
   @media (max-width: 1023px) {
@@ -260,9 +595,24 @@ const { current } = Astro.props;
     }
   }
 
+  @media (min-width: 1024px) {
+    .mnav {
+      display: none !important;
+    }
+  }
+
   @media (max-width: 380px) {
     .brand__name {
-      font-size: 0.9375rem;
+      font-size: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mnav[open],
+    .mnav.is-closing,
+    .dd__panel > ul,
+    .dd__cols {
+      animation: none;
     }
   }
 </style>

@@ -37,6 +37,16 @@ import stormCello from '../assets/media/storm-cello.jpg';
 import channelTrailer from '../assets/media/channel-trailer.jpg';
 import brandIntro from '../assets/media/brand-intro.jpg';
 import henry from '../assets/media/henry-busili.jpg';
+// Web design: screenshots of the live Palma Cutz Studio concept site, captured December 2026
+import palmaDesktopHero from '../assets/web/palma/desktop-hero.jpg';
+import palmaDesktopServices from '../assets/web/palma/desktop-services.jpg';
+import palmaDesktopTeam from '../assets/web/palma/desktop-team.jpg';
+import palmaDesktopGallery from '../assets/web/palma/desktop-gallery.jpg';
+import palmaDesktopReviews from '../assets/web/palma/desktop-reviews.jpg';
+import palmaMobileHero from '../assets/web/palma/mobile-hero.jpg';
+import palmaMobileServices from '../assets/web/palma/mobile-services.jpg';
+import palmaMobileTeam from '../assets/web/palma/mobile-team.jpg';
+import palmaMobileGallery from '../assets/web/palma/mobile-gallery.jpg';
 
 /* Studio ------------------------------------------------------------------------------ */
 
@@ -77,14 +87,6 @@ export const socials: { id: SocialId; label: string; href: string }[] = [
   { id: 'imdb', label: 'IMDb', href: links.imdb },
   { id: 'linkedin', label: 'LinkedIn', href: links.linkedin },
   { id: 'instagram', label: 'Instagram', href: links.instagram },
-];
-
-export const nav = [
-  { href: 'work/', label: 'Work' },
-  { href: 'music/', label: 'Music' },
-  { href: 'services/', label: 'Services' },
-  { href: 'studio/', label: 'Studio' },
-  { href: 'contact/', label: 'Contact' },
 ];
 
 /* Shared types ------------------------------------------------------------------------- */
@@ -408,8 +410,7 @@ export const scoreFilters: { id: string; label: string; kinds: ScoreKind[] }[] =
 ];
 
 // The composer reel on ReelCrafter (names and durations from the reel itself).
-// ReelCrafter offers no embed and no per-track links, and downloads are off, so the reel is linked once.
-// Where the same cue is on YouTube with its picture, it is linked to that video instead.
+// ReelCrafter has no embed or per-track links, so the reel is linked once and cues on YouTube get their video.
 export const composerReel: { title: string; mood: string; seconds: number; video?: string }[] = [
   { title: 'Action / drama score', mood: 'Intense, orchestral', seconds: 47 },
   { title: 'Love score', mood: 'Elegant, joyful', seconds: 70 },
@@ -435,21 +436,29 @@ export const editorReelOnly: (Picture & { title: string; role: string; seconds: 
 
 /* Services ------------------------------------------------------------------------------ */
 
+// 'creative' is Henry's music, film and game work. 'web' is the web design division.
+export type Division = 'creative' | 'web';
+
 export interface Service {
-  id: string;
+  id: string; // also the inquiry type slug: contact/?type=<id>
   title: string;
+  short: string; // label in menus
+  division: Division;
   forWho: string;
   what: string;
   includes: string[];
   examples: { label: string; href: string }[];
-  cta: string;
-  type: string; // matches a projectTypes value, preselected in the form
+  cta: string; // always opens the inquiry form with this service selected
+  listen?: { label: string; href: string }; // a second action that shows the work itself
+  page?: string; // a dedicated page, when the service has one
 }
 
 export const services: Service[] = [
   {
     id: 'film-scoring',
     title: 'Film scoring',
+    short: 'Film scoring',
+    division: 'creative',
     forWho: 'Directors and producers of short films, features and documentaries.',
     what: 'Original music written to picture, from spotting the film to the final mix.',
     includes: ['Orchestral, piano and hybrid scores', 'Themes that follow character and story', 'Mixed stems for the dub'],
@@ -458,11 +467,13 @@ export const services: Service[] = [
       { label: 'El Avicultor (2009)', href: 'studio/#credits' },
     ],
     cta: 'Discuss a film score',
-    type: 'Film score',
+    listen: { label: 'Listen to film scores', href: 'music/?filter=film#scores' },
   },
   {
     id: 'trailer-music',
     title: 'Trailer and original music',
+    short: 'Original music',
+    division: 'creative',
     forWho: 'Studios, publishers and brands cutting a trailer, teaser or campaign.',
     what: 'Music built around the cut, with the lifts, hits and silences where the picture needs them.',
     includes: ['Trailer and teaser scores', 'Audio logos and short brand cues', 'Commercial and sync music'],
@@ -471,11 +482,13 @@ export const services: Service[] = [
       { label: 'Storm Cello trailer', href: 'music/#score-3QuWR5tMN8s' },
     ],
     cta: 'Discuss a trailer',
-    type: 'Trailer or commercial music',
+    listen: { label: 'Hear the composer reel', href: 'music/#composer-reel' },
   },
   {
     id: 'game-music',
     title: 'Game music and adaptive audio',
+    short: 'Game music',
+    division: 'creative',
     forWho: 'Indie teams who want a score that responds to play.',
     what: 'Themes and loops written for interactive scenes, from cozy to tense.',
     includes: ['Exploration, menu and combat music', 'Layered cues for adaptive playback', 'Trailer scores for your launch'],
@@ -483,12 +496,14 @@ export const services: Service[] = [
       { label: 'TetherGeist', href: 'work/tethergeist/' },
       { label: 'Tiny Garden', href: 'music/#score-zibmHz_ooYQ' },
     ],
-    cta: 'Listen to game music',
-    type: 'Game music',
+    cta: 'Discuss game music',
+    listen: { label: 'Listen to game music', href: 'music/?filter=game#scores' },
   },
   {
     id: 'sound-design',
     title: 'Sound design and audio engineering',
+    short: 'Sound design',
+    division: 'creative',
     forWho: 'Films, games and videos that need their sound built, cleaned or finished.',
     what: 'Effects, ambiences and mixing from a certified audio engineer.',
     includes: ['Sound effects and ambiences', 'Dialogue and music mixing', 'Sonic logos'],
@@ -497,11 +512,12 @@ export const services: Service[] = [
       { label: 'Greg, It’s All A Game', href: 'music/#score-aaL0OOXuA-4' },
     ],
     cta: 'Request sound design',
-    type: 'Sound design or mixing',
   },
   {
     id: 'cinematics',
     title: 'Cinematic production',
+    short: 'Cinematic production',
+    division: 'creative',
     forWho: 'Creators who want a concept trailer or short film taken from idea to screen.',
     what: 'Story, direction and edit in one place, with the score written alongside the cut when the project calls for it.',
     includes: ['Concept and proof-of-concept trailers', 'Short films', 'AI-assisted visuals, always disclosed'],
@@ -510,11 +526,13 @@ export const services: Service[] = [
       { label: 'Brightwater', href: 'work/brightwater/' },
     ],
     cta: 'Start a cinematic project',
-    type: 'Cinematic or trailer production',
+    listen: { label: 'Watch the films', href: 'work/?filter=film' },
   },
   {
     id: 'editing',
     title: 'Video editing and post-production',
+    short: 'Video editing',
+    division: 'creative',
     forWho: 'Brands, channels and filmmakers with footage that needs a cut.',
     what: 'Commercials, trailers, short films and branded pieces, cut in Final Cut Pro or Premiere Pro.',
     includes: ['Story and pacing edits', 'Trailers and channel intros', 'Music and sound finished in house'],
@@ -523,19 +541,35 @@ export const services: Service[] = [
       { label: 'Editor reel', href: links.editorReel },
     ],
     cta: 'Discuss an edit',
-    type: 'Video editing',
   },
   {
     id: 'games',
     title: 'Game development',
+    short: 'Game development',
+    division: 'creative',
     forWho: 'Partners interested in small, story-led experiences in Unreal Engine.',
-    what: 'The studio is building its first game, The Price of Purpose. Collaboration enquiries are welcome.',
+    what: 'The studio is building its first game, The Price of Purpose. Collaboration inquiries are welcome.',
     includes: ['Unreal Engine environments', 'Short narrative experiences', 'Music and sound designed with the build'],
     examples: [{ label: 'The Price of Purpose', href: 'work/the-price-of-purpose/' }],
     cta: 'Talk about a game',
-    type: 'Game development or collaboration',
+    listen: { label: 'See The Price of Purpose', href: 'work/the-price-of-purpose/' },
+  },
+  {
+    id: 'web-design',
+    title: 'Web design and development',
+    short: 'Web design and development',
+    division: 'web',
+    forWho: 'Small businesses, creators and professionals who need a new website or a better one.',
+    what: 'Custom websites designed around the business, responsive on every screen and connected to the tools customers already use to book and get in touch.',
+    includes: ['Custom design and development', 'Redesigns of existing websites', 'Booking, contact and foundational SEO'],
+    examples: [{ label: 'Palma Cutz Studio', href: 'web-design/palma-cutz-studio/' }],
+    cta: 'Start a website project',
+    listen: { label: 'See the web design work', href: 'web-design/' },
+    page: 'web-design/',
   },
 ];
+
+export const service = (id: string) => services.find((s) => s.id === id);
 
 export const process = [
   { title: 'Conversation', body: 'A call or an email about the project, its schedule and what it needs.' },
@@ -545,7 +579,218 @@ export const process = [
   { title: 'Delivery', body: 'Final files in the formats your project needs.' },
 ];
 
-export const projectTypes = [...services.map((s) => s.type), 'Something else'];
+/* Inquiries ------------------------------------------------------------------------------ */
+
+// What the form offers. The value is the slug used in links (contact/?type=web-design); the label is what people read.
+export interface ProjectType {
+  slug: string;
+  label: string;
+  division: Division;
+}
+export const projectTypes: ProjectType[] = [
+  ...services.map((s) => ({ slug: s.id, label: s.title, division: s.division })),
+  { slug: 'other', label: 'Something else', division: 'creative' as Division },
+];
+
+/**
+ * Where each division's inquiries go. Change a recipient or endpoint here and nowhere else.
+ * - to: the address an email draft is written to
+ * - endpoint: a form service URL (for example Formspree) set at build time; empty means email draft only
+ * Website inquiries use their own endpoint when PUBLIC_FORM_ENDPOINT_WEB is set, so they can be routed to
+ * a separate inbox later without touching the form.
+ */
+export const inquiryRouting: Record<Division, { to: string; endpoint: string }> = {
+  creative: {
+    to: studio.email,
+    endpoint: import.meta.env.PUBLIC_FORM_ENDPOINT ?? '',
+  },
+  web: {
+    to: studio.email,
+    endpoint: import.meta.env.PUBLIC_FORM_ENDPOINT_WEB || import.meta.env.PUBLIC_FORM_ENDPOINT || '',
+  },
+};
+
+// Extra questions shown only for website inquiries
+export const websiteTypes = [
+  'New business website',
+  'Existing website redesign',
+  'Portfolio website',
+  'Landing page',
+  'Restaurant website',
+  'Barbershop or salon website',
+  'Professional services website',
+  'Other',
+];
+export const websiteFeatures = [
+  'Appointment booking',
+  'Contact form',
+  'Service listings',
+  'Photo gallery',
+  'Customer reviews',
+  'Online menu',
+  'Social media integration',
+  'Mobile optimization',
+  'Search engine optimization',
+  'Other',
+];
+
+/* Web design division ---------------------------------------------------------------------- */
+
+export const webDivision = {
+  title: 'Web design and development',
+  services: [
+    {
+      group: 'Design',
+      items: [
+        { title: 'Custom website design', body: 'Layout, type and imagery built around your brand and your customers, not a template.' },
+        { title: 'Website redesigns', body: 'A new design and build for an existing site, keeping the content and links that already work.' },
+        { title: 'Responsive layouts', body: 'Designed for phones first, then tablets and desktops, so every visitor gets the full site.' },
+      ],
+    },
+    {
+      group: 'Build',
+      items: [
+        { title: 'Small business websites', body: 'Services, prices, hours, location and the way to book, in the order customers look for them.' },
+        { title: 'Portfolio websites', body: 'For artists, creators and professionals whose work needs to be seen at its best.' },
+        { title: 'Landing pages', body: 'One focused page for a launch, an event or a campaign.' },
+      ],
+    },
+    {
+      group: 'Connect',
+      items: [
+        { title: 'Booking and inquiries', body: 'Links into the booking platform you already use, and contact forms that reach your inbox.' },
+        { title: 'Foundational SEO', body: 'Page titles, descriptions, structured data, a sitemap and clean links from day one.' },
+        { title: 'Performance', body: 'Optimised images and lean code, so pages open fast on a phone signal.' },
+      ],
+    },
+  ],
+  process: [
+    { title: 'Discovery', body: 'Your business, your customers, what the site has to do, and the look you are drawn to.', out: 'A short brief and a page plan' },
+    { title: 'Design', body: 'The structure, the visual direction and the key pages, shaped around your brand.', out: 'Designs to review' },
+    { title: 'Development', body: 'A responsive, working website built from the approved design, with your real content.', out: 'A private preview link' },
+    { title: 'Review', body: 'You go through the site on your own phone and computer, and the details are refined.', out: 'Your changes, made' },
+    { title: 'Launch', body: 'The site is prepared for your domain, checked again and published.', out: 'Your website, live' },
+  ],
+};
+
+export interface WebProject {
+  slug: string;
+  name: string;
+  industry: string;
+  location: string;
+  kind: string; // how the project came about
+  year: number;
+  url: string;
+  summary: string;
+  overview: string[];
+  objectives: string[];
+  direction: string[];
+  features: { title: string; body: string }[];
+  built: string[];
+  disclosure: string;
+  shots: {
+    hero: Picture;
+    mobileHero: Picture;
+    desktop: (Picture & { caption: string })[];
+    mobile: (Picture & { caption: string })[];
+  };
+}
+
+export const webProjects: WebProject[] = [
+  {
+    slug: 'palma-cutz-studio',
+    name: 'Palma Cutz Studio',
+    industry: 'Barbershop and hair salon',
+    location: 'Frederick, Maryland',
+    kind: 'Website design concept',
+    year: 2026,
+    url: 'https://nagweeb.github.io/palma-cutz-studio/',
+    summary:
+      'A website concept for a Frederick barbershop and salon: the full service menu with starting prices, the team, a gallery of finished cuts and booking one tap away on any screen.',
+    overview: [
+      'Palma Cutz Studio is a barbershop and hair salon on W Patrick Street in Frederick, Maryland, with eight barbers and a stylist. Its bookings run through Booksy.',
+      'The concept turns the shop’s public information and its own photos into one fast page that answers what a new customer wants to know: what they offer, what it costs, who cuts, what the work looks like, and how to book.',
+    ],
+    objectives: [
+      'Get visitors from the first screen to a booking in one tap',
+      'Show the whole service menu with prices and appointment lengths',
+      'Let customers choose a professional before they book',
+      'Show real work from the chair instead of stock photography',
+      'Make hours, location and parking easy to find on a phone',
+    ],
+    direction: [
+      'Black, warm ivory and a brass gold taken from the shop’s own logo wall.',
+      'A tall condensed display face for the barbershop signage feel, with a quiet sans for prices and details.',
+      'The shop’s photography carries the page: the logo wall in the hero, the floor and stations in the menu.',
+    ],
+    features: [
+      { title: 'Booking from every screen', body: 'Every “Book” button opens the shop’s Booksy page. On phones a fixed bar keeps Call, Directions and Book now within reach.' },
+      { title: 'Pick your professional', body: 'All nine professionals with their photo and role, each with a “Book with” link straight to their own Booksy page.' },
+      { title: 'The full menu', body: 'Six service categories with starting prices and appointment lengths, and a clear note that prices vary by professional.' },
+      { title: 'Gallery with filters', body: 'Fifteen finished cuts from the shop’s own Instagram reels, filtered by fades, classic cuts, beards, styling and color, with a full-screen viewer.' },
+      { title: 'Open now, in real time', body: 'The opening status is worked out from the weekly hours in Eastern Time, with room for holiday closures.' },
+      { title: 'Ratings without invented quotes', body: 'Google and Booksy ratings with the themes reviewers mention most, paraphrased and linked to the real reviews.' },
+      { title: 'Visit and FAQ', body: 'Address, map, directions, click-to-call, amenities and answers to the questions people ask before booking.' },
+      { title: 'Found by search', body: 'Local business structured data, page titles and descriptions, kept out of search until the owner approves it.' },
+    ],
+    built: ['Astro, as a fast static site', 'Responsive from 320px phones to wide desktop screens', 'Images converted to modern formats at build time', 'Prices, hours, team and photos edited in one file'],
+    disclosure:
+      'A self-initiated design concept built from Palma Cutz Studio’s public information and photos. It was not commissioned by the business and is not its official website.',
+    shots: {
+      hero: { image: palmaDesktopHero, alt: 'Palma Cutz Studio home page on desktop: “Sharp fades. Clean lines.” over a photo of a client’s fresh fade in front of the logo wall' },
+      mobileHero: { image: palmaMobileHero, alt: 'Palma Cutz Studio home page on a phone, with the Call, Directions and Book now bar at the bottom' },
+      desktop: [
+        { image: palmaDesktopServices, alt: 'The service menu: category tabs, haircut prices and appointment lengths beside a photo of the shop floor', caption: 'The menu, with starting prices and appointment lengths' },
+        { image: palmaDesktopTeam, alt: 'Team section titled “Pick your chair” with photos of the stylist and barbers and Book with links', caption: 'Every professional, with a direct booking link' },
+        { image: palmaDesktopGallery, alt: 'Gallery titled “Fresh from the chair” with filters for fades, classic cuts, beards, styling and color', caption: 'Real work, filtered by style' },
+        { image: palmaDesktopReviews, alt: 'Reviews section with Google 4.9 and Booksy 5.0 ratings and paraphrased review themes', caption: 'Ratings and what reviewers mention most' },
+      ],
+      mobile: [
+        { image: palmaMobileServices, alt: 'The service menu on a phone', caption: 'Menu' },
+        { image: palmaMobileTeam, alt: 'The team section on a phone', caption: 'Team' },
+        { image: palmaMobileGallery, alt: 'The gallery on a phone', caption: 'Gallery' },
+      ],
+    },
+  },
+];
+export const webProject = (slug: string) => webProjects.find((p) => p.slug === slug)!;
+
+/* Navigation ------------------------------------------------------------------------------ */
+
+export interface NavLink {
+  href: string;
+  label: string;
+}
+export interface NavItem extends NavLink {
+  id: string;
+  children?: NavLink[];
+}
+export const nav: NavItem[] = [
+  {
+    id: 'work',
+    href: 'work/',
+    label: 'Work',
+    children: [
+      { href: 'work/', label: 'All creative work' },
+      { href: 'work/?filter=games', label: 'Games' },
+      { href: 'work/?filter=film', label: 'Cinematics' },
+      { href: 'music/', label: 'Music and sound' },
+      { href: 'web-design/#work', label: 'Web design' },
+    ],
+  },
+  { id: 'music', href: 'music/', label: 'Music' },
+  {
+    id: 'services',
+    href: 'services/',
+    label: 'Services',
+    children: [
+      ...services.filter((s) => s.division === 'creative').map((s) => ({ href: `services/#${s.id}`, label: s.short })),
+      { href: 'web-design/', label: 'Web design and development' },
+    ],
+  },
+  { id: 'studio', href: 'studio/', label: 'Studio' },
+  { id: 'contact', href: 'contact/', label: 'Contact' },
+];
 
 /* Studio / founder ---------------------------------------------------------------------- */
 

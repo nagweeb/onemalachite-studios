@@ -1,7 +1,7 @@
 ---
 // One line-icon set (lucide geometry), 1.5 stroke, inherits the text colour.
 interface Props {
-  name: 'play' | 'pause' | 'arrow' | 'external' | 'copy' | 'check' | 'mail' | 'calendar' | 'close' | 'menu' | 'prev' | 'next' | 'volume' | 'mute' | 'up' | 'expand';
+  name: 'play' | 'pause' | 'arrow' | 'external' | 'copy' | 'check' | 'mail' | 'calendar' | 'close' | 'menu' | 'prev' | 'next' | 'volume' | 'mute' | 'up' | 'expand' | 'down' | 'globe' | 'phone';
   size?: number;
   class?: string;
 }
@@ -23,6 +23,9 @@ const paths: Record<Props['name'], string> = {
   mute: '<path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   expand: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z"/>',
+  phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
 };
 ---
 

@@ -1,0 +1,515 @@
+---
+import Base from '../../layouts/Base.astro';
+import Device from '../../components/Device.astro';
+import Icon from '../../components/Icon.astro';
+import { studio, webDivision, webProjects, webProject } from '../../data/site';
+import { url, absolute } from '../../lib/url';
+
+const palma = webProject('palma-cutz-studio');
+const inquiry = 'contact/?type=web-design';
+const mailSubject = encodeURIComponent('Website Design Inquiry');
+const home = absolute(Astro.site);
+
+const schema = [
+  {
+    '@type': 'Service',
+    '@id': `${absolute(Astro.site, 'web-design/')}#service`,
+    name: 'Web design and development',
+    serviceType: 'Website design and development',
+    provider: { '@id': `${home}#studio` },
+    url: absolute(Astro.site, 'web-design/'),
+    description: 'Custom websites, redesigns, landing pages and portfolio sites for small businesses, creators and professionals.',
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'Website services',
+      itemListElement: webDivision.services.flatMap((g) => g.items.map((i) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: i.title } }))),
+    },
+  },
+];
+---
+
+<Base
+  title="Web Design and Development | OneMalachite Studios"
+  description="Custom websites for small businesses, creators and professionals: design, development, redesigns, booking links and foundational SEO from OneMalachite Studios."
+  section="web-design/"
+  crumbs={[['Web design', 'web-design/']]}
+  schema={schema}
+>
+  <section class="wh" aria-labelledby="wh-title">
+    <div class="wrap wh__in">
+      <div class="wh__copy">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href={url()}>Home</a></li>
+            <li><a href={url('services/')}>Services</a></li>
+            <li><span aria-current="page">Web design</span></li>
+          </ol>
+        </nav>
+        <p class="eyebrow">{webDivision.title}</p>
+        <h1 id="wh-title" class="display h1">Websites built around your business</h1>
+        <p class="lede">
+          Custom websites for small businesses, creators and professionals. Designed around what your customers need to find, fast on every phone, and
+          connected to the way you already take bookings.
+        </p>
+        <div class="wh__actions">
+          <a class="btn btn--primary" href={url(inquiry)}>Start a website project <Icon name="arrow" /></a>
+          <a class="btn btn--ghost" href="#work">Explore our websites</a>
+        </div>
+      </div>
+
+      <div class="wh__visual">
+        <Device
+          kind="browser"
+          image={palma.shots.hero.image}
+          alt={palma.shots.hero.alt}
+          address="palma-cutz-studio"
+          sizes="(max-width: 1024px) 92vw, 760px"
+          eager
+          class="wh__browser"
+        />
+        <Device kind="phone" image={palma.shots.mobileHero.image} alt={palma.shots.mobileHero.alt} sizes="(max-width: 1024px) 30vw, 200px" class="wh__phone" />
+        <p class="wh__cap">
+          <span>{palma.name}</span>
+          <span class="muted">{palma.kind}, {palma.location}</span>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section work" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <header class="head">
+        <div>
+          <p class="eyebrow">Selected websites</p>
+          <h2 id="work-title" class="display h2">Recent website work</h2>
+        </div>
+      </header>
+
+      <ul class="projects">
+        {
+          webProjects.map((p) => (
+            <li class="proj">
+              <a class="proj__media" href={url(`web-design/${p.slug}/`)} aria-label={`${p.name} case study`} tabindex="-1">
+                <Device kind="browser" image={p.shots.desktop[0].image} alt="" address={p.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} sizes="(max-width: 960px) 92vw, 760px" />
+                <Device kind="phone" image={p.shots.mobile[1]?.image ?? p.shots.mobileHero.image} alt="" sizes="160px" class="proj__phone" />
+              </a>
+              <div class="proj__body">
+                <p class="proj__meta">
+                  {p.industry}
+                  <span aria-hidden="true">·</span>
+                  {p.location}
+                </p>
+                <h3 class="display h3">
+                  <a href={url(`web-design/${p.slug}/`)}>{p.name}</a>
+                </h3>
+                <p class="proj__sum">{p.summary}</p>
+                <ul class="proj__tags" aria-label="Highlights">
+                  {p.features.slice(0, 4).map((f) => (
+                    <li>{f.title}</li>
+                  ))}
+                </ul>
+                <div class="proj__actions">
+                  <a class="btn btn--primary btn--sm" href={url(`web-design/${p.slug}/`)}>
+                    Read the case study <Icon name="arrow" />
+                  </a>
+                  <a class="btn btn--ghost btn--sm" href={p.url} target="_blank" rel="noopener">
+                    View live website <Icon name="external" />
+                    <span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </div>
+                <p class="proj__note">{p.disclosure}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section svc" aria-labelledby="svc-title">
+    <div class="wrap">
+      <header class="head">
+        <div>
+          <p class="eyebrow">Website services</p>
+          <h2 id="svc-title" class="display h2">What a website project can include</h2>
+        </div>
+      </header>
+      <div class="groups">
+        {
+          webDivision.services.map((g) => (
+            <div class="group">
+              <h3 class="group__t">{g.group}</h3>
+              <ul>
+                {g.items.map((i) => (
+                  <li>
+                    <h4>{i.title}</h4>
+                    <p>{i.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section proc" id="process" aria-labelledby="proc-title">
+    <div class="wrap proc__in">
+      <header class="proc__head">
+        <p class="eyebrow">Process</p>
+        <h2 id="proc-title" class="display h2">From first call to launch</h2>
+        <p class="muted">Scope, price and schedule are agreed before design starts, once the first conversation has shown what the site needs.</p>
+      </header>
+      <ol class="steps">
+        {
+          webDivision.process.map((p, i) => (
+            <li>
+              <span class="steps__n">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{p.title}</h3>
+                <p>{p.body}</p>
+              </div>
+              <p class="steps__out">{p.out}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="ask" aria-labelledby="ask-title">
+    <div class="wrap ask__in">
+      <div class="ask__copy">
+        <h2 id="ask-title" class="display h2">Let’s build your website</h2>
+        <p class="lede">Tell the studio about your business, the site you have now if there is one, and what you want the new one to do.</p>
+      </div>
+      <div class="ask__actions">
+        <a class="btn btn--primary" href={url(inquiry)}>Start a website project <Icon name="arrow" /></a>
+        <a class="btn btn--ghost" href={url(`${inquiry}&quote=1`)}>Request a quote</a>
+        <a class="btn btn--ghost" href={`mailto:${studio.email}?subject=${mailSubject}`}>
+          <Icon name="mail" /> Email the studio
+        </a>
+        <p class="ask__mail">{studio.email}</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Hero */
+  .wh {
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .wh__in {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 80px);
+    padding-block: clamp(40px, 5vw, 72px) clamp(56px, 6vw, 88px);
+  }
+
+  .wh__copy {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+
+  .wh .h1 {
+    font-size: clamp(2.75rem, 1.6rem + 3.6vw, 4.75rem);
+    max-width: 12ch;
+  }
+
+  .wh__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .wh__visual {
+    position: relative;
+    padding-right: clamp(24px, 6vw, 88px);
+    padding-bottom: 40px;
+  }
+
+  .wh__visual :global(.wh__phone) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: clamp(112px, 22%, 196px);
+  }
+
+  .wh__cap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 16px;
+    font-size: 0.875rem;
+  }
+
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: var(--text-3);
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 8px;
+  }
+
+  .crumbs a {
+    color: var(--text-2);
+  }
+
+  .crumbs a:hover {
+    color: var(--text);
+  }
+
+  /* Work */
+  .proj {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 72px);
+  }
+
+  .proj__media {
+    position: relative;
+    display: block;
+    padding-right: clamp(20px, 5vw, 64px);
+    padding-bottom: 32px;
+  }
+
+  .proj__media :global(.proj__phone) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: clamp(96px, 20%, 150px);
+  }
+
+  .proj__body {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+  }
+
+  .proj__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+
+  .proj__body h3 a:hover {
+    color: var(--accent);
+  }
+
+  .proj__sum {
+    font-size: 1.0625rem;
+    color: var(--text-2);
+    max-width: 34rem;
+  }
+
+  .proj__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .proj__tags li {
+    padding: 4px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    font-size: 0.8125rem;
+    color: var(--text-2);
+  }
+
+  .proj__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .proj__note {
+    font-size: 0.8125rem;
+    color: var(--text-3);
+    max-width: 30rem;
+  }
+
+  /* Services */
+  .svc {
+    background: var(--s1);
+  }
+
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(24px, 4vw, 56px);
+  }
+
+  .group {
+    padding-top: 20px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .group__t {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+
+  .group ul {
+    display: grid;
+    gap: 20px;
+  }
+
+  .group h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .group p {
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+
+  /* Process: a reading column, not five boxes */
+  .proc {
+    background: var(--deep-bg);
+  }
+
+  .proc__in {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(32px, 6vw, 96px);
+    align-items: start;
+  }
+
+  .proc__head {
+    display: grid;
+    gap: 16px;
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) minmax(0, 13rem);
+    gap: 8px 24px;
+    padding-block: 24px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .steps li:last-child {
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .steps__n {
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    color: var(--accent);
+    padding-top: 8px;
+  }
+
+  .steps h3 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(1.625rem, 1.3rem + 1vw, 2.25rem);
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .steps p {
+    color: var(--text-2);
+    max-width: 30rem;
+  }
+
+  .steps .steps__out {
+    align-self: end;
+    font-size: 0.875rem;
+    color: var(--text);
+    padding-left: 12px;
+    border-left: 1px solid var(--accent);
+  }
+
+  /* Inquiry */
+  .ask {
+    border-top: 1px solid var(--line);
+  }
+
+  .ask__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: end;
+    padding-block: clamp(72px, 8vw, 120px);
+  }
+
+  .ask__copy {
+    display: grid;
+    gap: 20px;
+  }
+
+  .ask__actions {
+    display: grid;
+    gap: 12px;
+    justify-items: stretch;
+    max-width: 22rem;
+  }
+
+  .ask__mail {
+    font-size: 0.9375rem;
+    color: var(--text-2);
+    text-align: center;
+  }
+
+  @media (max-width: 1024px) {
+    .wh__in,
+    .proj {
+      grid-template-columns: 1fr;
+    }
+
+    .wh__visual {
+      max-width: 760px;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .groups {
+      grid-template-columns: 1fr;
+    }
+
+    .proc__in {
+      grid-template-columns: 1fr;
+    }
+
+    .proc__head {
+      position: static;
+    }
+
+    .ask__in {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .steps li {
+      grid-template-columns: 40px minmax(0, 1fr);
+    }
+
+    .steps .steps__out {
+      grid-column: 2;
+    }
+  }
+</style>

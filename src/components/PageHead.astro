@@ -40,7 +40,7 @@ const { eyebrow, title, lede, crumbs } = Astro.props;
     display: grid;
     gap: 20px;
     justify-items: start;
-    padding-block: clamp(48px, 7vw, 104px) clamp(40px, 5vw, 72px);
+    padding-block: clamp(32px, 4vw, 64px) clamp(28px, 3.5vw, 48px);
   }
 
   .crumbs ol {
@@ -67,5 +67,10 @@ const { eyebrow, title, lede, crumbs } = Astro.props;
 
   .ph .h1 {
     max-width: 18ch;
+    font-size: clamp(2.5rem, 1.6rem + 3vw, 4.25rem);
+  }
+
+  .ph__in {
+    gap: 16px;
   }
 </style>

@@ -2,57 +2,37 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import ContactBand from '../components/ContactBand.astro';
-import Icon from '../components/Icon.astro';
+import { url } from '../lib/url';
+import ServiceRow from '../components/ServiceRow.astro';
 import { services, process, studio } from '../data/site';
-import { url, isExternal } from '../lib/url';
+
+const creative = services.filter((s) => s.division === 'creative');
+const web = services.filter((s) => s.division === 'web');
 ---
 
 <Base
   title="Services | OneMalachite Studios"
-  description="Film scoring, trailer and game music, sound design, cinematic production and video editing from OneMalachite Studios. Who each service is for and how a project runs."
+  description="Film scoring, trailer and game music, sound design, cinematic production, video editing, game development and web design from OneMalachite Studios."
   section="services/"
   crumbs={[['Services', 'services/']]}
 >
   <PageHead
     eyebrow="Services"
-    title="Music, sound and picture for your project"
-    lede="Seven ways to work with the studio. Each one names who it suits, what you get and where to hear or see it first."
+    title="Music, picture and websites for your project"
+    lede="Scores, sound and film for stories and games, and custom websites for the businesses and creators behind them."
     crumbs={[['Services', 'services/']]}
   />
 
-  <section class="section" aria-label="Services">
+  <section class="section svc-sec" aria-labelledby="svc-creative">
     <div class="wrap">
+      <h2 id="svc-creative" class="svc-group">Music, film and games</h2>
       <ul class="svcs">
-        {
-          services.map((s) => (
-            <li class="svc" id={s.id}>
-              <div class="svc__head">
-                <h2 class="display h3">{s.title}</h2>
-                <p class="svc__for">{s.forWho}</p>
-              </div>
-              <div class="svc__body">
-                <p class="svc__what">{s.what}</p>
-                <ul class="svc__inc">
-                  {s.includes.map((x) => (
-                    <li>{x}</li>
-                  ))}
-                </ul>
-                <p class="svc__ex">
-                  <span class="meta">Hear or see it:</span>
-                  {s.examples.map((e) => (
-                    <a href={url(e.href)} target={isExternal(e.href) ? '_blank' : undefined} rel={isExternal(e.href) ? 'noopener' : undefined}>
-                      {e.label}
-                      {isExternal(e.href) && <span class="sr-only"> (opens in a new tab)</span>}
-                    </a>
-                  ))}
-                </p>
-                <a class="btn btn--ghost btn--sm" href={url(`contact/?type=${encodeURIComponent(s.type)}`)}>
-                  {s.cta} <Icon name="arrow" />
-                </a>
-              </div>
-            </li>
-          ))
-        }
+        {creative.map((s) => <ServiceRow s={s} />)}
+      </ul>
+
+      <h2 id="svc-web" class="svc-group svc-group--web">Websites</h2>
+      <ul class="svcs">
+        {web.map((s) => <ServiceRow s={s} />)}
       </ul>
     </div>
   </section>
@@ -61,10 +41,10 @@ import { url, isExternal } from '../lib/url';
     <div class="wrap">
       <header class="head">
         <div>
-          <h2 id="proc-title" class="display h2">How a project runs</h2>
+          <h2 id="proc-title" class="display h2">How a music or film project runs</h2>
           <p class="muted">
-            Fees, schedule and the number of review rounds are agreed for each project before work starts. Ask about them in your first message
-            or on a call.
+            Fees, schedule and review rounds are agreed before work starts. Websites follow their own process, set out on the
+            <a class="link" href={url('web-design/#process')}>web design page</a>.
           </p>
         </div>
       </header>
@@ -90,82 +70,30 @@ import { url, isExternal } from '../lib/url';
     border-top: 1px solid var(--line);
   }
 
-  .svc {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 24px clamp(32px, 6vw, 96px);
-    padding-block: clamp(32px, 4vw, 56px);
-    border-bottom: 1px solid var(--line);
-    scroll-margin-top: calc(var(--header-h) + 8px);
-  }
-
-  .svc:target {
-    background: linear-gradient(var(--accent-soft), var(--accent-soft)) left top / 2px 100% no-repeat;
-    padding-left: 24px;
-  }
-
-  .svc__head {
-    display: grid;
+  .svc-group {
+    display: flex;
+    align-items: center;
     gap: 12px;
-    align-content: start;
-  }
-
-  .svc__for {
-    color: var(--text-2);
-    max-width: 26rem;
-  }
-
-  .svc__body {
-    display: grid;
-    gap: 20px;
-    justify-items: start;
-  }
-
-  .svc__what {
-    font-size: 1.125rem;
-    line-height: 1.55;
-    max-width: 38rem;
-  }
-
-  .svc__inc {
-    display: grid;
-    gap: 8px;
-  }
-
-  .svc__inc li {
-    position: relative;
-    padding-left: 20px;
+    margin-bottom: 24px;
+    font-size: 0.9375rem;
+    font-weight: 500;
     color: var(--text-2);
   }
 
-  .svc__inc li::before {
+  .svc-group::before {
     content: '';
-    position: absolute;
-    left: 0;
-    top: 0.8em;
-    width: 8px;
+    width: 20px;
     height: 1px;
     background: var(--accent);
   }
 
-  .svc__ex {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 16px;
-    font-size: 0.9375rem;
+  .svc-group--web {
+    margin-top: clamp(64px, 8vw, 112px);
   }
 
-  .svc__ex a {
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 3px;
+  .svc-sec {
+    padding-top: clamp(48px, 6vw, 80px);
   }
-
-  .svc__ex a:hover {
-    text-decoration-color: var(--accent);
-  }
-
   .proc {
     background: var(--deep-bg);
   }
@@ -197,10 +125,6 @@ import { url, isExternal } from '../lib/url';
   }
 
   @media (max-width: 960px) {
-    .svc {
-      grid-template-columns: 1fr;
-    }
-
     .steps {
       grid-template-columns: 1fr 1fr;
     }

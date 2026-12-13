@@ -1,0 +1,146 @@
+---
+// A real website screenshot shown in a plain browser window or a phone outline.
+// Drawn in CSS so the screenshot stays sharp and nothing pretends to be stock hardware.
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  kind: 'browser' | 'phone';
+  image: ImageMetadata;
+  alt: string;
+  address?: string; // shown in the browser bar
+  sizes?: string;
+  eager?: boolean;
+  class?: string;
+}
+const { kind, image, alt, address, sizes, eager = false, class: cls } = Astro.props;
+const widths = kind === 'browser' ? [640, 960, 1280, 1600, 2000] : [280, 420, 560, 760];
+const defaultSizes = kind === 'browser' ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 900px) 40vw, 260px';
+---
+
+<figure class:list={['dev', `dev--${kind}`, cls]}>
+  {
+    kind === 'browser' && (
+      <div class="dev__bar" aria-hidden="true">
+        <span class="dev__dots">
+          <i />
+          <i />
+          <i />
+        </span>
+        {address && <span class="dev__addr">{address}</span>}
+      </div>
+    )
+  }
+  <div class="dev__screen">
+    <Picture
+      src={image}
+      alt={alt}
+      widths={widths}
+      sizes={sizes ?? defaultSizes}
+      formats={['avif', 'webp']}
+      quality={78}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : 'auto'}
+    />
+  </div>
+  <slot />
+</figure>
+
+<style>
+  .dev {
+    position: relative;
+    margin: 0;
+  }
+
+  .dev--browser {
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-lg);
+    background: #101816;
+    overflow: hidden;
+    box-shadow: 0 32px 64px -32px rgb(0 0 0 / 0.7);
+  }
+
+  .dev__bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 36px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dev__dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dev__dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgb(236 233 224 / 0.16);
+  }
+
+  .dev__addr {
+    flex: 1;
+    max-width: 360px;
+    margin-inline: auto;
+    padding: 3px 12px;
+    border-radius: var(--r-sm);
+    background: rgb(236 233 224 / 0.05);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-3);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dev--browser .dev__screen :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .dev--phone {
+    padding: 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 36px;
+    background: #0a0f0e;
+    box-shadow: 0 32px 64px -24px rgb(0 0 0 / 0.75);
+  }
+
+  .dev--phone .dev__screen {
+    border-radius: 28px;
+    overflow: hidden;
+  }
+
+  .dev--phone .dev__screen :global(img) {
+    width: 100%;
+    aspect-ratio: 9 / 19.5;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  @media (max-width: 560px) {
+    .dev__bar {
+      height: 28px;
+      padding: 0 10px;
+    }
+
+    .dev__addr {
+      font-size: 0.6875rem;
+    }
+
+    .dev--phone {
+      padding: 5px;
+      border-radius: 26px;
+    }
+
+    .dev--phone .dev__screen {
+      border-radius: 21px;
+    }
+  }
+</style>
