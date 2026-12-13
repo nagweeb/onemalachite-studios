@@ -50,33 +50,4 @@ score, add an entry to `scores` with its YouTube id, length in seconds and an im
 
 `npm run icons` rebuilds the favicons, home-screen icons and `og-image.jpg` from the official artwork.
 
-## How the media works
-
-- **Videos** play from YouTube (privacy-enhanced `youtube-nocookie.com`) in one viewer, loaded only when someone
-  presses play. Closing it unloads the player. Arrow keys and swipes move through related videos or stills.
-- **The studio theme** plays in the on-page player, never automatically. Starting it closes any open video and
-  opening a video pauses it, so only one thing plays at a time. A small player follows the page while it plays.
-- **The composer reel** lives on ReelCrafter, which offers no embed or per-track links and has downloads turned off.
-  The site links to the reel once, lists each cue with its real length, and offers “Watch” where the same cue is on
-  YouTube with its picture.
-
-## Contact form
-
-The form works two ways, chosen at build time:
-
-1. **Direct sending (needs setup).** If `PUBLIC_FORM_ENDPOINT` is set, the form posts to that address and shows
-   “Inquiry sent” only after the service accepts it. Errors keep the text in the form and offer retry or email.
-2. **Email draft (current).** Without it, “Open email draft” opens the visitor's email app with the message written
-   out to malachite@onemalachite.com, and the page says plainly that nothing has been sent yet.
-
-To turn on direct sending with [Formspree](https://formspree.io) (free tier available):
-
-1. The studio creates a Formspree account with malachite@onemalachite.com and a new form, and copies its URL
-   (`https://formspree.io/f/xxxxxxx`). The URL is public by design; it is not a secret.
-2. In this GitHub repository: Settings > Secrets and variables > Actions > Variables > New repository variable,
-   name `FORM_ENDPOINT`, value the form URL.
-3. Re-run the deploy (Actions > Deploy to GitHub Pages > Run workflow). The button changes to “Send inquiry”.
-
-Formspree's own spam filtering applies, plus a hidden honeypot field. The form sends `name`, `email`, `type`,
-`details`, `budget`, `timeline`, `_subject` and `_replyto`.
 
