@@ -8,13 +8,15 @@ import ScoreList from '../components/ScoreList.astro';
 import ContactBand from '../components/ContactBand.astro';
 import Icon from '../components/Icon.astro';
 import Device from '../components/Device.astro';
-import { project, score, services, about, links, studio, fmt, webProject } from '../data/site';
+import { project, score, services, about, links, studio, fmt, webProjects } from '../data/site';
 import { url } from '../lib/url';
 
 const lead = project('the-price-of-purpose');
 const selected = ['visions-of-victory', 'orbital-periapsis', 'brightwater', 'tethergeist'].map(project);
 const listen = ['q92B98F8OTw', 'pew4hcRrVrI', '_Io7FHYI9ME', 'MIpzjQg69eA'].map(score);
-const palma = webProject('palma-cutz-studio');
+// Newest website in the browser frame, the one before it on the phone
+const webMain = webProjects[webProjects.length - 1];
+const webPhone = webProjects[Math.max(0, webProjects.length - 2)];
 ---
 
 <Base
@@ -145,18 +147,26 @@ const palma = webProject('palma-cutz-studio');
           The studio’s web division designs and builds custom websites: clear on a phone, quick to load, and connected to the way customers already
           book.
         </p>
-        <p class="web__case">
-          <span class="web__case-k">Featured</span>
-          <a href={url(`web-design/${palma.slug}/`)}>{palma.name}</a>
-          <span class="muted">{palma.kind}, {palma.industry.toLowerCase()}</span>
-        </p>
+        <ul class="web__cases" aria-label="Recent websites">
+          {
+            webProjects.map((w) => (
+              <li class="web__case">
+                <a href={url(`web-design/${w.slug}/`)}>{w.name}</a>
+                <span class="muted">
+                  {w.industry}, {w.location}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
         <div class="web__actions">
           <a class="btn btn--primary" href={url('web-design/')}>See the web design work <Icon name="arrow" /></a>
           <a class="btn btn--ghost" href={url('contact/?type=web-design')}>Start a website project</a>
         </div>
       </div>
-      <a class="web__visual" href={url(`web-design/${palma.slug}/`)} tabindex="-1" aria-hidden="true">
-        <Device kind="browser" image={palma.shots.hero.image} alt="" address="palma-cutz-studio" sizes="(max-width: 1023px) 92vw, 720px" />
+      <a class="web__visual" href={url('web-design/#work')} tabindex="-1" aria-hidden="true">
+        <Device kind="browser" image={webMain.shots.hero.image} alt="" address={webMain.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} sizes="(max-width: 1023px) 92vw, 720px" />
+        {webPhone !== webMain && <Device kind="phone" image={webPhone.shots.mobileHero.image} alt="" sizes="(max-width: 1023px) 24vw, 150px" class="web__phone" />}
       </a>
     </div>
   </section>
@@ -475,7 +485,28 @@ const palma = webProject('palma-cutz-studio');
   }
 
   .web__visual {
+    position: relative;
     display: block;
+    padding-right: clamp(28px, 7vw, 72px);
+    padding-bottom: 32px;
+  }
+
+  .web__visual :global(.web__phone) {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: clamp(88px, 21%, 150px);
+  }
+
+  .web__cases {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .web__cases .web__case:last-child {
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
   }
 
   /* Studio */
@@ -522,7 +553,7 @@ const palma = webProject('palma-cutz-studio');
     .lead,
     .listen__in,
     .web__in {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .listen__intro {

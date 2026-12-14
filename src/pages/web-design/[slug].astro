@@ -4,10 +4,18 @@ import Base from '../../layouts/Base.astro';
 import Device from '../../components/Device.astro';
 import Icon from '../../components/Icon.astro';
 import ContactBand from '../../components/ContactBand.astro';
-import { webProject } from '../../data/site';
+import { webProjects, type WebProject } from '../../data/site';
 import { url, absolute } from '../../lib/url';
 
-const p = webProject('palma-cutz-studio');
+// One case study page per entry in webProjects
+export function getStaticPaths() {
+  return webProjects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+
+const { p } = Astro.props as { p: WebProject };
+const i = webProjects.indexOf(p);
+const next = webProjects[(i + 1) % webProjects.length];
+const inquiry = `contact/?type=web-design&ref=${p.slug}`;
 const og = await getImage({ src: p.shots.hero.image, width: 1200, height: 630, fit: 'cover', position: 'top', format: 'jpg', quality: 80 });
 const host = p.url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 const page = absolute(Astro.site, `web-design/${p.slug}/`);
@@ -30,7 +38,7 @@ const schema = [
 
 <Base
   title={`${p.name} website concept | OneMalachite Web Design`}
-  description={`Case study: a responsive website concept for ${p.name}, a ${p.industry.toLowerCase()} in ${p.location}. Service menu, team booking links, gallery and visit details.`}
+  description={`Case study: a responsive website concept for ${p.name}, ${p.industry.toLowerCase()} in ${p.location}. ${p.features.slice(0, 4).map((f) => f.title).join(', ')}.`}
   image={og.src}
   imageAlt={p.shots.hero.alt}
   section="web-design/"
@@ -52,7 +60,7 @@ const schema = [
         </nav>
         <div class="cs__top">
           <div class="cs__copy">
-            <p class="eyebrow">{p.kind}</p>
+            <p class="eyebrow">{p.status}</p>
             <h1 class="display h1">{p.name}</h1>
             <p class="lede">{p.summary}</p>
           </div>
@@ -68,7 +76,11 @@ const schema = [
             </div>
             <div>
               <dt>Project</dt>
-              <dd>{p.kind}, {p.year}</dd>
+              <dd>{p.type}, {p.year}</dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd>{p.status}</dd>
             </div>
           </dl>
           <div class="facts__actions">
@@ -157,7 +169,7 @@ const schema = [
       <div class="wrap resp__in">
         <div class="resp__copy">
           <h2 id="resp-title" class="display h2">Built for the phone first</h2>
-          <p class="lede">The layout was designed on a phone screen first. On small screens the menu, team and gallery keep their full content, and calling, directions and booking stay one tap away at the bottom of the screen.</p>
+          <p class="lede">{p.phoneNote}</p>
           <h3 class="resp__h">How it was built</h3>
           <ul class="ticks">
             {p.built.map((b) => <li>{b}</li>)}
@@ -178,26 +190,39 @@ const schema = [
 
     <section class="live" aria-label="Live website">
       <div class="wrap live__in">
-        <p>
-          See every section working, including the gallery filters, the service tabs and the open now status.
-        </p>
+        <p>{p.liveNote}</p>
         <div class="live__actions">
           <a class="btn btn--primary" href={p.url} target="_blank" rel="noopener">
             View live website <Icon name="external" />
             <span class="sr-only"> (opens in a new tab)</span>
           </a>
-          <a class="btn btn--ghost" href={url('web-design/')}>Back to web design</a>
+          <a class="btn btn--ghost" href={url('web-design/#work')}>All websites</a>
         </div>
       </div>
     </section>
+
+    {
+      next !== p && (
+        <nav class="nextp" aria-label="Next website">
+          <a class="wrap nextp__in" href={url(`web-design/${next.slug}/`)}>
+            <span class="nextp__label">Next website</span>
+            <span class="nextp__name display">{next.name}</span>
+            <span class="nextp__meta">
+              {next.industry}, {next.location}
+            </span>
+            <Icon name="arrow" />
+          </a>
+        </nav>
+      )
+    }
   </article>
 
   <ContactBand
     id="similar-title"
     title="Want a website like this for your business?"
-    body="Tell the studio what you do, who your customers are and how they book with you today."
-    primary={{ label: 'Start a similar project', href: 'contact/?type=web-design' }}
-    secondary={{ label: 'Request a quote', href: 'contact/?type=web-design&quote=1' }}
+    body={`Tell the studio what you do and who your customers are. The inquiry will note ${p.name} as your reference, and you can change that before sending.`}
+    primary={{ label: 'Start a similar project', href: inquiry }}
+    secondary={{ label: 'Request a quote', href: `${inquiry}&quote=1` }}
   />
 </Base>
 
@@ -422,6 +447,58 @@ const schema = [
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+  }
+
+  .nextp {
+    border-top: 1px solid var(--line);
+  }
+
+  .nextp__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'label icon' 'name icon' 'meta icon';
+    align-items: center;
+    row-gap: 4px;
+    padding-block: clamp(32px, 4vw, 56px);
+    color: var(--text);
+  }
+
+  .nextp__label {
+    grid-area: label;
+    font-size: 0.875rem;
+    color: var(--text-3);
+  }
+
+  .nextp__name {
+    grid-area: name;
+    font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem);
+    line-height: 1.05;
+    transition: color 0.2s var(--ease, ease);
+  }
+
+  .nextp__meta {
+    grid-area: meta;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+
+  .nextp__in > :global(svg) {
+    grid-area: icon;
+    width: 28px;
+    height: 28px;
+    color: var(--text-2);
+    transition: transform 0.25s var(--ease, ease), color 0.2s;
+  }
+
+  .nextp__in:hover .nextp__name,
+  .nextp__in:focus-visible .nextp__name {
+    color: var(--accent);
+  }
+
+  .nextp__in:hover > :global(svg),
+  .nextp__in:focus-visible > :global(svg) {
+    transform: translateX(6px);
+    color: var(--accent);
   }
 
   @media (max-width: 1024px) {

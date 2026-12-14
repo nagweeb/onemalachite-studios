@@ -83,6 +83,7 @@ const defaultSizes = kind === 'browser' ? '(max-width: 900px) 100vw, 60vw' : '(m
 
   .dev__addr {
     flex: 1;
+    min-width: 0;
     max-width: 360px;
     margin-inline: auto;
     padding: 3px 12px;
@@ -95,6 +96,14 @@ const defaultSizes = kind === 'browser' ? '(max-width: 900px) 100vw, 60vw' : '(m
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .dev__screen {
+    overflow: hidden;
+  }
+
+  .dev__screen :global(img) {
+    transition: transform 0.6s var(--ease);
   }
 
   .dev--browser .dev__screen :global(img) {

@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Banding from '../components/Banding.astro';
-import { studio, projectTypes, inquiryRouting, websiteTypes, websiteFeatures } from '../data/site';
+import { studio, projectTypes, inquiryRouting, websiteTypes, websiteFeatures, webProjects } from '../data/site';
 import { url } from '../lib/url';
 
 // Recipients and form endpoints per division live in inquiryRouting (src/data/site.ts).
@@ -68,8 +68,15 @@ const legacy: Record<string, string> = {
           <div data-only="web" hidden>
             <dt>Website work</dt>
             <dd class="direct__web">
-              See the <a class="link" href={url('web-design/')}>web design page</a> and the
-              <a class="link" href={url('web-design/palma-cutz-studio/')}>Palma Cutz Studio case study</a>.
+              See the <a class="link" href={url('web-design/')}>web design page</a> and the case studies for
+              {
+                webProjects.map((w, i) => (
+                  <>
+                    {i > 0 && (i === webProjects.length - 1 ? ' and ' : ', ')}
+                    <a class="link" href={url(`web-design/${w.slug}/`)}>{w.name}</a>
+                  </>
+                ))
+              }.
             </dd>
           </div>
         </dl>
@@ -139,6 +146,14 @@ const legacy: Record<string, string> = {
                   {websiteTypes.map((w) => <option>{w}</option>)}
                 </select>
                 <p class="field__err" id="e-siteType" hidden>Please choose the closest website type.</p>
+              </div>
+              <div class="field field--full">
+                <label for="f-ref">Design reference <span class="opt">optional</span></label>
+                <select id="f-ref" name="reference" aria-describedby="h-ref" data-ref>
+                  <option value="">None</option>
+                  {webProjects.map((w) => <option value={w.slug} data-name={w.name} data-url={w.url}>{w.name}, {w.industry.toLowerCase()}</option>)}
+                </select>
+                <p class="field__hint" id="h-ref">A site from the studio’s portfolio that is close to what you have in mind.</p>
               </div>
               <fieldset class="field field--full checks">
                 <legend>Features you need <span class="opt">optional</span></legend>

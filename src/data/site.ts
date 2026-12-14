@@ -47,6 +47,16 @@ import palmaMobileHero from '../assets/web/palma/mobile-hero.jpg';
 import palmaMobileServices from '../assets/web/palma/mobile-services.jpg';
 import palmaMobileTeam from '../assets/web/palma/mobile-team.jpg';
 import palmaMobileGallery from '../assets/web/palma/mobile-gallery.jpg';
+// K Bar: screenshots of the live concept site, captured with Playwright in December 2026 (desktop 1440 @2x, phone 390 @3x)
+import kbarDesktopHero from '../assets/web/k-bar/desktop-hero.webp';
+import kbarDesktopMenu from '../assets/web/k-bar/desktop-menu.webp';
+import kbarDesktopStory from '../assets/web/k-bar/desktop-story.webp';
+import kbarDesktopGallery from '../assets/web/k-bar/desktop-gallery.webp';
+import kbarDesktopMap from '../assets/web/k-bar/desktop-map.webp';
+import kbarMobileHero from '../assets/web/k-bar/mobile-hero.webp';
+import kbarMobileMenu from '../assets/web/k-bar/mobile-menu.webp';
+import kbarMobileStory from '../assets/web/k-bar/mobile-story.webp';
+import kbarMobileGallery from '../assets/web/k-bar/mobile-gallery.webp';
 
 /* Studio ------------------------------------------------------------------------------ */
 
@@ -562,7 +572,10 @@ export const services: Service[] = [
     forWho: 'Small businesses, creators and professionals who need a new website or a better one.',
     what: 'Custom websites designed around the business, responsive on every screen and connected to the tools customers already use to book and get in touch.',
     includes: ['Custom design and development', 'Redesigns of existing websites', 'Booking, contact and foundational SEO'],
-    examples: [{ label: 'Palma Cutz Studio', href: 'web-design/palma-cutz-studio/' }],
+    examples: [
+      { label: 'Palma Cutz Studio', href: 'web-design/palma-cutz-studio/' },
+      { label: 'K Bar', href: 'web-design/k-bar/' },
+    ],
     cta: 'Start a website project',
     listen: { label: 'See the web design work', href: 'web-design/' },
     page: 'web-design/',
@@ -673,36 +686,56 @@ export const webDivision = {
   ],
 };
 
+/**
+ * Website portfolio. Adding a project = one entry here plus its screenshots in src/assets/web/<slug>/.
+ * The listing, the case study page (web-design/<slug>/), the footer, the sitemap and the inquiry
+ * reference (contact/?type=web-design&ref=<slug>) all read from this list.
+ */
 export interface WebProject {
   slug: string;
   name: string;
+  /** Position in listings, lowest first */
+  order: number;
   industry: string;
   location: string;
-  kind: string; // how the project came about
+  /** What the studio did */
+  type: string;
+  /** How the project came about, e.g. an independent concept or client work */
+  status: string;
   year: number;
   url: string;
+  /** One or two sentences for cards and page descriptions */
   summary: string;
   overview: string[];
   objectives: string[];
   direction: string[];
+  /** Short labels for cards */
+  tags: string[];
   features: { title: string; body: string }[];
   built: string[];
+  /** Copy for the case study's phone section and live-site strip */
+  phoneNote: string;
+  liveNote: string;
   disclosure: string;
   shots: {
     hero: Picture;
     mobileHero: Picture;
+    /** The pair shown on the portfolio card */
+    card: { desktop: Picture; mobile: Picture };
     desktop: (Picture & { caption: string })[];
     mobile: (Picture & { caption: string })[];
   };
 }
 
-export const webProjects: WebProject[] = [
+const webProjectList: WebProject[] = [
   {
     slug: 'palma-cutz-studio',
     name: 'Palma Cutz Studio',
+    order: 1,
     industry: 'Barbershop and hair salon',
     location: 'Frederick, Maryland',
-    kind: 'Website design concept',
+    type: 'Website design and development',
+    status: 'Independent design concept',
     year: 2026,
     url: 'https://nagweeb.github.io/palma-cutz-studio/',
     summary:
@@ -723,6 +756,7 @@ export const webProjects: WebProject[] = [
       'A tall condensed display face for the barbershop signage feel, with a quiet sans for prices and details.',
       'The shop’s photography carries the page: the logo wall in the hero, the floor and stations in the menu.',
     ],
+    tags: ['Booksy booking', 'Team booking links', 'Gallery filters', 'Open now status'],
     features: [
       { title: 'Booking from every screen', body: 'Every “Book” button opens the shop’s Booksy page. On phones a fixed bar keeps Call, Directions and Book now within reach.' },
       { title: 'Pick your professional', body: 'All nine professionals with their photo and role, each with a “Book with” link straight to their own Booksy page.' },
@@ -734,11 +768,18 @@ export const webProjects: WebProject[] = [
       { title: 'Found by search', body: 'Local business structured data, page titles and descriptions, kept out of search until the owner approves it.' },
     ],
     built: ['Astro, as a fast static site', 'Responsive from 320px phones to wide desktop screens', 'Images converted to modern formats at build time', 'Prices, hours, team and photos edited in one file'],
+    phoneNote:
+      'The layout was designed on a phone screen first. On small screens the menu, team and gallery keep their full content, and calling, directions and booking stay one tap away at the bottom of the screen.',
+    liveNote: 'See every section working, including the gallery filters, the service tabs and the open now status.',
     disclosure:
       'A self-initiated design concept built from Palma Cutz Studio’s public information and photos. It was not commissioned by the business and is not its official website.',
     shots: {
       hero: { image: palmaDesktopHero, alt: 'Palma Cutz Studio home page on desktop: “Sharp fades. Clean lines.” over a photo of a client’s fresh fade in front of the logo wall' },
       mobileHero: { image: palmaMobileHero, alt: 'Palma Cutz Studio home page on a phone, with the Call, Directions and Book now bar at the bottom' },
+      card: {
+        desktop: { image: palmaDesktopServices, alt: 'Palma Cutz Studio service menu on desktop' },
+        mobile: { image: palmaMobileTeam, alt: 'Palma Cutz Studio team section on a phone' },
+      },
       desktop: [
         { image: palmaDesktopServices, alt: 'The service menu: category tabs, haircut prices and appointment lengths beside a photo of the shop floor', caption: 'The menu, with starting prices and appointment lengths' },
         { image: palmaDesktopTeam, alt: 'Team section titled “Pick your chair” with photos of the stylist and barbers and Book with links', caption: 'Every professional, with a direct booking link' },
@@ -752,7 +793,75 @@ export const webProjects: WebProject[] = [
       ],
     },
   },
+  {
+    slug: 'k-bar',
+    name: 'K Bar',
+    order: 2,
+    industry: 'Restaurant and hospitality',
+    location: 'Cumberland, Maryland',
+    type: 'Website design and development',
+    status: 'Independent design concept',
+    year: 2026,
+    url: 'https://nagweeb.github.io/k-bar-cumberland/',
+    summary:
+      'A retro-inspired restaurant website for a three-generation, family-owned American diner in Cumberland, Maryland, with an interactive menu, online ordering through DoorDash and a visual identity inspired by classic American diners.',
+    overview: [
+      'K Bar is a family-owned diner on Virginia Avenue in Cumberland, Maryland, kept by the same family for three generations. It serves breakfast, quarter-pound burgers, subs, crab cakes, homemade soups and fresh-cut fries, with pickup and delivery through DoorDash.',
+      'The concept brings K Bar’s neighborhood character into a modern website. Vintage typography, a cherry red and cream palette, real photos of the food and the storefront, and custom illustrations give it a distinctive identity, while the menu, directions and online ordering stay easy to reach on any screen.',
+    ],
+    objectives: [
+      'Put the whole menu online, organized by category and searchable',
+      'Get hungry visitors to online ordering in one tap from any page',
+      'Show whether the diner is open right now, and when it opens next',
+      'Make the address, directions and phone number easy to find on a phone',
+      'Give a small neighborhood diner a look as distinctive as the place itself',
+    ],
+    direction: [
+      'Cherry red, cream and ink, after classic diner signage, with checkered trim between sections.',
+      'A heavy vintage serif for headlines and a condensed sans for menu items, like a printed diner menu.',
+      'Hand-drawn diner illustrations, a stamp built around the K Bar mark from the window sign, and an illustrated map of the neighborhood.',
+    ],
+    tags: ['Interactive menu', 'Live menu search', 'DoorDash ordering', 'Open now status', 'Illustrated map'],
+    features: [
+      { title: 'Interactive menu', body: 'Nine categories from breakfast to desserts, a category bar that stays in view, DoorDash prices and a clear mark on items to confirm by phone.' },
+      { title: 'Live menu search', body: 'The menu narrows as you type, with the number of matches announced to screen readers.' },
+      { title: 'DoorDash ordering', body: 'Order buttons in the header, on every menu category and in a fixed phone bar open K Bar’s DoorDash store for pickup or delivery.' },
+      { title: 'Open now, in real time', body: 'The top bar works out from the weekly hours in Eastern Time whether K Bar is open, and when it opens next.' },
+      { title: 'Photo gallery', body: 'Real photos of the food and the storefront, filtered by burgers, plates and salads, soups and sides, and the place.' },
+      { title: 'Illustrated location map', body: 'A custom drawn map of Virginia Avenue, the river and downtown Cumberland, next to a Get directions button.' },
+      { title: 'Google Maps directions', body: 'Every Directions link opens the route to 1118 Virginia Avenue in Google Maps.' },
+      { title: 'Navigation for the thumb', body: 'On phones a fixed bar keeps Menu, Call, Directions and Order within reach on every page.' },
+      { title: 'Local search foundations', body: 'Restaurant structured data with address, hours and location, plus page titles and descriptions, kept out of search until the owner approves it.' },
+      { title: 'Custom graphic design', body: 'Diner doodles, a circular family owned stamp, checkered dividers and a headline type system built for this site.' },
+    ],
+    built: ['Astro, as a fast static site', 'Responsive from 320px phones to wide desktop screens', 'Photos converted to modern formats and sized at build time', 'Menu, hours, photos and links edited in a few small files'],
+    phoneNote:
+      'The layout was designed on a phone screen first. The menu keeps its search box and category bar at the top of the screen, and Menu, Call, Directions and Order stay one tap away at the bottom.',
+    liveNote: 'See every section working, including the menu search, the gallery filters and the open now status.',
+    disclosure:
+      'A self-initiated design concept built from K Bar’s public information and photos. It was not commissioned by the restaurant and is not its official website.',
+    shots: {
+      hero: { image: kbarDesktopHero, alt: 'K Bar home page on desktop: “Good food. Good people. Three generations.” beside a bacon Swiss mushroom burger on a red panel' },
+      mobileHero: { image: kbarMobileHero, alt: 'K Bar home page on a phone, with the Menu, Call, Directions and Order bar at the bottom' },
+      card: {
+        desktop: { image: kbarDesktopHero, alt: 'K Bar home page on desktop' },
+        mobile: { image: kbarMobileMenu, alt: 'K Bar menu on a phone' },
+      },
+      desktop: [
+        { image: kbarDesktopMenu, alt: 'The burgers section of the menu with a photo, DoorDash prices, the category bar and the search box', caption: 'The menu, with a category bar, search and DoorDash prices' },
+        { image: kbarDesktopStory, alt: 'Our Story page opening with “Three generations. One neighborhood table.” beside a photo of the storefront', caption: 'Our Story, opening on the storefront on Virginia Avenue' },
+        { image: kbarDesktopGallery, alt: 'Gallery of food and storefront photos in white frames, with filters for burgers, plates and salads, soups and sides, and the place', caption: 'Real photos, filtered by dish' },
+        { image: kbarDesktopMap, alt: 'An illustrated map of Virginia Avenue and the river in Cumberland, beside a Get directions button', caption: 'An illustrated map of the neighborhood' },
+      ],
+      mobile: [
+        { image: kbarMobileMenu, alt: 'The burgers section of the menu on a phone, under the search box and category bar', caption: 'Menu' },
+        { image: kbarMobileStory, alt: 'Our Story page on a phone with the storefront photo', caption: 'Our Story' },
+        { image: kbarMobileGallery, alt: 'The gallery on a phone with its filters', caption: 'Gallery' },
+      ],
+    },
+  },
 ];
+export const webProjects = [...webProjectList].sort((a, b) => a.order - b.order);
 export const webProject = (slug: string) => webProjects.find((p) => p.slug === slug)!;
 
 /* Navigation ------------------------------------------------------------------------------ */

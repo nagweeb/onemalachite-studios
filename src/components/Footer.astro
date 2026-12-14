@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import gem from '../assets/media/gem-emblem.webp';
 import Icon from './Icon.astro';
 import SocialIcon from './SocialIcon.astro';
-import { nav, studio, links, socials } from '../data/site';
+import { nav, studio, links, socials, webProjects } from '../data/site';
 import { url } from '../lib/url';
 
 const newTab = { target: '_blank', rel: 'noopener' };
@@ -32,7 +32,7 @@ const newTab = { target: '_blank', rel: 'noopener' };
           <h2>Web design</h2>
           <ul>
             <li><a href={url('web-design/')}>Web design and development</a></li>
-            <li><a href={url('web-design/palma-cutz-studio/')}>Palma Cutz Studio</a></li>
+            {webProjects.map((w) => <li><a href={url(`web-design/${w.slug}/`)}>{w.name}</a></li>)}
             <li><a href={url('contact/?type=web-design')}>Start a website project</a></li>
           </ul>
         </div>

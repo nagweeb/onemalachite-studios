@@ -31,3 +31,8 @@ both CC BY 4.0, credited and linked on its page.
 (https://nagweeb.github.io/palma-cutz-studio/), captured from the live site in December 2026 at 1440 and 390 pixels
 wide. The photos inside them belong to Palma Cutz Studio and come from its public Instagram, as credited on that
 site. They are shown only as part of the website concept.
+
+`src/assets/web/k-bar/` holds screenshots of the K Bar website concept (https://nagweeb.github.io/k-bar-cumberland/),
+captured from the live site with Playwright in December 2026 at 1440 pixels wide (2x) and 390 pixels wide (3x) and saved
+as WebP. The food photos inside them come from K Bar's DoorDash menu and the storefront photo from Google Maps
+contributors, as credited on that site. They are shown only as part of the website concept.

@@ -701,6 +701,19 @@ if (formEl) {
     if (match) typeSelect.value = match.value;
   }
   if (params.get('quote') === '1' && division() === 'web') quoteInput.value = 'Quote';
+  // "Start a similar project" links carry the portfolio project as a design reference: ?ref=k-bar
+  const refSelect = $<HTMLSelectElement>('[data-ref]', form);
+  if (refSelect) {
+    const ref = (params.get('ref') ?? '').trim().toLowerCase();
+    if (ref && [...refSelect.options].some((o) => o.value === ref)) refSelect.value = ref;
+    refSelect.addEventListener('change', () => {
+      const p = new URLSearchParams(location.search);
+      if (refSelect.value) p.set('ref', refSelect.value);
+      else p.delete('ref');
+      const q = p.toString();
+      history.replaceState(history.state, '', `${location.pathname}${q ? `?${q}` : ''}${location.hash}`);
+    });
+  }
   $$('[data-quote]').forEach((el) => (el.hidden = !quoteInput.value));
   typeSelect.addEventListener('change', () => {
     if (division() !== 'web') quoteInput.value = '';
@@ -742,12 +755,15 @@ if (formEl) {
     lines.push(...row('Name', v('name')), ...row('Email', v('email')), ...row('Project type', typeLabel));
     if (web) {
       const features = d.getAll('features').map(String).filter(Boolean);
+      const refOpt = refSelect?.value ? refSelect.selectedOptions[0] : null;
+      const reference = refOpt ? `${refOpt.dataset.name} (${refOpt.dataset.url})` : '';
       lines.push(
         '',
         'BUSINESS',
         ...row('Business or brand', v('business')),
         ...row('Current website', v('site') || 'None yet'),
         ...row('Website type', v('siteType')),
+        ...row('Design reference', reference),
         '',
         'PROJECT',
         ...row('Features', features.join(', ')),
