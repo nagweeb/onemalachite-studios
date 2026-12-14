@@ -607,19 +607,22 @@ export const projectTypes: ProjectType[] = [
 
 /**
  * Where each division's inquiries go. Change a recipient or endpoint here and nowhere else.
- * - to: the address an email draft is written to
- * - endpoint: a form service URL (for example Formspree) set at build time; empty means email draft only
+ * - to: the studio address, shown as the direct email option and used when a send fails
+ * - endpoint: the Formspree form that delivers inquiries to that address. A Formspree form URL is public by
+ *   design (it is in every page that posts to it), so it is not a secret. PUBLIC_FORM_ENDPOINT overrides it at
+ *   build time, which the tests use to point the form at a local mock.
  * Website inquiries use their own endpoint when PUBLIC_FORM_ENDPOINT_WEB is set, so they can be routed to
  * a separate inbox later without touching the form.
  */
+const FORMSPREE = 'https://formspree.io/f/mjyrwaeb';
 export const inquiryRouting: Record<Division, { to: string; endpoint: string }> = {
   creative: {
     to: studio.email,
-    endpoint: import.meta.env.PUBLIC_FORM_ENDPOINT ?? '',
+    endpoint: import.meta.env.PUBLIC_FORM_ENDPOINT || FORMSPREE,
   },
   web: {
     to: studio.email,
-    endpoint: import.meta.env.PUBLIC_FORM_ENDPOINT_WEB || import.meta.env.PUBLIC_FORM_ENDPOINT || '',
+    endpoint: import.meta.env.PUBLIC_FORM_ENDPOINT_WEB || import.meta.env.PUBLIC_FORM_ENDPOINT || FORMSPREE,
   },
 };
 

@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import { studio } from '../data/site';
 
-const direct = (import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').length > 0;
 ---
 
 <Base
@@ -22,19 +21,13 @@ const direct = (import.meta.env.PUBLIC_FORM_ENDPOINT ?? '').length > 0;
       <h2>Music</h2>
       <p>The studio theme is served from this site. The composer and editor reels open on ReelCrafter, under its own policy.</p>
       <h2>Contact form</h2>
-      {
-        direct ? (
-          <p>
-            When you send an inquiry, the details you enter go to {studio.email} through Formspree, which delivers the message. They are used
-            to reply to you.
-          </p>
-        ) : (
-          <p>
-            The form does not send anything itself. It writes your message into a draft in your own email app, addressed to {studio.email}, and
-            you decide whether to send it.
-          </p>
-        )
-      }
+      <p>
+        When you send an inquiry, the details you enter (your name, email address, project type, project details and any other answers you
+        give) are sent to Formspree, a form processing service. Formspree stores the submission, checks it for spam and emails it to
+        {' '}{studio.email}. Formspree handles this information under its own <a href="https://formspree.io/legal/privacy-policy/" target="_blank" rel="noopener">privacy policy<span class="sr-only"> (opens in a new tab)</span></a>.
+      </p>
+      <p>The studio uses what you send only to reply to your inquiry. It is not added to a mailing list or shared with anyone else.</p>
+      <p>If you would rather not use the form, write to {studio.email} directly.</p>
       <h2>Booking</h2>
       <p>Calls are booked on Calendly, which handles the details you give it under its own privacy policy.</p>
       <h2>Questions</h2>

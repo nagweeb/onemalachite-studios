@@ -26,7 +26,7 @@ jobs:
       BASE_PATH: /${{ github.event.repository.name }}
       INDEXABLE: 'false'
       # Optional. A Formspree form URL saved as the repository variable FORM_ENDPOINT
-      # (Settings > Secrets and variables > Actions > Variables). Empty means the form opens an email draft instead.
+      # (Settings > Secrets and variables > Actions > Variables). Empty means the form uses the Formspree form set in src/data/site.ts.
       PUBLIC_FORM_ENDPOINT: ${{ vars.FORM_ENDPOINT }}
       # Optional: a separate endpoint for website inquiries (falls back to FORM_ENDPOINT)
       PUBLIC_FORM_ENDPOINT_WEB: ${{ vars.FORM_ENDPOINT_WEB }}

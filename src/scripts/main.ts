@@ -633,8 +633,8 @@ $$<HTMLButtonElement>('[data-copy]').forEach((b) =>
 /* Inquiry form -------------------------------------------------------------------------
  * The project type decides the division (creative or web). Each division has its own recipient and endpoint
  * in data-routes, so website inquiries can move to another inbox without touching this code.
- * With an endpoint: sends with fetch and shows success only when the service accepts it.
- * Without one: opens an email draft and says plainly that nothing has been sent. */
+ * Sends with fetch to Formspree and shows success only when Formspree accepts the inquiry. The visitor stays
+ * on the page; nothing opens their email app. */
 type Division = 'creative' | 'web';
 type Route = { to: string; endpoint: string };
 const formEl = $<HTMLFormElement>('[data-inquiry]');
@@ -643,9 +643,8 @@ if (formEl) {
   const routes = JSON.parse(form.dataset.routes!) as Record<Division, Route>;
   const submit = $<HTMLButtonElement>('[data-submit]', form)!;
   const submitLabel = $('[data-submit-label]', form)!;
-  const submitIcon = $('[data-submit-icon]', form);
   const summary = $('[data-error]', form)!;
-  const note = $('[data-note]', form)!;
+  const live = $('[data-live]', form);
   const statusBox = $('[data-status]', form)!;
   const statusTitle = $('[data-status-title]', form)!;
   const statusBody = $('[data-status-body]', form)!;
@@ -678,12 +677,7 @@ if (formEl) {
       el.textContent = d === 'web' ? el.dataset.labelWeb! : el.dataset.labelCreative;
     });
     $$<HTMLElement>('[data-only]').forEach((el) => (el.hidden = el.dataset.only !== d));
-    const direct = Boolean(route().endpoint);
-    if (!busy) submitLabel.textContent = direct ? (quoteInput.value ? 'Send quote request' : 'Send inquiry') : 'Open email draft';
-    if (submitIcon) submitIcon.hidden = direct;
-    note.textContent = direct
-      ? `Your message goes to ${route().to} through Formspree, the studio’s form service, and is used only to reply to you. `
-      : `This opens your email app with your message written out, addressed to ${route().to}. Nothing is sent until you press send there. `;
+    if (!busy) submitLabel.textContent = quoteInput.value ? 'Send Quote Request' : 'Send Inquiry';
     if (updateUrl) {
       const params = new URLSearchParams(location.search);
       if (typeSelect.value) params.set('type', typeSelect.value);
@@ -780,18 +774,52 @@ if (formEl) {
     }
     return { subject, body: lines.join('\n') };
   };
-  const mailto = () => {
-    const { subject, body } = compose();
-    return `mailto:${route().to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  // The fields Formspree receives, with readable names, in the order they appear in the email.
+  // Only fields that apply to the chosen division are sent, and empty ones are left out.
+  const payload = () => {
+    const { d, v, typeLabel } = read();
+    const web = division() === 'web';
+    const { subject } = compose();
+    const out = new FormData();
+    const add = (label: string, value: string) => value && out.append(label, value);
+    out.append('_subject', subject);
+    out.append('_replyto', v('email')); // replies go straight to the customer
+    out.append('_gotcha', v('_gotcha')); // honeypot, also checked by Formspree
+    add('Full name', v('name'));
+    add('Email address', v('email'));
+    add('Project type', typeLabel);
+    if (web) {
+      const refOpt = refSelect?.value ? refSelect.selectedOptions[0] : null;
+      add('Inquiry', v('request') ? 'Website quote request' : 'Website design inquiry');
+      add('Business or organization', v('business'));
+      add('Existing website', v('site') || 'None yet');
+      add('Website type', v('siteType'));
+      add('Design reference', refOpt ? `${refOpt.dataset.name} (${refOpt.dataset.url})` : '');
+      add('Features needed', d.getAll('features').map(String).filter(Boolean).join(', '));
+      add('Project description', v('details'));
+      add('Budget', v('budget'));
+      add('Timeline', v('timeline'));
+      add('Additional information', v('extra'));
+    } else {
+      add('Inquiry', 'Music, film or games project');
+      add('Project description', v('details'));
+      add('Length or runtime', v('length'));
+      add('Links and references', v('refs'));
+      add('Budget', v('budget'));
+      add('Timeline', v('timeline'));
+    }
+    return out;
   };
 
-  const showStatus = (tone: 'info' | 'error', title: string, body: string, actions: HTMLElement[]) => {
+  const showStatus = (tone: 'info' | 'error', title: string, body: string | Node[], actions: HTMLElement[]) => {
     statusBox.dataset.tone = tone;
     statusTitle.textContent = title;
-    statusBody.textContent = body;
+    if (typeof body === 'string') statusBody.textContent = body;
+    else statusBody.replaceChildren(...body);
     statusActions.replaceChildren(...actions);
     statusBox.hidden = false;
-    statusBox.focus();
+    statusBox.focus({ preventScroll: true });
+    statusBox.scrollIntoView({ block: 'nearest' });
   };
   const actionButton = (label: string, fn: () => void) => {
     const b = document.createElement('button');
@@ -800,13 +828,6 @@ if (formEl) {
     b.textContent = label;
     b.addEventListener('click', fn);
     return b;
-  };
-  const actionLink = (label: string, href: string) => {
-    const a = document.createElement('a');
-    a.className = 'btn btn--ghost btn--sm';
-    a.href = href;
-    a.textContent = label;
-    return a;
   };
   const copyMessage = () => {
     const b = actionButton('Copy message', async () => {
@@ -820,47 +841,50 @@ if (formEl) {
     busy = on;
     submit.disabled = on;
     form.setAttribute('aria-busy', String(on));
-    if (on) submitLabel.textContent = 'Sending';
-    else applyType(false);
+    if (on) {
+      submitLabel.textContent = 'Sending...';
+      if (live) live.textContent = 'Sending your inquiry';
+    } else applyType(false);
   };
 
+  // Success only after Formspree confirms: a 2xx response whose JSON does not report errors
   async function send() {
     const { v } = read();
     if (v('_gotcha')) return; // A bot filled the hidden field. Pretend nothing happened.
     setBusy(true);
     statusBox.hidden = true;
     try {
-      const { subject, body: message } = compose();
-      const body = new FormData(form);
-      body.set('_subject', subject);
-      body.set('_replyto', v('email'));
-      body.set('division', division());
-      body.set('message', message);
-      const res = await fetch(route().endpoint, { method: 'POST', body, headers: { Accept: 'application/json' } });
-      if (res.ok) {
-        form.hidden = true;
-        form.reset();
-        if (sent) {
-          sent.hidden = false;
-          sent.focus();
-        }
-        return;
-      }
-      let detail = 'The form service turned the message away.';
+      const res = await fetch(route().endpoint, { method: 'POST', body: payload(), headers: { Accept: 'application/json' } });
+      let json: { ok?: boolean; errors?: { message?: string }[] } | null = null;
       try {
-        const j = await res.json();
-        if (Array.isArray(j?.errors) && j.errors.length) detail = j.errors.map((x: { message?: string }) => x.message).filter(Boolean).join(' ');
+        json = await res.json();
       } catch {
         /* not JSON */
       }
-      throw new Error(res.status === 429 ? 'Too many messages were sent from here in a short time. Wait a minute and try again.' : detail);
-    } catch (err) {
-      const msg = err instanceof Error && err.message && err.message !== 'Failed to fetch' ? err.message : 'It looks like the connection dropped.';
-      showStatus('error', 'Your inquiry wasn’t sent', `${msg} Your text is still in the form.`, [
+      if (res.ok && !(json?.errors && json.errors.length) && json?.ok !== false) {
+        form.hidden = true;
+        form.reset();
+        if (refSelect) refSelect.value = '';
+        if (live) live.textContent = '';
+        if (sent) {
+          sent.hidden = false;
+          sent.focus({ preventScroll: true });
+          // The form collapses, so bring the confirmation into view below the sticky header
+          sent.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
+        return;
+      }
+      throw new Error(String(res.status));
+    } catch {
+      // Keep everything the visitor typed. Offer a retry and the direct address.
+      const mail = document.createElement('a');
+      mail.href = `mailto:${route().to}`;
+      mail.textContent = route().to;
+      showStatus('error', 'Something went wrong.', [document.createTextNode('Please try again or contact us directly at '), mail, document.createTextNode('.')], [
         actionButton('Try again', () => form.requestSubmit()),
-        actionLink('Send by email instead', mailto()),
         copyMessage(),
       ]);
+      if (live) live.textContent = 'Something went wrong. Your inquiry was not sent.';
     } finally {
       setBusy(false);
     }
@@ -878,17 +902,7 @@ if (formEl) {
       return;
     }
     summary.hidden = true;
-    if (route().endpoint) {
-      void send();
-      return;
-    }
-    window.location.href = mailto();
-    showStatus(
-      'info',
-      'Your email app should open with this message',
-      `Nothing has been sent yet: press send in your email app. If no draft opened, copy the message and email it to ${route().to}.`,
-      [copyMessage(), actionLink(`Email ${route().to}`, `mailto:${route().to}`)],
-    );
+    void send();
   });
 
   $('[data-again]')?.addEventListener('click', () => {
