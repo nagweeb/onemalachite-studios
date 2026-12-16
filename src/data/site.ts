@@ -1,3 +1,9 @@
+import rtHome from '../assets/web/robs-tires-baltimore/home-1440.webp';
+import rtPhone from '../assets/web/robs-tires-baltimore/home-390.webp';
+import rtServices from '../assets/web/robs-tires-baltimore/services-1440.webp';
+import rtMobileServices from '../assets/web/robs-tires-baltimore/services-390.webp';
+import rtFinder from '../assets/web/robs-tires-baltimore/tire-finder-1440.webp';
+import rtMobileFinder from '../assets/web/robs-tires-baltimore/tire-finder-390.webp';
 /**
  * Every fact on the site lives in this file, so updates never touch the layout.
  *
@@ -742,6 +748,49 @@ export interface WebProject {
 }
 
 const webProjectList: WebProject[] = [
+  {
+    slug: 'robs-tires-baltimore',
+    name: "Rob’s Tires",
+    order: 4,
+    industry: 'Automotive services',
+    location: 'Baltimore, Maryland',
+    type: 'Website design and development',
+    status: 'Independent design concept',
+    year: 2026,
+    url: 'https://nagweeb.github.io/robs-tires-baltimore/',
+    summary: 'A Baltimore tire shop concept with an interactive 3D wheel and a tire finder that turns sidewall markings into a request you can read over the phone.',
+    overview: [
+      'A driver calling about tires needs to know what size to ask for. The numbers are printed on the sidewall, but it can be hard to tell which ones matter.',
+      'The site pairs a guide to those markings with a wheel you can turn. Drivers can check the shop’s hours, find the right service and call with their size in front of them.',
+    ],
+    objectives: ['Help drivers read the size on a tire', 'Make it easy to call about availability', 'Keep directions and opening hours within reach'],
+    direction: ['Studio lighting picks out the silver spokes and the edges of the tread against graphite.', 'The same wheel model supplies the interactive view and the detail renders throughout the site.', 'Red draws attention to the primary action and selected controls.'],
+    tags: ['3D wheel', 'Tire finder', 'Original renders', 'Live hours'],
+    features: [
+      { title: 'Turn the wheel', body: 'Drag the wheel to inspect the tread, pause its rotation or compare silver and graphite finishes in the 3D viewer.' },
+      { title: 'Read the sidewall', body: 'The tire finder separates width, aspect ratio and rim diameter so drivers can check each number.' },
+      { title: 'Prepare a call', body: 'The finder assembles a short request to copy or read to the shop. The shop confirms current stock and pricing by phone.' },
+      { title: 'A lighter viewer', body: 'When WebGL is unavailable, dragging moves through 37 views rendered from the same model.' },
+    ],
+    built: ['Astro for the five main pages', 'Blender for wheel geometry and detail renders', 'Three.js for real-time lighting and rotation'],
+    phoneNote: 'Swipe sideways to turn the wheel. Swipe vertically to keep reading. The call and directions buttons stay within thumb reach.',
+    liveNote: 'Try the tire finder or turn the wheel on the home page.',
+    disclosure: 'An independent design concept based on public business information. Rob’s Tires did not commission or approve this site.',
+    shots: {
+      hero: { image: rtHome, alt: 'Rob’s Tires desktop home page with a silver alloy wheel on graphite' },
+      mobileHero: { image: rtPhone, alt: 'Rob’s Tires mobile home page' },
+      card: { desktop: { image: rtHome, alt: 'Rob’s Tires home page' }, mobile: { image: rtPhone, alt: 'Mobile home page' } },
+      desktop: [
+        { image: rtServices, alt: 'Rob’s Tires services page', caption: 'Services' },
+        { image: rtFinder, alt: 'Desktop tire size selector and wheel preview', caption: 'Tire finder' },
+      ],
+      mobile: [
+        { image: rtPhone, alt: 'Wheel and headline on a phone', caption: 'Home' },
+        { image: rtMobileServices, alt: 'Service options on mobile', caption: 'Services' },
+        { image: rtMobileFinder, alt: 'Tire finder on a phone', caption: 'Tire finder' },
+      ],
+    },
+  },
   {
     slug: 'palma-cutz-studio',
     name: 'Palma Cutz Studio',
