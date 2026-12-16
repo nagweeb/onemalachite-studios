@@ -37,11 +37,6 @@ captured from the live site with Playwright in December 2026 at 1440 pixels wide
 as WebP. The food photos inside them come from K Bar's DoorDash menu and the storefront photo from Google Maps
 contributors, as credited on that site. They are shown only as part of the website concept.
 
-`src/assets/web/village-store-diner/` holds screenshots of The Village Store & Diner website concept
-(https://nagweeb.github.io/village-store-diner/), captured from the live site with Playwright in December 2026 at 1440
-pixels wide (2x) and 390 pixels wide (3x) and saved as WebP. The photos inside them belong to the business and come from
-its public pages. They are shown only as part of the website concept.
-
 ## Rob’s Tires
 
 Desktop and mobile captures of the [independent tire shop concept](https://nagweeb.github.io/robs-tires-baltimore/). Wheel artwork is original to that project.
