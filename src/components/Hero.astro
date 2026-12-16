@@ -175,6 +175,7 @@ const glows = await Promise.all(heroReel.map((h) => getImage({ src: h.image, wid
   /* The projection screen */
   .screen {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
@@ -270,6 +271,7 @@ const glows = await Promise.all(heroReel.map((h) => getImage({ src: h.image, wid
 
   .screen__ctrl {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
   }
@@ -322,9 +324,34 @@ const glows = await Promise.all(heroReel.map((h) => getImage({ src: h.image, wid
 
   @media (max-width: 1023px) {
     .hero__in {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       min-height: 0;
       padding-block: 48px 56px;
+    }
+  }
+
+  @media (max-width: 415px) {
+    .screen__ctrl {
+      width: 100%;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .screen__ctrl [data-reel-watch] {
+      padding-inline: 10px;
+    }
+    .hero__actions > a.btn {
+      flex: 1 1 auto;
+      padding-inline: 12px;
+    }
+  }
+
+  @media (max-width: 369px) {
+    .screen__ctrl {
+      justify-content: center;
+      gap: 8px;
+    }
+    .screen__ctrl > [data-reel-watch] {
+      flex-basis: 100%;
     }
   }
 

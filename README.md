@@ -27,8 +27,8 @@ npm run preview    # serves dist/ to check the real build
 | `/work/<slug>/` | One page per project: trailer, credits, stills, disclosures (shareable, works on refresh) |
 | `/music/` | Studio theme player, all scores to picture, composer reel cue list |
 | `/services/` | Music, film and game services, then websites; each has an inquiry button that preselects its type, and a listen or view button where there is work to show |
-| `/web-design/` | The web design division: portfolio grid (Palma Cutz Studio, K Bar, The Village Store & Diner), website services, process, inquiry |
-| `/web-design/<slug>/` | One case study per website (`palma-cutz-studio`, `k-bar`, `village-store-diner`): desktop and phone screenshots, features, live link, "Start a similar project" |
+| `/web-design/` | The web design division: portfolio grid (Palma Cutz Studio, K Bar, The Village Store & Diner, Rob’s Tires), website services, process, inquiry |
+| `/web-design/<slug>/` | One case study per website (`palma-cutz-studio`, `k-bar`, `village-store-diner`, `robs-tires-baltimore`): desktop and phone screenshots, features, live link, "Start a similar project" |
 | `/studio/` | Henry's background, the Platinum Prize, IMDb credits |
 | `/contact/` | Inquiry form with website or music and film questions depending on the type, email, booking link (music, film and games only). `?type=web-design` preselects a type; `&quote=1` marks a website quote request; `&ref=<slug>` preselects a portfolio site as the design reference |
 | `/privacy/`, `/404` | Privacy note, not-found page |

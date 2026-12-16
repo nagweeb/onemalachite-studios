@@ -29,9 +29,10 @@ dropdowns.forEach((dd) => {
   const btn = $<HTMLButtonElement>('[data-dd-btn]', dd)!;
   let leaveTimer = 0;
   let hoverOpenedAt = 0;
-  btn.addEventListener('click', () => {
+  btn.addEventListener('click', (e) => {
+    window.clearTimeout(leaveTimer);
     // A click that lands just after hover opened the panel means "open", not "toggle closed"
-    if (Date.now() - hoverOpenedAt < 600) return;
+    if (e.detail > 0 && Date.now() - hoverOpenedAt < 600) return;
     const open = btn.getAttribute('aria-expanded') !== 'true';
     closeAllDropdowns(dd);
     setDropdown(dd, open);
@@ -45,7 +46,9 @@ dropdowns.forEach((dd) => {
   });
   dd.addEventListener('pointerleave', (e) => {
     if (e.pointerType !== 'mouse' || !canHover.matches) return;
-    leaveTimer = window.setTimeout(() => setDropdown(dd, false), 220);
+    leaveTimer = window.setTimeout(() => {
+      if (!dd.contains(document.activeElement)) setDropdown(dd, false);
+    }, 220);
   });
   dd.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
@@ -54,6 +57,8 @@ dropdowns.forEach((dd) => {
     }
     // Arrow keys move through the links in an open panel
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      window.clearTimeout(leaveTimer);
+      closeAllDropdowns(dd);
       const links = $$<HTMLAnchorElement>('a', dd);
       if (btn.getAttribute('aria-expanded') !== 'true') setDropdown(dd, true);
       const i = links.indexOf(document.activeElement as HTMLAnchorElement);
@@ -95,8 +100,10 @@ function lockScroll(on: boolean) {
 // Restore the page and put focus back on the menu button. Called directly on close, because some browsers
 // deliver the dialog's close event late.
 let menuLocked = false;
+let menuCloseTimer = 0;
 function afterClose() {
-  if (!menuLocked) return;
+  if (!menuLocked || mnav?.open) return;
+  window.clearTimeout(menuCloseTimer);
   menuLocked = false;
   lockScroll(false);
   burger?.setAttribute('aria-expanded', 'false');
@@ -118,9 +125,10 @@ function closeMenu(animate = true) {
     if (mnav.open) mnav.close();
     afterClose();
   };
+  window.clearTimeout(menuCloseTimer);
   if (animate && !reduceMotion.matches) {
     mnav.classList.add('is-closing');
-    window.setTimeout(finish, 160);
+    menuCloseTimer = window.setTimeout(finish, 160);
   } else finish();
 }
 if (mnav && burger) {
@@ -296,6 +304,7 @@ players.forEach((player) => {
   const svgW = Number(progress.ownerSVGElement!.viewBox.baseVal.width);
   const title = $('.tp__title', player)?.textContent ?? 'track';
   let seeking = false;
+  let lastVolume = Number(vol?.value) || 1;
 
   const setState = (s: 'idle' | 'loading' | 'playing' | 'paused' | 'error') => {
     player.dataset.state = s;
@@ -350,9 +359,14 @@ players.forEach((player) => {
   });
   vol?.addEventListener('input', () => {
     audio.volume = Number(vol.value);
+    if (audio.volume > 0) lastVolume = audio.volume;
     audio.muted = audio.volume === 0;
   });
   mute?.addEventListener('click', () => {
+    if (audio.muted && audio.volume === 0) {
+      audio.volume = lastVolume;
+      if (vol) vol.value = String(lastVolume);
+    }
     audio.muted = !audio.muted;
   });
   audio.addEventListener('volumechange', () => {
@@ -441,6 +455,7 @@ if (viewer) {
   const load = (trigger: HTMLElement) => {
     clearStage();
     errorBox.hidden = true;
+    loading.textContent = 'Loading';
     loading.hidden = false;
     titleEl.textContent = trigger.dataset.title ?? '';
     metaEl.textContent = trigger.dataset.meta ?? '';
@@ -457,7 +472,9 @@ if (viewer) {
       f.allowFullscreen = true;
       f.referrerPolicy = 'strict-origin-when-cross-origin';
       f.addEventListener('load', () => {
+        if (!stage.contains(f)) return;
         window.clearTimeout(failTimer);
+        errorBox.hidden = true;
         loading.hidden = true;
       });
       stage.append(f);
@@ -472,8 +489,11 @@ if (viewer) {
     } else if (trigger.dataset.image) {
       const img = new Image();
       img.alt = trigger.dataset.title ?? '';
-      img.addEventListener('load', () => (loading.hidden = true));
+      img.addEventListener('load', () => {
+        if (stage.contains(img)) loading.hidden = true;
+      });
       img.addEventListener('error', () => {
+        if (!stage.contains(img)) return;
         loading.textContent = 'The image didn’t load.';
       });
       img.src = trigger.dataset.image;
@@ -490,7 +510,6 @@ if (viewer) {
     const group = trigger.dataset.group;
     list = group ? $$<HTMLElement>(`[data-group="${group}"]`).filter(isShown) : [trigger];
     index = Math.max(0, list.indexOf(trigger));
-    loading.textContent = 'Loading';
     load(trigger);
     if (!viewer.open) viewer.showModal();
     document.documentElement.style.overflow = 'hidden';
@@ -518,7 +537,7 @@ if (viewer) {
     e.preventDefault();
     close();
   });
-  viewer.addEventListener('close', () => opener && teardown());
+  viewer.addEventListener('close', () => !viewer.open && opener && teardown());
   $('[data-v-close]', viewer)!.addEventListener('click', close);
   prev.addEventListener('click', () => step(-1));
   next.addEventListener('click', () => step(1));
@@ -656,12 +675,26 @@ if (formEl) {
   // Fields to validate: only enabled ones, so questions for the other division never block sending
   const fields = () =>
     $$<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input:not([type="hidden"]):not([name="_gotcha"]), select, textarea', form).filter(
-      (f) => !f.disabled && f.type !== 'checkbox',
+      (f) => !f.matches(':disabled') && f.type !== 'checkbox',
     );
   let busy = false;
 
   const division = (): Division => (typeSelect.selectedOptions[0]?.dataset.division as Division) || 'creative';
   const route = () => routes[division()];
+
+  const refSelect = $<HTMLSelectElement>('[data-ref]', form);
+  function syncInquiryUrl() {
+    const params = new URLSearchParams(location.search);
+    const web = division() === 'web';
+    if (typeSelect.value) params.set('type', typeSelect.value);
+    else params.delete('type');
+    if (web && refSelect?.value) params.set('ref', refSelect.value);
+    else params.delete('ref');
+    if (web && quoteInput.value) params.set('quote', '1');
+    else params.delete('quote');
+    const q = params.toString();
+    history.replaceState(history.state, '', `${location.pathname}${q ? `?${q}` : ''}${location.hash}`);
+  }
 
   // Show the questions for the chosen division and swap the labels that read differently for websites
   function applyType(updateUrl: boolean) {
@@ -678,13 +711,7 @@ if (formEl) {
     });
     $$<HTMLElement>('[data-only]').forEach((el) => (el.hidden = el.dataset.only !== d));
     if (!busy) submitLabel.textContent = quoteInput.value ? 'Send Quote Request' : 'Send Inquiry';
-    if (updateUrl) {
-      const params = new URLSearchParams(location.search);
-      if (typeSelect.value) params.set('type', typeSelect.value);
-      else params.delete('type');
-      const q = params.toString();
-      history.replaceState(history.state, '', `${location.pathname}${q ? `?${q}` : ''}${location.hash}`);
-    }
+    if (updateUrl) syncInquiryUrl();
   }
 
   // Links preselect the type: contact/?type=web-design. Older links used the visible label, which still works.
@@ -694,20 +721,15 @@ if (formEl) {
     const match = [...typeSelect.options].find((o) => o.value && [o.value, o.text, o.dataset.alias ?? ''].some((x) => x.toLowerCase() === wanted));
     if (match) typeSelect.value = match.value;
   }
-  if (params.get('quote') === '1' && division() === 'web') quoteInput.value = 'Quote';
-  // "Start a similar project" links carry the portfolio project as a design reference: ?ref=k-bar
-  const refSelect = $<HTMLSelectElement>('[data-ref]', form);
-  if (refSelect) {
-    const ref = (params.get('ref') ?? '').trim().toLowerCase();
-    if (ref && [...refSelect.options].some((o) => o.value === ref)) refSelect.value = ref;
-    refSelect.addEventListener('change', () => {
-      const p = new URLSearchParams(location.search);
-      if (refSelect.value) p.set('ref', refSelect.value);
-      else p.delete('ref');
-      const q = p.toString();
-      history.replaceState(history.state, '', `${location.pathname}${q ? `?${q}` : ''}${location.hash}`);
-    });
+  const ref = (params.get('ref') ?? '').trim().toLowerCase();
+  const knownRef = ref && refSelect && [...refSelect.options].some((o) => o.value === ref);
+  const quote = params.get('quote') === '1';
+  if (!wanted && (knownRef || quote)) typeSelect.value = 'web-design';
+  if (division() === 'web') {
+    if (quote) quoteInput.value = 'Quote';
+    if (knownRef && refSelect) refSelect.value = ref;
   }
+  refSelect?.addEventListener('change', syncInquiryUrl);
   $$('[data-quote]').forEach((el) => (el.hidden = !quoteInput.value));
   typeSelect.addEventListener('change', () => {
     if (division() !== 'web') quoteInput.value = '';
@@ -851,10 +873,11 @@ if (formEl) {
   async function send() {
     const { v } = read();
     if (v('_gotcha')) return; // A bot filled the hidden field. Pretend nothing happened.
+    const destination = route();
     setBusy(true);
     statusBox.hidden = true;
     try {
-      const res = await fetch(route().endpoint, { method: 'POST', body: payload(), headers: { Accept: 'application/json' } });
+      const res = await fetch(destination.endpoint, { method: 'POST', body: payload(), headers: { Accept: 'application/json' } });
       let json: { ok?: boolean; errors?: { message?: string }[] } | null = null;
       try {
         json = await res.json();
@@ -864,6 +887,8 @@ if (formEl) {
       if (res.ok && !(json?.errors && json.errors.length) && json?.ok !== false) {
         form.hidden = true;
         form.reset();
+        quoteInput.value = '';
+        $$('[data-quote]').forEach((el) => (el.hidden = true));
         if (refSelect) refSelect.value = '';
         if (live) live.textContent = '';
         if (sent) {
@@ -878,8 +903,8 @@ if (formEl) {
     } catch {
       // Keep everything the visitor typed. Offer a retry and the direct address.
       const mail = document.createElement('a');
-      mail.href = `mailto:${route().to}`;
-      mail.textContent = route().to;
+      mail.href = `mailto:${destination.to}`;
+      mail.textContent = destination.to;
       showStatus('error', 'Something went wrong.', [document.createTextNode('Please try again or contact us directly at '), mail, document.createTextNode('.')], [
         actionButton('Try again', () => form.requestSubmit()),
         copyMessage(),
@@ -909,7 +934,7 @@ if (formEl) {
     if (sent) sent.hidden = true;
     form.hidden = false;
     statusBox.hidden = true;
-    applyType(false);
+    applyType(true);
     fields()[0]?.focus();
   });
 }
