@@ -57,6 +57,16 @@ import kbarMobileHero from '../assets/web/k-bar/mobile-hero.webp';
 import kbarMobileMenu from '../assets/web/k-bar/mobile-menu.webp';
 import kbarMobileStory from '../assets/web/k-bar/mobile-story.webp';
 import kbarMobileGallery from '../assets/web/k-bar/mobile-gallery.webp';
+// The Village Store & Diner: same capture setup as K Bar, December 2026
+import villageDesktopHero from '../assets/web/village-store-diner/desktop-hero.webp';
+import villageDesktopMenu from '../assets/web/village-store-diner/desktop-menu.webp';
+import villageDesktopStory from '../assets/web/village-store-diner/desktop-story.webp';
+import villageDesktopStore from '../assets/web/village-store-diner/desktop-store.webp';
+import villageDesktopMap from '../assets/web/village-store-diner/desktop-map.webp';
+import villageMobileHero from '../assets/web/village-store-diner/mobile-hero.webp';
+import villageMobileMenu from '../assets/web/village-store-diner/mobile-menu.webp';
+import villageMobileStore from '../assets/web/village-store-diner/mobile-store.webp';
+import villageMobileVisit from '../assets/web/village-store-diner/mobile-visit.webp';
 
 /* Studio ------------------------------------------------------------------------------ */
 
@@ -575,6 +585,7 @@ export const services: Service[] = [
     examples: [
       { label: 'Palma Cutz Studio', href: 'web-design/palma-cutz-studio/' },
       { label: 'K Bar', href: 'web-design/k-bar/' },
+      { label: 'The Village Store & Diner', href: 'web-design/village-store-diner/' },
     ],
     cta: 'Start a website project',
     listen: { label: 'See the web design work', href: 'web-design/' },
@@ -860,6 +871,73 @@ const webProjectList: WebProject[] = [
         { image: kbarMobileMenu, alt: 'The burgers section of the menu on a phone, under the search box and category bar', caption: 'Menu' },
         { image: kbarMobileStory, alt: 'Our Story page on a phone with the storefront photo', caption: 'Our Story' },
         { image: kbarMobileGallery, alt: 'The gallery on a phone with its filters', caption: 'Gallery' },
+      ],
+    },
+  },
+  {
+    slug: 'village-store-diner',
+    name: 'The Village Store & Diner',
+    order: 3,
+    industry: 'Restaurant and retail',
+    location: 'Keymar, Maryland',
+    type: 'Website design and development',
+    status: 'Independent design concept',
+    year: 2026,
+    url: 'https://nagweeb.github.io/village-store-diner/',
+    summary:
+      'A digital home for a countryside diner and general store in Keymar, Maryland. Warm food photography, refined typography and a heritage-inspired palette carry the character of the place, alongside a searchable menu.',
+    overview: [
+      'The Village Store & Diner stands where Route 194 meets Middleburg Road in Keymar, Maryland. One side is a diner serving breakfast, subs, burgers and fried chicken. The other is a general store with milk, eggs, cheddar and honey from a farm down the road.',
+      'The concept gives both halves one calm, editorial website. Food photos lead, black and white photos tell the story of the building, and the menu, hours, phone number and directions stay close on any screen.',
+    ],
+    objectives: [
+      'Put the whole menu online with prices, easy to search and filter',
+      'Show the diner and the general store as one place',
+      'Make calling in an order the simplest thing to do',
+      'Show opening hours and whether the diner is open right now',
+      'Help people find a rural crossroads from any direction',
+    ],
+    direction: [
+      'Forest green, warm cream and a muted gold, kept to small details so the food carries the color.',
+      'An editorial serif for headlines, with a wordmark built around a gold ampersand.',
+      'Food in warm color on a dark counter, the building in brown-toned black and white.',
+    ],
+    tags: ['Searchable menu', 'Menu filters', 'Custom wordmark', 'Open now status', 'Illustrated map'],
+    features: [
+      { title: 'Searchable menu', body: 'Eleven sections from breakfast to dessert. The list narrows as you type and the number of matches is announced to screen readers.' },
+      { title: 'Filters you can share', body: 'Breakfast, sandwiches and subs, plates and sides each have a filter. The search and filter stay in the address, so a link opens the same view.' },
+      { title: 'Call to order', body: 'One tap calls the counter from the header or the fixed phone bar, with a link to the Uber Eats listing on the menu page.' },
+      { title: 'Open now, in real time', body: 'The site works out from the weekly hours in Eastern Time whether the diner is open, and when it opens next.' },
+      { title: 'Visual identity', body: 'A custom wordmark with a gold ampersand, repeated as the map marker, and line icons for what the store keeps on its shelves.' },
+      { title: 'Illustrated map', body: 'A drawn map of the Keymar crossroads with directions from four nearby towns. The live Google map loads only when someone opens it.' },
+      { title: 'The store side', body: 'A page of its own for local honey, eggs, cheddar and the everyday goods on the shelves.' },
+      { title: 'Our story', body: 'How the store moved from Detour to the crossroads, credited to the local newspaper that reported it, with photos that open full screen.' },
+      { title: 'A printable menu', body: 'A print button gives a clean copy of the menu without the photos and buttons.' },
+      { title: 'Ready for review', body: 'Labeled as a concept on every page and kept out of search until the owner approves it.' },
+    ],
+    built: ['Astro, as a fast static site', 'Responsive from 320px phones to wide desktop screens', 'Photos converted to modern formats, with a separate hero crop for phones', 'Menu, prices, hours and links edited in two small files'],
+    phoneNote:
+      'On a phone the hero uses its own taller photo, the menu keeps its search box and filters at the top, and Menu, Directions and Call to order stay one tap away at the bottom.',
+    liveNote: 'See every section working, including the menu search, the filters and the open now status.',
+    disclosure:
+      'A self-initiated design concept built from The Village Store & Diner’s public information and photos. It was not commissioned by the business and is not its official website.',
+    shots: {
+      hero: { image: villageDesktopHero, alt: 'The Village Store & Diner home page on desktop: the name in large serif type over a full-width photo of French toast and bacon' },
+      mobileHero: { image: villageMobileHero, alt: 'The Village Store & Diner home page on a phone, with the Menu, Directions and Call to order bar at the bottom' },
+      card: {
+        desktop: { image: villageDesktopHero, alt: 'The Village Store & Diner home page on desktop' },
+        mobile: { image: villageMobileMenu, alt: 'The Village Store & Diner menu on a phone' },
+      },
+      desktop: [
+        { image: villageDesktopMenu, alt: 'The menu page: filters and a search box above the breakfast section, with prices and a photo of French toast', caption: 'The menu, with filters, search and prices' },
+        { image: villageDesktopStory, alt: 'Our Story page titled “At home in Keymar” above a wide black and white photo of the storefront', caption: 'Our Story, opening on the building at the crossroads' },
+        { image: villageDesktopStore, alt: 'The Store page with a large photo of honey jars beside the heading “Honey from down the road”', caption: 'The store side, starting with local honey' },
+        { image: villageDesktopMap, alt: 'A drawn map of the Keymar crossroads beside directions from Taneytown, Woodsboro, Thurmont and Middleburg', caption: 'A drawn map with directions from nearby towns' },
+      ],
+      mobile: [
+        { image: villageMobileMenu, alt: 'The menu on a phone, with the search box and filters above the breakfast section', caption: 'Menu' },
+        { image: villageMobileStore, alt: 'The store page on a phone with a photo of honey jars', caption: 'The store' },
+        { image: villageMobileVisit, alt: 'The visit page on a phone with the address, directions, phone number and hours', caption: 'Visit us' },
       ],
     },
   },
