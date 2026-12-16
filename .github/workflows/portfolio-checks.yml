@@ -1,0 +1,30 @@
+name: Portfolio production checks
+on:
+  push:
+    branches: ["qa/portfolio-e0126109"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: https://${{ github.repository_owner }}.github.io
+      BASE_PATH: /${{ github.event.repository.name }}
+      INDEXABLE: 'false'
+      # Optional. A Formspree form URL saved as the repository variable FORM_ENDPOINT
+      # (Settings > Secrets and variables > Actions > Variables). Empty means the form uses the Formspree form set in src/data/site.ts.
+      PUBLIC_FORM_ENDPOINT: ${{ vars.FORM_ENDPOINT }}
+      # Optional: a separate endpoint for website inquiries (falls back to FORM_ENDPOINT)
+      PUBLIC_FORM_ENDPOINT_WEB: ${{ vars.FORM_ENDPOINT_WEB }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: abd97537691d471485dafd9b669b439d80ca59dd
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: test -s dist/index.html
