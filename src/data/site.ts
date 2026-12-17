@@ -75,6 +75,9 @@ export const studio = {
   mission: 'Creating and innovating in pursuit of truth, purpose and hope.',
   motto: 'Many expressions, one calling',
   email: 'malachite@onemalachite.com',
+  country: 'Canada',
+  // Shown on the privacy and terms pages. Change it whenever either page changes.
+  policiesUpdated: '2026-12-16',
   // The Stan page from the old site returns 404 ("under construction", December 2026).
   // Every current YouTube description links this Calendly event: "Consult, 30 min, web conferencing".
   // It shows no price, so the site does not call it free.

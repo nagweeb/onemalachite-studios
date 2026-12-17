@@ -66,7 +66,7 @@ const legacy: Record<string, string> = {
           <div data-only="web" hidden>
             <dt>Website work</dt>
             <dd class="direct__web">
-              See the <a class="link" href={url('web-design/')}>web design page</a> and the case studies for
+              See the <a class="link" href={url('web-design/')}>web design page</a> and the case studies for{' '}
               {
                 webProjects.map((w, i) => (
                   <>
@@ -220,6 +220,12 @@ const legacy: Record<string, string> = {
 
           <p class="form__summary" role="alert" data-error hidden></p>
 
+          <!-- Consent notice: stays above the button, so people read it before they send -->
+          <p class="form__note" id="form-note">
+            By sending this, you agree that the studio may use your answers to reply to you and plan the work you ask about. They are delivered
+            through Formspree, a form service in the United States. See the <a href={url('privacy/')}>privacy page</a>.
+          </p>
+
           <div class="form__actions">
             <button class="btn btn--primary submit" type="submit" data-submit>
               <span class="submit__spin" aria-hidden="true"></span>
@@ -227,11 +233,6 @@ const legacy: Record<string, string> = {
             </button>
           </div>
           <p class="sr-only" role="status" aria-live="polite" data-live></p>
-
-          <p class="form__note" id="form-note">
-            Your inquiry goes to the studio through Formspree, the form service that delivers it by email. It is used only to reply to you.{' '}
-            <a href={url('privacy/')}>Privacy</a>
-          </p>
 
           <!-- Shown only after an action, never on load -->
           <div class="status" data-status tabindex="-1" hidden>
@@ -384,7 +385,7 @@ const legacy: Record<string, string> = {
     width: 100%;
     min-height: 48px;
     padding: 12px 14px;
-    border: 1px solid var(--line-strong);
+    border: 1px solid rgb(236 233 224 / 0.42); /* at least 3:1 on the field and the panel, WCAG 1.4.11 */
     border-radius: var(--r);
     background: var(--bg);
     color: var(--text);
@@ -416,7 +417,7 @@ const legacy: Record<string, string> = {
   .field input:hover,
   .field select:hover,
   .field textarea:hover {
-    border-color: rgb(236 233 224 / 0.3);
+    border-color: rgb(236 233 224 / 0.6);
   }
 
   .field input:focus-visible,

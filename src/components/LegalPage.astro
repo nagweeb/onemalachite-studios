@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from './PageHead.astro';
+import { studio } from '../data/site';
+
+// Shell for the privacy and terms pages: heading, date of the last change, then plain sections
+interface Props {
+  name: string;
+  path: string;
+  description: string;
+  lede: string;
+}
+const { name, path, description, lede } = Astro.props;
+const updated = new Intl.DateTimeFormat('en-CA', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(studio.policiesUpdated));
+---
+
+<Base title={`${name} | OneMalachite Studios`} description={description} crumbs={[[name, path]]}>
+  <PageHead title={name} lede={lede} crumbs={[[name, path]]} />
+  <section class="section">
+    <div class="wrap prose lg">
+      <p class="lg__date">Last updated <time datetime={studio.policiesUpdated}>{updated}</time></p>
+      <slot />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lg :global(h2) {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-top: 32px;
+    margin-bottom: 8px;
+  }
+
+  .lg :global(p),
+  .lg :global(li) {
+    color: var(--text-2);
+    max-width: 40rem;
+  }
+
+  .lg :global(ul) {
+    display: grid;
+    gap: 8px;
+    margin-block: 12px;
+    padding-left: 20px;
+    list-style: disc;
+  }
+
+  .lg :global(a) {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .lg .lg__date {
+    font-size: 0.875rem;
+    color: var(--text-3);
+  }
+</style>

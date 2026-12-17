@@ -1,0 +1,72 @@
+---
+import LegalPage from '../components/LegalPage.astro';
+import { studio } from '../data/site';
+import { url } from '../lib/url';
+---
+
+<LegalPage
+  name="Terms"
+  path="terms/"
+  description="Terms for using this site: ownership of the work shown, inquiries and quotes, payments and refunds, and accessibility."
+  lede="The terms for using this site, who owns the work on it, and how inquiries and payments are handled."
+>
+  <h2>Who runs this site</h2>
+  <p>
+    This site is run by {studio.name}, an independent studio based in {studio.country}. You can reach the studio at{' '}
+    <a href={`mailto:${studio.email}`}>{studio.email}</a>.
+  </p>
+
+  <h2>Inquiries and quotes</h2>
+  <p>
+    The site describes the studio’s services in general terms. Sending an inquiry, receiving a reply or booking a call does not create a contract or
+    commit either side to a project. Work starts once you and the studio have agreed in writing on the scope, fees and schedule.
+  </p>
+
+  <h2 id="refunds">Payments and refunds</h2>
+  <p>
+    Nothing is sold on this site and it takes no payments. Cancellation and refund terms for a project are part of the written agreement for that
+    project, so ask about them before you agree to it.
+  </p>
+  <p>
+    Support sent through PayPal or Buy Me a Coffee is voluntary and is not payment for a service. If you sent something by mistake, write to the studio.
+  </p>
+
+  <h2 id="copyright">Ownership and copyright</h2>
+  <p>
+    The studio’s own music, films, games, writing and designs belong to {studio.name}. Please don’t copy, republish or use them in other work
+    without written permission. Linking to this site is welcome.
+  </p>
+  <p>
+    Films, games, business names, logos and photos that belong to others remain the property of their owners. They are shown to identify the work and
+    are credited on their pages. Assets under a Creative Commons license keep that license.
+  </p>
+  <p>
+    Website projects marked as independent design concepts were not commissioned or approved by the businesses they show. If something here belongs to you
+    and you want it corrected, credited or removed, write to <a href={`mailto:${studio.email}`}>{studio.email}</a>.
+  </p>
+
+  <h2 id="accessibility">Accessibility</h2>
+  <p>
+    The studio wants everyone to be able to use this site, and works toward the Web Content Accessibility Guidelines (WCAG) 2.2, level AA. Videos play
+    on YouTube, where captions depend on the video.
+  </p>
+  <p>
+    If something is hard to read, hear or operate, write to <a href={`mailto:${studio.email}`}>{studio.email}</a> with the page and the problem. You can
+    also use that address instead of the form.
+  </p>
+
+  <h2>Accuracy and outside links</h2>
+  <p>
+    The studio aims to keep this site correct and available but can’t promise it will always be complete or free of errors. Links lead to services the
+    studio doesn’t control, and their own terms apply there.
+  </p>
+
+  <h2>Law</h2>
+  <p>
+    These terms follow the laws of Canada and of the province where the studio is based. Nothing here takes away rights that consumer protection law
+    gives you where you live.
+  </p>
+
+  <h2>Privacy</h2>
+  <p>The <a href={url('privacy/')}>privacy page</a> explains what happens to the information you send.</p>
+</LegalPage>

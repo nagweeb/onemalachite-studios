@@ -31,7 +31,9 @@ npm run preview    # serves dist/ to check the real build
 | `/web-design/<slug>/` | One case study per website (`palma-cutz-studio`, `k-bar`, `robs-tires-baltimore`): desktop and phone screenshots, features, live link, "Start a similar project" |
 | `/studio/` | Henry's background, the Platinum Prize, IMDb credits |
 | `/contact/` | Inquiry form with website or music and film questions depending on the type, email, booking link (music, film and games only). `?type=web-design` preselects a type; `&quote=1` marks a website quote request; `&ref=<slug>` preselects a portfolio site as the design reference |
-| `/privacy/`, `/404` | Privacy note, not-found page |
+| `/privacy/` | What is collected, why, by which services, how long, and how to ask for it (Canada, PIPEDA) |
+| `/terms/` | Inquiries and quotes, payments and refunds, copyright, accessibility, law |
+| `/404` | Not-found page |
 
 ## Where things live
 
@@ -54,6 +56,19 @@ of `projects`, which is the music, film and game portfolio.
 
 To add a project, add an entry to `projects` in `src/data/site.ts`; its page is generated automatically. To add a
 score, add an entry to `scores` with its YouTube id, length in seconds and an image in `src/assets/media/`.
+
+When the site gains a service that receives visitor data (analytics, embeds, a new form provider, another host), update
+`src/pages/privacy.astro` and `policiesUpdated` in `src/data/site.ts` in the same change.
+
+## Going live
+
+Set `SITE_URL`, `BASE_PATH` and `INDEXABLE` in `.github/workflows/deploy.yml` as its first lines describe. Before that:
+
+- Have the owner read and approve `/privacy/` and `/terms/`, ideally with a lawyer. They are drafts, not legal advice.
+- Confirm the registered business name and the province, and add them to both pages.
+- Confirm the "certified audio engineer" credential and the Platinum Prize with documents on file.
+- Confirm permission for film, game and business images that belong to others (see `IMAGE_CREDITS.md`).
+- If the host changes from GitHub Pages, update the Hosting section of the privacy page.
 
 `npm run icons` rebuilds the favicons, home-screen icons and `og-image.jpg` from the official artwork.
 

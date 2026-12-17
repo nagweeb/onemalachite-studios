@@ -75,8 +75,12 @@ const newTab = { target: '_blank', rel: 'noopener' };
     </div>
 
     <div class="ftr__base">
-      <p>© <span data-year>2026</span> OneMalachite Studios</p>
-      <p><a href={url('privacy/')}>Privacy</a></p>
+      <p>© <span data-year>2026</span> OneMalachite Studios, {studio.country}</p>
+      <ul class="ftr__legal" aria-label="Policies">
+        <li><a href={url('privacy/')}>Privacy</a></li>
+        <li><a href={url('terms/')}>Terms</a></li>
+        <li><a href={url('terms/#accessibility')}>Accessibility</a></li>
+      </ul>
       <p class="ftr__note">
         Website preview ahead of launch. The current site remains at <a href={studio.officialSite} {...newTab}>onemalachite.com</a>.
       </p>
@@ -225,6 +229,17 @@ const newTab = { target: '_blank', rel: 'noopener' };
     color: var(--text-3);
   }
 
+  .ftr__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+  }
+
+  .ftr__legal a {
+    display: inline-block;
+    padding-block: 6px;
+  }
+
   .ftr__base a {
     text-decoration: underline;
     text-decoration-color: var(--line-strong);
@@ -260,5 +275,8 @@ const newTab = { target: '_blank', rel: 'noopener' };
       grid-column: 1 / -1;
     }
 
+    .ftr__note {
+      flex-basis: 100%;
+    }
   }
 </style>
