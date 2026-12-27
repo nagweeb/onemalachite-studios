@@ -1,9 +1,9 @@
 // Generates the favicon set, the nav emblem and the Open Graph card from the official artwork.
 // Run with `npm run icons`; outputs are committed, so the build doesn't depend on this script.
 //
-// Sources (both official OneMalachite artwork):
+// Sources :
 //   src/assets/media/malachite-logo.png       – the Malachite logo from onemalachite.com
-//   src/assets/media/studio-emblem.jpg        – the OneMalachite Studios emblem (official profile artwork)
+//   src/assets/film/wide-last.png             – the finished picture of the opening film, for the social card
 import sharp from 'sharp';
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
 
@@ -11,7 +11,6 @@ const root = new URL('../', import.meta.url);
 const p = (rel) => new URL(rel, root).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 
 const LOGO = p('src/assets/media/malachite-logo.png');
-const EMBLEM = p('src/assets/media/studio-emblem.jpg');
 const OUT = p('public/');
 await mkdir(OUT, { recursive: true });
 
@@ -83,20 +82,11 @@ await writeFile(OUT + 'android-chrome-512x512.png', await tile(512));
 // Nav / footer emblem: the official gem on transparency (2x for retina).
 await sharp(await gem(192, 0.02)).webp({ quality: 90 }).toFile(p('src/assets/media/gem-emblem.webp'));
 
-// Open Graph card, 1200x630: the studio emblem frame from the trailer, with a quiet caption band.
-const caption = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
-  <defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0.7" stop-color="#080a09" stop-opacity="0"/><stop offset="0.86" stop-color="#080a09" stop-opacity="1"/>
-  </linearGradient></defs>
-  <rect width="1200" height="630" fill="url(#f)"/>
-  <text x="600" y="598" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" letter-spacing="8" fill="#d9c58f">GAMES · CINEMATICS · ORIGINAL MUSIC</text>
-</svg>`);
-// The square studio emblem (official profile artwork): the band holding the gem and the wordmark,
-// set above an obsidian strip that carries the caption.
-const band = await sharp(EMBLEM).extract({ left: 0, top: 150, width: 1254, height: 620 }).resize(1110, 549).toBuffer();
-await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#080a09' } })
-  .composite([{ input: band, left: 45, top: 0 }, { input: caption }])
-  .jpeg({ quality: 86, mozjpeg: true })
+// Open Graph card, 1200x630: the last picture of the opening film, cropped around the name.
+await sharp(p('src/assets/film/wide-last.png'))
+  .extract({ left: 304, top: 24, width: 1632, height: 857 })
+  .resize(1200, 630)
+  .jpeg({ quality: 88, mozjpeg: true })
   .toFile(OUT + 'og-image.jpg');
 
 console.log('icons + og image written');

@@ -1,13 +1,16 @@
 # Media sources
 
 Every image and sound on the site is OneMalachite's own published material or a frame of a video on the studio's
-own YouTube channel. No stock photography and no newly generated imagery. Some of the studio's films use
+own YouTube channel, except the opening film, which was made for this site from the studio's artwork. No stock
+photography. Some of the studio's films use
 RunwayML visuals or Artlist footage and music; those pages say so.
 
 | File(s) | Source |
 |---|---|
 | `malachite-logo.png`, `audio/onemalachite-theme.mp3` | onemalachite.com (current site) |
-| `studio-emblem.jpg` (OG card, home-screen icons) | OneMalachite Studios profile artwork, linktr.ee/onemalachite |
+| `public/film/`, `src/assets/film/`, `og-image.jpg` | Opening film, modeled and rendered in Blender for this site (`art/film.py`). The stone comes from `malachite-logo.png`; the castle, moon and music staves come from the OneMalachite banner supplied by the studio (`art/source/banner.webp`) |
+| `art/fonts/cinzel-700.woff` | Cinzel by Natanael Gama, SIL Open Font License 1.1 |
+| `studio-emblem.jpg` (home-screen icons) | OneMalachite Studios profile artwork, linktr.ee/onemalachite |
 | `gem-emblem.webp`, favicons | Cut from the official Malachite logo; `favicon.svg` is a simplified redraw of the same gem |
 | `pop-sanctuary-exterior.jpg`, `pop-temple-stairs.jpg` | In-engine frames of *The Price of Purpose* official trailer (YouTube H_7C_fkEyTI) |
 | `pop-title.jpg`, `studio-emblem-scene.jpg` | Title card and studio emblem from the same trailer (promotional art) |
@@ -24,19 +27,3 @@ Cue Tube competition films and others) are credited to their makers on the page,
 
 The Price of Purpose uses the Realistic Desert Pack by DigitalTris Studio and water materials by tharlevfx,
 both CC BY 4.0, credited and linked on its page.
-
-## Web design screenshots
-
-`src/assets/web/palma/` holds screenshots of the Palma Cutz Studio website concept
-(https://nagweeb.github.io/palma-cutz-studio/), captured from the live site in December 2026 at 1440 and 390 pixels
-wide. The photos inside them belong to Palma Cutz Studio and come from its public Instagram, as credited on that
-site. They are shown only as part of the website concept.
-
-`src/assets/web/k-bar/` holds screenshots of the K Bar website concept (https://nagweeb.github.io/k-bar-cumberland/),
-captured from the live site with Playwright in December 2026 at 1440 pixels wide (2x) and 390 pixels wide (3x) and saved
-as WebP. The food photos inside them come from K Bar's DoorDash menu and the storefront photo from Google Maps
-contributors, as credited on that site. They are shown only as part of the website concept.
-
-## Rob’s Tires
-
-Desktop and mobile captures of the [independent tire shop concept](https://nagweeb.github.io/robs-tires-baltimore/). Wheel artwork is original to that project.

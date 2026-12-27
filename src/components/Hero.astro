@@ -1,168 +1,166 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { existsSync } from 'node:fs';
+import { getImage } from 'astro:assets';
 import Icon from './Icon.astro';
-import { heroReel, fmt } from '../data/site';
+import ThemePlayer from './ThemePlayer.astro';
+import wideFirst from '../assets/film/wide-first.png';
+import wideLast from '../assets/film/wide-last.png';
+import midFirst from '../assets/film/mid-first.png';
+import midLast from '../assets/film/mid-last.png';
+import { studio } from '../data/site';
 import { url } from '../lib/url';
 
-// Tiny, heavily blurred copies of each slide light the room behind the screen
-const glows = await Promise.all(heroReel.map((h) => getImage({ src: h.image, width: 96, format: 'webp', quality: 60 })));
+// The first and last picture of the film (art/film.py), for wide and for upright screens
+const set = (src: ImageMetadata, widths: number[]) => getImage({ src, widths, format: 'webp', quality: 82 });
+const [first, last] = await Promise.all(
+  [
+    [wideFirst, midFirst],
+    [wideLast, midLast],
+  ].map(async ([w, m]) => ({ wide: await set(w, [960, 1440, 2240]), mid: await set(m, [480, 768, 1080]) })),
+);
+// Until the videos are encoded (scripts/encode-film.py) the page shows the finished picture on its own
+const film = ['wide', 'mid'].every((k) => existsSync(`public/film/${k}-loop-s-av1.mp4`));
+const upright = '(max-aspect-ratio: 1/1), (max-width: 700px)';
+// The picture covers the hero, so on narrow windows it is drawn wider than the screen
+const wideSizes = 'max(100vw, 234vh)';
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="hero__glow" aria-hidden="true">
-    {glows.map((g, i) => <img class:list={[{ 'is-on': i === 0 }]} src={g.src} alt="" data-glow fetchpriority={i === 0 ? 'high' : 'low'} />)}
+<section class="hero" data-film={film ? url('film/') : undefined} data-state={film ? 'start' : 'done'} aria-labelledby="hero-title">
+  <div class="film" aria-hidden="true">
+    {
+      (film ? [first, last] : [last]).map((p) => (
+        <picture class:list={[p === first ? 'film__first' : 'film__last']}>
+          <source media={upright} srcset={p.mid.srcSet.attribute} sizes="100vw" />
+          <img
+            src={p.wide.src}
+            srcset={p.wide.srcSet.attribute}
+            sizes={wideSizes}
+            width="2240"
+            height="960"
+            alt=""
+            decoding="async"
+            fetchpriority={p === first || !film ? 'high' : 'auto'}
+          />
+        </picture>
+      ))
+    }
+    {film && <video class="film__main" data-main muted playsinline preload="none" tabindex="-1" disablepictureinpicture />}
+    {film && <video class="film__rest" data-rest muted playsinline loop preload="none" tabindex="-1" disablepictureinpicture />}
   </div>
+  <script is:inline>
+    // Decided before the first paint, so nobody sees the opening flash up and vanish
+    (function (hero) {
+      var seen = false;
+      try {
+        seen = sessionStorage.getItem('onemalachite-opening') === '1';
+      } catch (e) {}
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || (seen && !(nav && nav.type === 'reload'))) hero.dataset.state = 'done';
+    })(document.currentScript.parentElement);
+  </script>
+
   <div class="hero__in wrap">
     <div class="hero__copy">
-      <p class="eyebrow hero__rise">Independent multimedia studio</p>
-      <h1 id="hero-title" class="display hero__title hero__rise">OneMalachite Studios</h1>
-      <p class="lede hero__rise">
-        Original games, cinematic storytelling, and music for film and interactive worlds, with a web design division for businesses and
-        creators. Founded by composer and filmmaker Henry “Malachite” Busili.
-      </p>
-      <div class="hero__actions hero__rise">
+      <h1 id="hero-title" class="display hero__title">{studio.tagline}</h1>
+      <p class="hero__sub">Original games, films and scores from the independent studio of composer and filmmaker Henry “Malachite” Busili.</p>
+      <div class="hero__actions">
         <a class="btn btn--primary" href={url('work/')}>View the work <Icon name="arrow" /></a>
         <a class="btn btn--ghost" href={url('contact/')}>Start a project</a>
       </div>
     </div>
-
-    <figure class="screen hero__rise" data-reel aria-roledescription="carousel" aria-label="Studio productions">
-      <div class="screen__frame frame">
-        {
-          heroReel.map((h, i) => (
-            <div
-              class:list={['screen__slide', { 'is-on': i === 0 }]}
-              data-slide
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${i + 1} of ${heroReel.length}: ${h.label}`}
-              aria-hidden={i === 0 ? undefined : 'true'}
-            >
-              <Image
-                src={h.image}
-                alt={h.alt}
-                widths={[640, 960, 1280, 1600, 1920]}
-                sizes="(max-width: 1023px) 100vw, 56vw"
-                quality={82}
-                loading={i === 0 ? 'eager' : 'lazy'}
-                fetchpriority={i === 0 ? 'high' : 'auto'}
-              />
-            </div>
-          ))
-        }
-        <button class="screen__play" type="button" data-reel-play tabindex="-1" aria-hidden="true">
-          <span class="play"><Icon name="play" size={20} /></span>
-        </button>
-      </div>
-      <figcaption class="screen__cap">
-        <div class="screen__now" aria-live="off" data-reel-caption>
-          {
-            heroReel.map((h, i) => (
-              <p class="screen__item" data-caption hidden={i !== 0}>
-                <a href={url(`work/${h.slug}/`)} class="screen__t">{h.label}</a>
-                <span class="meta">{h.note}</span>
-              </p>
-            ))
-          }
-        </div>
-        <div class="screen__ctrl">
-          <button class="screen__btn" type="button" data-reel-prev aria-label="Previous slide"><Icon name="prev" size={16} /></button>
-          <p class="tc" data-reel-count>01 / {String(heroReel.length).padStart(2, '0')}</p>
-          <button class="screen__btn" type="button" data-reel-next aria-label="Next slide"><Icon name="next" size={16} /></button>
-          <button class="screen__btn" type="button" data-reel-toggle aria-label="Pause slideshow" hidden>
-            <span data-i-pause><Icon name="pause" size={14} /></span>
-            <span data-i-play hidden><Icon name="play" size={14} /></span>
-          </button>
-          <button
-            class="btn btn--ghost btn--sm"
-            type="button"
-            data-reel-watch
-            data-video={heroReel[0].project.video.id}
-            data-title={heroReel[0].project.video.title}
-            data-meta={heroReel[0].note}
-          >
-            <Icon name="play" size={12} /> Watch <span class="tc" data-reel-tc>{fmt(heroReel[0].project.video.seconds)}</span>
-          </button>
-        </div>
-      </figcaption>
-      <template data-reel-data set:html={JSON.stringify(heroReel.map((h) => ({ id: h.project.video.id, title: h.project.video.title, note: h.note, tc: fmt(h.project.video.seconds) })))} />
-    </figure>
+    <div class="hero__card">
+      <ThemePlayer id="home-theme" />
+    </div>
   </div>
+
+  <button class="hero__pause" type="button" data-pause aria-label="Pause the opening film">
+    <span class="hero__i-pause"><Icon name="pause" size={14} /></span>
+    <span class="hero__i-play"><Icon name="play" size={14} /></span>
+  </button>
 </section>
+
+<script>
+  import '../scripts/opening';
+</script>
 
 <style>
   .hero {
     position: relative;
     isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    /* The film runs up behind the header */
+    min-height: clamp(660px, 100svh, 1180px);
+    margin-top: calc(-1 * var(--header-h));
+    background: #090f0d;
     overflow: hidden;
-    border-bottom: 1px solid var(--line);
   }
 
-  .hero__glow {
+  .film {
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
   }
 
-  .hero__glow img {
-    position: absolute;
-    top: -15%;
-    right: -10%;
-    width: 85%;
-    height: 130%;
-    object-fit: cover;
-    filter: blur(72px) saturate(1.25);
-    opacity: 0;
-    transition: opacity 1600ms var(--ease);
-  }
-
-  .hero__glow img.is-on {
-    opacity: 0.62;
-  }
-
-  /* Keep the copy side calm and fade the light out before the next section */
-  .hero__glow::after {
-    content: '';
+  .film img,
+  .film video {
     position: absolute;
     inset: 0;
-    background:
-      linear-gradient(90deg, var(--bg) 8%, rgb(13 21 19 / 0.55) 45%, rgb(13 21 19 / 0.2) 100%),
-      linear-gradient(0deg, var(--bg), transparent 35%);
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 50% 20%;
   }
 
-  @media (max-width: 1023px) {
-    .hero__glow img {
-      top: 30%;
-      right: -20%;
-      width: 140%;
-      height: 80%;
-    }
+  /* Meets the page colour at the bottom, and keeps the words readable over the floor */
+  .film::after {
+    content: '';
+    position: absolute;
+    inset: 40% 0 0;
+    background: linear-gradient(180deg, rgb(13 21 19 / 0), rgb(13 21 19 / 0.5) 55%, var(--bg));
+  }
 
-    .hero__glow::after {
-      background: linear-gradient(180deg, var(--bg) 20%, rgb(13 21 19 / 0.35) 60%, var(--bg) 100%);
-    }
+  .film__main,
+  .film__rest,
+  .film__last img {
+    opacity: 0;
+  }
+
+  .hero[data-state='playing'] .film__main,
+  .hero[data-state='resting'] .film__main,
+  .hero[data-state='resting'] .film__rest,
+  .hero[data-state='done'] .film__last img,
+  :global(html:not(.js)) .film__last img {
+    opacity: 1;
   }
 
   .hero__in {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: center;
-    gap: clamp(32px, 5vw, 80px);
-    min-height: min(calc(100svh - var(--header-h)), 760px);
-    padding-block: clamp(48px, 7vw, 96px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 380px);
+    gap: 32px clamp(32px, 6vw, 96px);
+    align-items: end;
+    padding-block: calc(var(--header-h) + 24px) clamp(32px, 5.5vh, 64px);
   }
 
   .hero__copy {
     display: grid;
-    gap: 24px;
-    align-content: center;
+    gap: 16px;
+    justify-items: start;
   }
 
   .hero__title {
-    font-size: clamp(3rem, 1.6rem + 4.8vw, 6rem);
-    line-height: 0.98;
-    letter-spacing: -0.02em;
+    font-size: clamp(2.5rem, 1.4rem + 3.1vw, 4.25rem);
+    line-height: 1;
+    text-wrap: wrap;
+  }
+
+  .hero__sub {
+    max-width: 34rem;
+    font-size: 1.0625rem;
+    color: var(--text-2);
+    text-wrap: pretty;
   }
 
   .hero__actions {
@@ -172,193 +170,128 @@ const glows = await Promise.all(heroReel.map((h) => getImage({ src: h.image, wid
     margin-top: 8px;
   }
 
-  /* The projection screen */
-  .screen {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+  /* The studio theme, on dark glass */
+  .hero__card :global(.tp) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'toggle meta vol'
+      'wave wave wave'
+      'time time time';
+    gap: 12px 16px;
+    padding: 16px;
+    border-color: rgb(236 233 224 / 0.14);
+    background: rgb(12 20 17 / 0.62);
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.7);
   }
 
-  .screen__frame {
-    aspect-ratio: 16 / 9;
-    border-radius: var(--r-lg);
-    box-shadow:
-      0 0 0 1px var(--line),
-      0 40px 80px -30px rgb(0 0 0 / 0.8);
+  .hero__card :global(.tp__toggle) {
+    grid-area: toggle;
+    width: 48px;
+    height: 48px;
   }
 
-  .screen__slide {
+  .hero__card :global(.tp__meta) {
+    grid-area: meta;
+  }
+
+  .hero__card :global(.tp__wave) {
+    grid-area: wave;
+  }
+
+  .hero__card :global(.tp__time) {
+    grid-area: time;
+    text-align: left;
+  }
+
+  .hero__card :global(.tp__vol) {
+    grid-area: vol;
+  }
+
+  .hero__card :global(.tp__volume) {
+    display: none;
+  }
+
+  .hero__pause {
     position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 1200ms var(--ease);
-  }
-
-  .screen__slide.is-on {
-    opacity: 1;
-  }
-
-  .screen__slide :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scale(1.06);
-  }
-
-  .screen__slide.is-on :global(img) {
-    animation: push 9s linear both;
-  }
-
-  .screen[data-paused] .screen__slide :global(img) {
-    animation-play-state: paused;
-  }
-
-  @keyframes push {
-    from {
-      transform: scale(1.06);
-    }
-    to {
-      transform: scale(1);
-    }
-  }
-
-  .screen__cap {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 24px;
-  }
-
-  .screen__item {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 12px;
-  }
-
-  .screen__t {
-    font-family: var(--display);
-    font-size: 1.375rem;
-    line-height: 1.2;
-  }
-
-  .screen__frame {
-    touch-action: pan-y;
-  }
-
-  .screen__play {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
+    top: calc(var(--header-h) + 12px);
+    right: max(calc((100vw - var(--wrap)) / 2 + var(--gutter)), var(--gutter));
     display: grid;
     place-items: center;
-    cursor: pointer;
-  }
-
-  .screen__play .play {
-    opacity: 0;
-    transition: opacity var(--fast) var(--ease);
-  }
-
-  .screen__play:hover .play {
-    opacity: 1;
-  }
-
-  .screen__t:hover {
-    color: var(--accent);
-  }
-
-  .screen__ctrl {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .screen__ctrl > .tc {
-    margin-right: 4px;
-  }
-
-  .screen__btn {
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: var(--r-sm);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--text-2);
+    background: rgb(9 15 13 / 0.4);
     border: 1px solid var(--line-strong);
-    transition: background-color var(--fast) var(--ease);
+    transition:
+      color var(--fast) var(--ease),
+      background-color var(--fast) var(--ease);
   }
 
-  .screen__btn:hover {
+  .hero__pause:hover {
+    color: var(--text);
     background: var(--s3);
   }
 
-  /* One entrance on load, then nothing moves but the screen */
-  .hero__rise {
-    animation: rise 700ms var(--ease) both;
+  .hero__i-play,
+  .hero__pause[data-paused] .hero__i-pause {
+    display: none;
   }
 
-  .hero__copy > :nth-child(2) {
-    animation-delay: 60ms;
+  .hero__pause[data-paused] .hero__i-play {
+    display: block;
   }
 
-  .hero__copy > :nth-child(3) {
-    animation-delay: 120ms;
+  .hero[data-state='done'] .hero__pause,
+  :global(html:not(.js)) .hero__pause {
+    display: none;
   }
 
-  .hero__copy > :nth-child(4) {
-    animation-delay: 180ms;
-  }
-
-  .screen.hero__rise {
-    animation-delay: 120ms;
-  }
-
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
+  /* Upright screens: the taller cut of the film on top, the words on its floor */
+  @media (max-aspect-ratio: 1/1), (max-width: 700px) {
+    .hero {
+      display: block;
+      min-height: 0;
     }
-  }
 
-  @media (max-width: 1023px) {
+    .film {
+      inset: 0 0 auto;
+      aspect-ratio: 1080 / 1188;
+    }
+
+    .film::after {
+      inset: 55% 0 -1px;
+      background: linear-gradient(180deg, rgb(13 21 19 / 0), var(--bg) 92%);
+    }
+
+    .hero {
+      background: var(--bg);
+    }
+
     .hero__in {
       grid-template-columns: minmax(0, 1fr);
-      min-height: 0;
-      padding-block: 48px 56px;
+      padding-block: 74vw 48px;
+    }
+
+    .hero__card {
+      max-width: 480px;
+    }
+
+    .hero__pause {
+      top: calc(var(--header-h) + 4px);
     }
   }
 
   @media (max-width: 415px) {
-    .screen__ctrl {
+    .hero__actions {
       width: 100%;
-      justify-content: space-between;
-      gap: 4px;
     }
-    .screen__ctrl [data-reel-watch] {
-      padding-inline: 10px;
-    }
-    .hero__actions > a.btn {
+
+    .hero__actions > .btn {
       flex: 1 1 auto;
       padding-inline: 12px;
-    }
-  }
-
-  @media (max-width: 369px) {
-    .screen__ctrl {
-      justify-content: center;
-      gap: 8px;
-    }
-    .screen__ctrl > [data-reel-watch] {
-      flex-basis: 100%;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .screen__slide.is-on :global(img) {
-      animation: none;
-      transform: none;
     }
   }
 </style>

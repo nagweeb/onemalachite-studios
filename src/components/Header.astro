@@ -6,24 +6,18 @@ import { nav, studio } from '../data/site';
 import { url } from '../lib/url';
 
 interface Props {
-  current?: string; // the page's section path, like 'work/' or 'web-design/'; undefined on the home page
+  current?: string; // the page's section path, like 'work/' or 'music/'; undefined on the home page
 }
 const { current } = Astro.props;
 const section = current?.split('/')[0];
-// Web design pages sit under Services in the menu
-const isCurrent = (id: string) => section === id || (section === 'web-design' && id === 'services');
-
-// Services menu: the creative services, then the web division on its own
-const servicesItem = nav.find((n) => n.id === 'services')!;
-const creative = servicesItem.children!.filter((c) => !c.href.startsWith('web-design'));
-const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!;
+const isCurrent = (id: string) => section === id;
 ---
 
 <header class="hdr" data-header>
   <div class="hdr__in wrap">
     <a class="brand" href={url()} aria-label="OneMalachite Studios, home">
       <Image src={gem} alt="" width={28} densities={[1, 2]} class="brand__gem" loading="eager" />
-      <span class="brand__name" aria-hidden="true">OneMalachite <span class="brand__sub">Studios</span></span>
+      <span class="brand__name" aria-hidden="true" translate="no">OneMalachite <span class="brand__sub">Studios</span></span>
     </a>
 
     <nav class="nav" aria-label="Main">
@@ -43,42 +37,14 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
                   {n.label}
                   <Icon name="down" size={14} class="nav__chev" />
                 </button>
-                <div class:list={['dd__panel', { 'dd__panel--wide': n.id === 'services' }]} id={`dd-${n.id}`} data-dd-panel hidden>
-                  {n.id === 'services' ? (
-                    <div class="dd__cols">
-                      <div>
-                        <p class="dd__label">Music, film and games</p>
-                        <ul>
-                          <li>
-                            <a href={url('services/')}>All services</a>
-                          </li>
-                          {creative.map((c) => (
-                            <li>
-                              <a href={url(c.href)}>{c.label}</a>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div class="dd__web">
-                        <p class="dd__label">Websites</p>
-                        <a class="dd__feature" href={url(web.href)}>
-                          <span class="dd__feature-t">{web.label}</span>
-                          <span class="dd__feature-b">Custom websites for businesses, creators and brands</span>
-                          <span class="dd__feature-l">
-                            Explore web design <Icon name="arrow" size={14} />
-                          </span>
-                        </a>
-                      </div>
-                    </div>
-                  ) : (
-                    <ul>
-                      {n.children.map((c) => (
-                        <li class:list={{ 'dd__sep': c.href.startsWith('web-design') }}>
-                          <a href={url(c.href)}>{c.label}</a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                <div class="dd__panel" id={`dd-${n.id}`} data-dd-panel hidden>
+                  <ul>
+                    {n.children.map((c) => (
+                      <li>
+                        <a href={url(c.href)}>{c.label}</a>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </li>
             ) : (
@@ -108,7 +74,7 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
   <div class="mnav__top">
     <a class="brand" href={url()} aria-label="OneMalachite Studios, home">
       <Image src={gem} alt="" width={28} densities={[1, 2]} class="brand__gem" />
-      <span class="brand__name" aria-hidden="true">OneMalachite <span class="brand__sub">Studios</span></span>
+      <span class="brand__name" aria-hidden="true" translate="no">OneMalachite <span class="brand__sub">Studios</span></span>
     </a>
     <button class="mnav__close" type="button" data-mnav-close>
       <Icon name="close" size={20} />
@@ -137,13 +103,8 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
                 <Icon name="down" size={20} class="mnav__chev" />
               </button>
               <ul class="mnav__sub" id={`mnav-${n.id}`} hidden>
-                {n.id === 'services' && (
-                  <li>
-                    <a href={url('services/')}>All services</a>
-                  </li>
-                )}
                 {n.children.map((c) => (
-                  <li class:list={{ 'mnav__web': c.href.startsWith('web-design') }}>
+                  <li>
                     <a href={url(c.href)}>{c.label}</a>
                   </li>
                 ))}
@@ -173,9 +134,6 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
     top: 0;
     z-index: 50;
     height: var(--header-h);
-    background: rgb(13 21 19 / 0.4);
-    backdrop-filter: saturate(1.2) blur(14px);
-    -webkit-backdrop-filter: saturate(1.2) blur(14px);
     border-bottom: 1px solid transparent;
     transition:
       border-color var(--mid) var(--ease),
@@ -183,13 +141,14 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
   }
 
   .hdr.is-solid {
-    background: rgb(13 21 19 / 0.9);
+    background: rgb(13 21 19 / 0.97);
     border-bottom-color: var(--line);
   }
 
   .hdr__in {
     height: 100%;
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 24px;
   }
@@ -198,7 +157,7 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    margin-right: auto;
+    justify-self: start;
     padding-block: 8px;
   }
 
@@ -231,7 +190,15 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
   .nav__list {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: rgb(12 20 17 / 0.6);
+  }
+
+  .hdr__cta {
+    justify-self: end;
   }
 
   .nav__item {
@@ -240,11 +207,11 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
     align-items: center;
     gap: 6px;
     min-height: 40px;
-    padding: 8px 12px;
+    padding: 8px 16px;
     font-size: 0.9375rem;
     font-weight: 500;
     color: var(--text-2);
-    border-radius: var(--r-sm);
+    border-radius: 999px;
     transition:
       color var(--fast) var(--ease),
       background-color var(--fast) var(--ease);
@@ -256,20 +223,11 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
     background: rgb(236 233 224 / 0.05);
   }
 
+  /* The page you are on */
   .nav__item[aria-current='page'],
   .nav__item[data-current] {
     color: var(--text);
-  }
-
-  .nav__item[aria-current='page']::after,
-  .nav__item[data-current]::after {
-    content: '';
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: 3px;
-    height: 1px;
-    background: var(--accent);
+    background: rgb(76 200 146 / 0.14);
   }
 
   .nav__item :global(.nav__chev) {
@@ -289,21 +247,13 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
   .dd__panel {
     position: absolute;
     top: 100%;
-    left: -8px;
+    left: -4px;
     z-index: 60;
     min-width: 232px;
     padding-top: 12px;
   }
 
-  .dd__panel--wide {
-    left: 50%;
-    min-width: 0;
-    width: 560px;
-    transform: translateX(-50%);
-  }
-
-  .dd__panel > ul,
-  .dd__cols {
+  .dd__panel > ul {
     padding: 8px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-lg);
@@ -336,61 +286,6 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
   .dd__panel a:focus-visible {
     color: var(--text);
     background: var(--s3);
-  }
-
-  .dd__sep {
-    margin-top: 6px;
-    padding-top: 6px;
-    border-top: 1px solid var(--line);
-  }
-
-  .dd__cols {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-
-  .dd__label {
-    padding: 10px 12px 6px;
-    font-size: 0.8125rem;
-    color: var(--text-3);
-  }
-
-  .dd__web {
-    display: grid;
-    align-content: start;
-    padding-left: 8px;
-    border-left: 1px solid var(--line);
-  }
-
-  .dd__panel a.dd__feature {
-    display: grid;
-    gap: 6px;
-    align-items: start;
-    padding: 12px;
-  }
-
-  .dd__feature-t {
-    font-family: var(--display);
-    font-size: 1.375rem;
-    line-height: 1.15;
-    color: var(--text);
-  }
-
-  .dd__feature-b {
-    font-size: 0.875rem;
-    line-height: 1.5;
-    color: var(--text-2);
-  }
-
-  .dd__feature-l {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 6px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--accent);
   }
 
   .burger {
@@ -533,14 +428,6 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
     border-left-color: var(--accent);
   }
 
-  .mnav__web {
-    margin-top: 4px;
-  }
-
-  .mnav__web a {
-    color: var(--text);
-  }
-
   .mnav__foot {
     display: grid;
     gap: 8px;
@@ -580,7 +467,7 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
 
   @media (max-width: 1100px) {
     .nav__item {
-      padding-inline: 10px;
+      padding-inline: 12px;
     }
   }
 
@@ -588,6 +475,10 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
     .nav,
     .hdr__cta {
       display: none;
+    }
+
+    .hdr__in {
+      grid-template-columns: 1fr auto;
     }
 
     .burger {
@@ -610,8 +501,7 @@ const web = servicesItem.children!.find((c) => c.href.startsWith('web-design'))!
   @media (prefers-reduced-motion: reduce) {
     .mnav[open],
     .mnav.is-closing,
-    .dd__panel > ul,
-    .dd__cols {
+    .dd__panel > ul {
       animation: none;
     }
   }

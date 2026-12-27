@@ -79,7 +79,7 @@ const work = {
         </nav>
         <p class="pj-line">
           <span class="relation" data-own={p.relation !== 'Competition entry' && p.relation !== 'Contest entry' ? '' : undefined}>{p.relation}</span>
-          <span class="meta">{p.medium}, {p.year}</span>
+          <span class="meta">{p.relation.toLowerCase().endsWith(p.medium.toLowerCase()) ? p.year : `${p.medium}, ${p.year}`}</span>
           {p.status && <span class="pj-status">{p.status}</span>}
         </p>
         <h1 class="display h1">{p.title}</h1>

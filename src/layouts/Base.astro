@@ -49,10 +49,18 @@ const graph: Record<string, unknown>[] = [
     email: studio.email,
     address: { '@type': 'PostalAddress', addressCountry: 'CA' },
     slogan: studio.tagline,
-    description: 'Independent multimedia studio for original game development, cinematic production, film and game music, sound design, and website design and development.',
-    knowsAbout: ['Film scoring', 'Game music', 'Sound design', 'Cinematic production', 'Video editing', 'Game development', 'Web design', 'Web development'],
+    description: 'Independent multimedia studio for original game development, cinematic production, film and game music, and sound design.',
+    knowsAbout: ['Film scoring', 'Game music', 'Sound design', 'Cinematic production', 'Video editing', 'Game development'],
     founder: { '@id': `${home}#henry` },
     sameAs: [...socials.map((s) => s.href), links.linktree, studio.officialSite],
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${home}#website`,
+    name: studio.name,
+    url: home,
+    inLanguage: 'en-CA',
+    publisher: { '@id': `${home}#studio` },
   },
   {
     '@type': 'Person',
@@ -92,7 +100,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
     <link rel="canonical" href={canonical} />
     {!indexable && <meta name="robots" content="noindex, nofollow" />}
     <meta name="author" content={studio.founderPlain} />
-    <meta name="theme-color" content="#0a0c0b" />
+    <meta name="theme-color" content="#0d1513" />
     <meta name="color-scheme" content="dark" />
 
     <link rel="icon" href={url('favicon.ico')} sizes="48x48" />

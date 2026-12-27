@@ -3,25 +3,20 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import WorkCard from '../components/WorkCard.astro';
-import ThemePlayer from '../components/ThemePlayer.astro';
 import ScoreList from '../components/ScoreList.astro';
 import ContactBand from '../components/ContactBand.astro';
 import Icon from '../components/Icon.astro';
-import Device from '../components/Device.astro';
-import { project, score, services, about, links, studio, fmt, webProjects } from '../data/site';
+import { project, score, services, about, links, studio, fmt } from '../data/site';
 import { url } from '../lib/url';
 
 const lead = project('the-price-of-purpose');
 const selected = ['visions-of-victory', 'orbital-periapsis', 'brightwater', 'tethergeist'].map(project);
 const listen = ['q92B98F8OTw', 'pew4hcRrVrI', '_Io7FHYI9ME', 'MIpzjQg69eA'].map(score);
-// Newest website in the browser frame, the one before it on the phone
-const webMain = webProjects[webProjects.length - 1];
-const webPhone = webProjects[Math.max(0, webProjects.length - 2)];
 ---
 
 <Base
   title="OneMalachite Studios | Games, Cinematics & Music"
-  description="OneMalachite Studios, founded by composer and filmmaker Henry “Malachite” Busili: original games, cinematic production, film and game scores, sound design, and custom websites."
+  description="Original games, films, and music for film and games from OneMalachite Studios, founded by composer and filmmaker Henry “Malachite” Busili."
 >
   <Hero />
 
@@ -62,7 +57,6 @@ const webPhone = webProjects[Math.max(0, webProjects.length - 2)];
     <div class="wrap">
       <header class="head">
         <div>
-          <p class="eyebrow">Selected work</p>
           <h2 id="work-title" class="display h2">A debut game, original films and scores</h2>
         </div>
         <a class="link" href={url('work/')}>All work <Icon name="arrow" /></a>
@@ -96,13 +90,11 @@ const webPhone = webProjects[Math.max(0, webProjects.length - 2)];
   <section class="section listen" id="music" aria-labelledby="music-title">
     <div class="wrap listen__in">
       <div class="listen__intro">
-        <p class="eyebrow">Music and sound</p>
         <h2 id="music-title" class="display h2">Scores written to picture</h2>
         <p class="lede">
-          Orchestral, piano and hybrid music for films, trailers and games, composed, produced and mixed in house. Start with the studio theme,
-          or pick a score and watch it with its picture.
+          Orchestral, piano and hybrid music for films, trailers and games, composed, produced and mixed in house. Pick a score and watch it with
+          its picture.
         </p>
-        <ThemePlayer id="home-theme" />
         <a class="link" href={url('music/')}>Open the listening room <Icon name="arrow" /></a>
       </div>
       <div class="listen__list">
@@ -116,8 +108,7 @@ const webPhone = webProjects[Math.max(0, webProjects.length - 2)];
     <div class="wrap">
       <header class="head">
         <div>
-          <p class="eyebrow">Services</p>
-          <h2 id="services-title" class="display h2">Music, picture and websites</h2>
+          <h2 id="services-title" class="display h2">Music, sound and picture</h2>
         </div>
         <a class="link" href={url('services/')}>All services <Icon name="arrow" /></a>
       </header>
@@ -125,7 +116,7 @@ const webPhone = webProjects[Math.max(0, webProjects.length - 2)];
         {
           services.map((s) => (
             <li>
-              <a class="svc__row" href={url(s.page ?? `services/#${s.id}`)}>
+              <a class="svc__row" href={url(`services/#${s.id}`)}>
                 <span class="svc__t">{s.title}</span>
                 <span class="svc__w">{s.forWho}</span>
                 <Icon name="arrow" class="svc__i" />
@@ -137,48 +128,14 @@ const webPhone = webProjects[Math.max(0, webProjects.length - 2)];
     </div>
   </section>
 
-  <!-- Web design: its own division, kept apart from the film and music work -->
-  <section class="section web" id="web-design" aria-labelledby="web-title">
-    <div class="wrap web__in">
-      <div class="web__copy">
-        <p class="eyebrow">Web design and development</p>
-        <h2 id="web-title" class="display h2">Websites for businesses and creators</h2>
-        <p class="lede">
-          The studio’s web division designs and builds custom websites: clear on a phone, quick to load, and connected to the way customers already
-          book.
-        </p>
-        <ul class="web__cases" aria-label="Recent websites">
-          {
-            webProjects.map((w) => (
-              <li class="web__case">
-                <a href={url(`web-design/${w.slug}/`)}>{w.name}</a>
-                <span class="muted">
-                  {w.industry}, {w.location}
-                </span>
-              </li>
-            ))
-          }
-        </ul>
-        <div class="web__actions">
-          <a class="btn btn--primary" href={url('web-design/')}>See the web design work <Icon name="arrow" /></a>
-          <a class="btn btn--ghost" href={url('contact/?type=web-design')}>Start a website project</a>
-        </div>
-      </div>
-      <a class="web__visual" href={url('web-design/#work')} tabindex="-1" aria-hidden="true">
-        <Device kind="browser" image={webMain.shots.hero.image} alt="" address={webMain.url.replace(/^https?:\/\//, '').replace(/\/$/, '')} sizes="(max-width: 1023px) 92vw, 720px" />
-        {webPhone !== webMain && <Device kind="phone" image={webPhone.shots.mobileHero.image} alt="" sizes="(max-width: 1023px) 24vw, 150px" class="web__phone" />}
-      </a>
-    </div>
-  </section>
-
-  <!-- Studio -->  <section class="section studio" id="studio" aria-labelledby="studio-title">
+  <!-- Studio -->
+  <section class="section studio" id="studio" aria-labelledby="studio-title">
     <span id="about" class="anchor"></span>
     <div class="wrap studio__in">
       <div class="studio__portrait frame">
         <Image src={about.portrait} alt={about.portraitAlt} widths={[320, 386]} sizes="(max-width: 760px) 60vw, 320px" />
       </div>
       <div class="studio__copy">
-        <p class="eyebrow">The studio</p>
         <h2 id="studio-title" class="display h2">Founded on one calling</h2>
         <div class="prose">
           <p>{about.bio[0]}</p>
@@ -353,39 +310,6 @@ const webPhone = webProjects[Math.max(0, webProjects.length - 2)];
     top: calc(var(--header-h) + 32px);
   }
 
-  .listen__intro :global(.tp) {
-    width: 100%;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      'toggle meta vol'
-      'wave wave wave'
-      'time time time';
-    gap: 12px 16px;
-    margin-block: 8px;
-    background: var(--bg);
-  }
-
-  .listen__intro :global(.tp__toggle) {
-    grid-area: toggle;
-  }
-
-  .listen__intro :global(.tp__meta) {
-    grid-area: meta;
-  }
-
-  .listen__intro :global(.tp__wave) {
-    grid-area: wave;
-  }
-
-  .listen__intro :global(.tp__time) {
-    grid-area: time;
-    text-align: left;
-  }
-
-  .listen__intro :global(.tp__vol) {
-    grid-area: vol;
-  }
-
   /* Services */
   .svc {
     border-top: 1px solid var(--line);
@@ -432,83 +356,6 @@ const webPhone = webProjects[Math.max(0, webProjects.length - 2)];
     transform: translateX(4px);
   }
 
-  /* Web design */
-  .web {
-    background: var(--s1);
-  }
-
-  .web__in {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(32px, 5vw, 80px);
-    align-items: center;
-  }
-
-  .web__copy {
-    display: grid;
-    gap: 20px;
-    justify-items: start;
-  }
-
-  .web__case {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 12px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-    width: 100%;
-    font-size: 0.9375rem;
-  }
-
-  .web__case-k {
-    font-size: 0.8125rem;
-    color: var(--accent);
-  }
-
-  .web__case a {
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 3px;
-  }
-
-  .web__case a:hover {
-    text-decoration-color: var(--accent);
-  }
-
-  .web__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 4px;
-  }
-
-  .web__visual {
-    position: relative;
-    display: block;
-    padding-right: clamp(28px, 7vw, 72px);
-    padding-bottom: 32px;
-  }
-
-  .web__visual :global(.web__phone) {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: clamp(88px, 21%, 150px);
-  }
-
-  .web__cases {
-    display: grid;
-    gap: 16px;
-    width: 100%;
-  }
-
-  .web__cases .web__case:last-child {
-    padding-bottom: 16px;
-    border-bottom: 1px solid var(--line);
-  }
-
   /* Studio */
   .studio__in {
     display: grid;
@@ -551,8 +398,7 @@ const webPhone = webProjects[Math.max(0, webProjects.length - 2)];
     }
 
     .lead,
-    .listen__in,
-    .web__in {
+    .listen__in {
       grid-template-columns: minmax(0, 1fr);
     }
 

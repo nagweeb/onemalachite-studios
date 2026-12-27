@@ -2,37 +2,34 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import ContactBand from '../components/ContactBand.astro';
-import { url } from '../lib/url';
 import ServiceRow from '../components/ServiceRow.astro';
 import { services, process, studio } from '../data/site';
+import { absolute } from '../lib/url';
 
-const creative = services.filter((s) => s.division === 'creative');
-const web = services.filter((s) => s.division === 'web');
 ---
 
 <Base
   title="Services | OneMalachite Studios"
-  description="Film scoring, trailer and game music, sound design, cinematic production, video editing, game development and web design from OneMalachite Studios."
+  description="Film scoring, trailer and game music, sound design, cinematic production, video editing and game development from OneMalachite Studios."
   section="services/"
   crumbs={[['Services', 'services/']]}
+  schema={services.map((s) => ({
+    '@type': 'Service',
+    name: s.title,
+    description: s.what,
+    provider: { '@id': `${absolute(Astro.site)}#studio` },
+  }))}
 >
   <PageHead
-    eyebrow="Services"
-    title="Music, picture and websites for your project"
-    lede="Scores, sound and film for stories and games, and custom websites for the businesses and creators behind them."
+    title="Music, sound and picture for your project"
+    lede="Scores, sound design, films and edits for the stories and games you are making."
     crumbs={[['Services', 'services/']]}
   />
 
-  <section class="section svc-sec" aria-labelledby="svc-creative">
+  <section class="section svc-sec" aria-label="All services">
     <div class="wrap">
-      <h2 id="svc-creative" class="svc-group">Music, film and games</h2>
       <ul class="svcs">
-        {creative.map((s) => <ServiceRow s={s} />)}
-      </ul>
-
-      <h2 id="svc-web" class="svc-group svc-group--web">Websites</h2>
-      <ul class="svcs">
-        {web.map((s) => <ServiceRow s={s} />)}
+        {services.map((s) => <ServiceRow s={s} />)}
       </ul>
     </div>
   </section>
@@ -41,10 +38,9 @@ const web = services.filter((s) => s.division === 'web');
     <div class="wrap">
       <header class="head">
         <div>
-          <h2 id="proc-title" class="display h2">How a music or film project runs</h2>
+          <h2 id="proc-title" class="display h2">How a project runs</h2>
           <p class="muted">
-            Fees, schedule and review rounds are agreed before work starts. Websites follow their own process, set out on the{' '}
-            <a class="link" href={url('web-design/#process')}>web design page</a>.
+            Fees, schedule and review rounds are agreed before work starts.
           </p>
         </div>
       </header>
@@ -68,27 +64,6 @@ const web = services.filter((s) => s.division === 'web');
 <style>
   .svcs {
     border-top: 1px solid var(--line);
-  }
-
-  .svc-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 24px;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--text-2);
-  }
-
-  .svc-group::before {
-    content: '';
-    width: 20px;
-    height: 1px;
-    background: var(--accent);
-  }
-
-  .svc-group--web {
-    margin-top: clamp(64px, 8vw, 112px);
   }
 
   .svc-sec {

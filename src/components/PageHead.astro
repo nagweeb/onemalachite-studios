@@ -2,12 +2,11 @@
 import { url } from '../lib/url';
 
 interface Props {
-  eyebrow?: string;
   title: string;
   lede?: string;
   crumbs?: [string, string][];
 }
-const { eyebrow, title, lede, crumbs } = Astro.props;
+const { title, lede, crumbs } = Astro.props;
 ---
 
 <header class="ph">
@@ -24,7 +23,6 @@ const { eyebrow, title, lede, crumbs } = Astro.props;
         </nav>
       )
     }
-    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
     <h1 class="display h1">{title}</h1>
     {lede && <p class="lede">{lede}</p>}
     <slot />

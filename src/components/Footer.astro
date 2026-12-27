@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import gem from '../assets/media/gem-emblem.webp';
 import Icon from './Icon.astro';
 import SocialIcon from './SocialIcon.astro';
-import { nav, studio, links, socials, webProjects } from '../data/site';
+import { nav, studio, links, socials } from '../data/site';
 import { url } from '../lib/url';
 
 const newTab = { target: '_blank', rel: 'noopener' };
@@ -15,9 +15,9 @@ const newTab = { target: '_blank', rel: 'noopener' };
       <div class="ftr__brand">
         <a class="ftr__logo" href={url()}>
           <Image src={gem} alt="" width={40} densities={[1, 2]} />
-          <span>OneMalachite Studios</span>
+          <span translate="no">OneMalachite Studios</span>
         </a>
-        <p>An independent creative studio for original games, cinematic production, music and sound, with a web design division for businesses and creators.</p>
+        <p>An independent creative studio for original games, cinematic production, music and sound.</p>
         <p class="ftr__motto">{studio.mission}</p>
       </div>
 
@@ -26,14 +26,6 @@ const newTab = { target: '_blank', rel: 'noopener' };
           <h2>Studio</h2>
           <ul>
             {nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
-          </ul>
-        </div>
-        <div>
-          <h2>Web design</h2>
-          <ul>
-            <li><a href={url('web-design/')}>Web design and development</a></li>
-            {webProjects.map((w) => <li><a href={url(`web-design/${w.slug}/`)}>{w.name}</a></li>)}
-            <li><a href={url('contact/?type=web-design')}>Start a website project</a></li>
           </ul>
         </div>
         <div>
@@ -133,12 +125,13 @@ const newTab = { target: '_blank', rel: 'noopener' };
     font-family: var(--display);
     font-size: 1.25rem;
     line-height: 1.3;
+    text-wrap: balance;
     color: var(--text);
   }
 
   .ftr__cols {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.5fr);
     gap: 32px;
   }
 

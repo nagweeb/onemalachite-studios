@@ -9,7 +9,7 @@ import { url } from '../lib/url';
 
 <Base
   title="Studio | OneMalachite Studios"
-  description="About Henry “Malachite” Busili, the Canadian composer, producer and audio engineer behind OneMalachite Studios: background, recognition and selected credits."
+  description="About Henry “Malachite” Busili, the Canadian composer, producer and audio engineer behind OneMalachite Studios. Background, awards and credits."
   section="studio/"
   crumbs={[['Studio', 'studio/']]}
 >
@@ -22,7 +22,6 @@ import { url } from '../lib/url';
             <li><span aria-current="page">Studio</span></li>
           </ol>
         </nav>
-        <p class="eyebrow">The studio</p>
         <h1 class="display h1">Henry “Malachite” Busili</h1>
         <p class="lede">Founder of OneMalachite Studios. Composer, producer and certified audio engineer, who also writes, directs and edits.</p>
         <ul class="roles" aria-label="Roles">
@@ -57,7 +56,6 @@ import { url } from '../lib/url';
         <span class="play"><Icon name="play" /> Winner’s speech <span class="tc">{fmt(about.award.speech.seconds)}</span></span>
       </button>
       <div class="award__copy">
-        <p class="eyebrow">Recognition</p>
         <h2 id="award-title" class="display h2">{about.award.title}</h2>
         <p class="lede">{about.award.event}, for {about.award.work}.</p>
         <div class="award__actions">
@@ -113,7 +111,7 @@ import { url } from '../lib/url';
           of the same calling.
         </p>
         <p class="values__tools">
-          <span class="meta">Tools:</span>
+          <span class="meta">Tools:</span>{' '}
           {about.tools.join(', ')}
         </p>
       </div>

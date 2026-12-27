@@ -172,119 +172,6 @@ if (mnav && burger) {
 type PlaySource = HTMLAudioElement | 'video';
 const announcePlay = (source: PlaySource) => document.dispatchEvent(new CustomEvent<PlaySource>('media:play', { detail: source }));
 
-/* Hero slideshow ---------------------------------------------------------------------- */
-const reel = $('[data-reel]');
-if (reel) {
-  const slides = $$('[data-slide]', reel);
-  const captions = $$('[data-caption]', reel);
-  const glows = $$('[data-glow]');
-  const count = $('[data-reel-count]', reel)!;
-  const toggle = $<HTMLButtonElement>('[data-reel-toggle]', reel)!;
-  const watch = $<HTMLButtonElement>('[data-reel-watch]', reel)!;
-  const tc = $('[data-reel-tc]', reel)!;
-  const data: { id: string; title: string; note: string; tc: string }[] = JSON.parse($<HTMLTemplateElement>('[data-reel-data]', reel)!.innerHTML);
-  const total = String(slides.length).padStart(2, '0');
-  let i = 0;
-  let timer = 0;
-  let userPaused = reduceMotion.matches; // reduced motion: start still, visitors can still play it
-  let visible = true;
-
-  const show = (n: number) => {
-    i = (n + slides.length) % slides.length;
-    slides.forEach((s, k) => {
-      s.classList.toggle('is-on', k === i);
-      if (k === i) s.removeAttribute('aria-hidden');
-      else s.setAttribute('aria-hidden', 'true');
-    });
-    captions.forEach((c, k) => (c.hidden = k !== i));
-    glows.forEach((g, k) => g.classList.toggle('is-on', k === i));
-    count.textContent = `${String(i + 1).padStart(2, '0')} / ${total}`;
-    watch.dataset.video = data[i].id;
-    watch.dataset.title = data[i].title;
-    watch.dataset.meta = data[i].note;
-    tc.textContent = data[i].tc;
-  };
-  const running = () => !userPaused && visible && !document.hidden;
-  const schedule = () => {
-    window.clearInterval(timer);
-    if (running()) timer = window.setInterval(() => show(i + 1), 7000);
-    reel.toggleAttribute('data-paused', !running());
-  };
-  const paint = () => {
-    toggle.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
-    $('[data-i-pause]', toggle)!.hidden = userPaused;
-    $('[data-i-play]', toggle)!.hidden = !userPaused;
-  };
-  toggle.hidden = false;
-  toggle.addEventListener('click', () => {
-    userPaused = !userPaused;
-    paint();
-    schedule();
-  });
-  // Pause while someone is reading the caption or using the controls
-  reel.addEventListener('focusin', () => {
-    window.clearInterval(timer);
-    reel.setAttribute('data-paused', '');
-  });
-  reel.addEventListener('focusout', schedule);
-  document.addEventListener('visibilitychange', schedule);
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      schedule();
-    }).observe(reel);
-  }
-  // Previous and next step through the slides and restart the timer, so a slide never changes right after a click
-  const step = (d: number) => {
-    show(i + d);
-    schedule();
-  };
-  $('[data-reel-prev]', reel)?.addEventListener('click', () => step(-1));
-  $('[data-reel-next]', reel)?.addEventListener('click', () => step(1));
-  // Clicking the picture plays the film it shows
-  $('[data-reel-play]', reel)?.addEventListener('click', () => watch.click());
-  // Swipe on touch screens
-  const frame = $('.screen__frame', reel)!;
-  let x0 = 0;
-  let y0 = 0;
-  let swiped = false;
-  frame.addEventListener(
-    'touchstart',
-    (e) => {
-      x0 = e.touches[0].clientX;
-      y0 = e.touches[0].clientY;
-      swiped = false;
-    },
-    { passive: true },
-  );
-  frame.addEventListener(
-    'touchend',
-    (e) => {
-      const dx = e.changedTouches[0].clientX - x0;
-      const dy = e.changedTouches[0].clientY - y0;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-        swiped = true;
-        step(dx < 0 ? 1 : -1);
-      }
-    },
-    { passive: true },
-  );
-  frame.addEventListener('click', (e) => {
-    if (swiped) {
-      e.stopPropagation();
-      e.preventDefault();
-      swiped = false;
-    }
-  }, true);
-  reel.addEventListener('keydown', (e) => {
-    if ((e.target as HTMLElement).closest('input, textarea')) return;
-    if (e.key === 'ArrowLeft') step(-1);
-    if (e.key === 'ArrowRight') step(1);
-  });
-  paint();
-  schedule();
-}
-
 /* Audio players ----------------------------------------------------------------------- */
 const players = $$('[data-player]');
 const audios: HTMLAudioElement[] = [];
@@ -309,7 +196,7 @@ players.forEach((player) => {
   const setState = (s: 'idle' | 'loading' | 'playing' | 'paused' | 'error') => {
     player.dataset.state = s;
     toggle.setAttribute('aria-label', `${s === 'playing' ? 'Pause' : 'Play'} ${title}`);
-    status.textContent = { idle: 'Studio theme', loading: 'Loading', playing: 'Playing', paused: 'Paused', error: 'The audio didn’t load. Press play to try again.' }[s];
+    status.textContent = { idle: 'Studio theme', loading: 'Loading…', playing: 'Playing', paused: 'Paused', error: 'The audio didn’t load. Press play to try again.' }[s];
     updateMini();
   };
   const duration = () => (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(seek.max));
@@ -455,7 +342,7 @@ if (viewer) {
   const load = (trigger: HTMLElement) => {
     clearStage();
     errorBox.hidden = true;
-    loading.textContent = 'Loading';
+    loading.textContent = 'Loading…';
     loading.hidden = false;
     titleEl.textContent = trigger.dataset.title ?? '';
     metaEl.textContent = trigger.dataset.meta ?? '';
@@ -650,16 +537,12 @@ $$<HTMLButtonElement>('[data-copy]').forEach((b) =>
 );
 
 /* Inquiry form -------------------------------------------------------------------------
- * The project type decides the division (creative or web). Each division has its own recipient and endpoint
- * in data-routes, so website inquiries can move to another inbox without touching this code.
  * Sends with fetch to Formspree and shows success only when Formspree accepts the inquiry. The visitor stays
  * on the page; nothing opens their email app. */
-type Division = 'creative' | 'web';
-type Route = { to: string; endpoint: string };
 const formEl = $<HTMLFormElement>('[data-inquiry]');
 if (formEl) {
   const form = formEl;
-  const routes = JSON.parse(form.dataset.routes!) as Record<Division, Route>;
+  const studioMail = form.dataset.to!;
   const submit = $<HTMLButtonElement>('[data-submit]', form)!;
   const submitLabel = $('[data-submit-label]', form)!;
   const summary = $('[data-error]', form)!;
@@ -670,74 +553,17 @@ if (formEl) {
   const statusActions = $('[data-status-actions]', form)!;
   const sent = $('[data-sent]');
   const typeSelect = $<HTMLSelectElement>('#f-type', form)!;
-  const quoteInput = $<HTMLInputElement>('[name="request"]', form)!;
-  const groups = $$<HTMLFieldSetElement>('[data-for]', form);
-  // Fields to validate: only enabled ones, so questions for the other division never block sending
   const fields = () =>
-    $$<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input:not([type="hidden"]):not([name="_gotcha"]), select, textarea', form).filter(
-      (f) => !f.matches(':disabled') && f.type !== 'checkbox',
-    );
+    $$<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input:not([name="_gotcha"]), select, textarea', form);
   let busy = false;
 
-  const division = (): Division => (typeSelect.selectedOptions[0]?.dataset.division as Division) || 'creative';
-  const route = () => routes[division()];
-
-  const refSelect = $<HTMLSelectElement>('[data-ref]', form);
-  function syncInquiryUrl() {
-    const params = new URLSearchParams(location.search);
-    const web = division() === 'web';
-    if (typeSelect.value) params.set('type', typeSelect.value);
-    else params.delete('type');
-    if (web && refSelect?.value) params.set('ref', refSelect.value);
-    else params.delete('ref');
-    if (web && quoteInput.value) params.set('quote', '1');
-    else params.delete('quote');
-    const q = params.toString();
-    history.replaceState(history.state, '', `${location.pathname}${q ? `?${q}` : ''}${location.hash}`);
-  }
-
-  // Show the questions for the chosen division and swap the labels that read differently for websites
-  function applyType(updateUrl: boolean) {
-    const d = division();
-    const chosen = Boolean(typeSelect.value);
-    groups.forEach((g) => {
-      const on = chosen && g.dataset.for === d;
-      g.hidden = !on;
-      g.disabled = !on;
-    });
-    $$<HTMLElement>('[data-label-web]').forEach((el) => {
-      el.dataset.labelCreative ??= el.textContent ?? '';
-      el.textContent = d === 'web' ? el.dataset.labelWeb! : el.dataset.labelCreative;
-    });
-    $$<HTMLElement>('[data-only]').forEach((el) => (el.hidden = el.dataset.only !== d));
-    if (!busy) submitLabel.textContent = quoteInput.value ? 'Send Quote Request' : 'Send Inquiry';
-    if (updateUrl) syncInquiryUrl();
-  }
-
-  // Links preselect the type: contact/?type=web-design. Older links used the visible label, which still works.
+  // Links preselect the type: contact/?type=film-scoring. Older links used the visible label, which still works.
   const params = new URLSearchParams(location.search);
   const wanted = (params.get('type') ?? '').trim().toLowerCase();
   if (wanted) {
     const match = [...typeSelect.options].find((o) => o.value && [o.value, o.text, o.dataset.alias ?? ''].some((x) => x.toLowerCase() === wanted));
     if (match) typeSelect.value = match.value;
   }
-  const ref = (params.get('ref') ?? '').trim().toLowerCase();
-  const knownRef = ref && refSelect && [...refSelect.options].some((o) => o.value === ref);
-  const quote = params.get('quote') === '1';
-  if (!wanted && (knownRef || quote)) typeSelect.value = 'web-design';
-  if (division() === 'web') {
-    if (quote) quoteInput.value = 'Quote';
-    if (knownRef && refSelect) refSelect.value = ref;
-  }
-  refSelect?.addEventListener('change', syncInquiryUrl);
-  $$('[data-quote]').forEach((el) => (el.hidden = !quoteInput.value));
-  typeSelect.addEventListener('change', () => {
-    if (division() !== 'web') quoteInput.value = '';
-    $$('[data-quote]').forEach((el) => (el.hidden = !quoteInput.value));
-    applyType(true);
-  });
-  applyType(false);
-
   const errFor = (f: Element) => document.getElementById(`e-${f.id.replace(/^f-/, '')}`);
   const check = (f: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
     if (f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) f.value = f.value.replace(/^\s+$/, '');
@@ -749,87 +575,40 @@ if (formEl) {
   };
   form.addEventListener('focusout', (e) => {
     const f = e.target as HTMLInputElement;
-    if (f.matches?.('input:not([type="checkbox"]), select, textarea') && (f.getAttribute('aria-invalid') === 'true' || f.value)) check(f);
+    if (f.matches?.('input, select, textarea') && (f.getAttribute('aria-invalid') === 'true' || f.value)) check(f);
   });
 
   const read = () => {
     const d = new FormData(form);
     const v = (k: string) => String(d.get(k) ?? '').trim();
-    return { d, v, typeLabel: typeSelect.selectedOptions[0]?.text ?? '' };
+    return { v, typeLabel: typeSelect.selectedOptions[0]?.text ?? '' };
   };
-  // A plain, organized message: who, what, then the details, in the same order for every inquiry
-  const compose = () => {
-    const { d, v, typeLabel } = read();
-    const web = division() === 'web';
-    const quote = web && v('request');
-    const subject = web
-      ? `${quote ? 'Website Quote Request' : 'Website Design Inquiry'} | ${v('business') || v('name')}`
-      : `Project Inquiry | ${typeLabel} | ${v('name')}`;
-    const row = (label: string, value: string) => (value ? [`${label}: ${value}`] : []);
-    const lines: string[] = [];
-    lines.push(web ? (quote ? 'WEBSITE QUOTE REQUEST' : 'WEBSITE DESIGN INQUIRY') : 'PROJECT INQUIRY', '');
-    lines.push(...row('Name', v('name')), ...row('Email', v('email')), ...row('Project type', typeLabel));
-    if (web) {
-      const features = d.getAll('features').map(String).filter(Boolean);
-      const refOpt = refSelect?.value ? refSelect.selectedOptions[0] : null;
-      const reference = refOpt ? `${refOpt.dataset.name} (${refOpt.dataset.url})` : '';
-      lines.push(
-        '',
-        'BUSINESS',
-        ...row('Business or brand', v('business')),
-        ...row('Current website', v('site') || 'None yet'),
-        ...row('Website type', v('siteType')),
-        ...row('Design reference', reference),
-        '',
-        'PROJECT',
-        ...row('Features', features.join(', ')),
-        ...row('Budget', v('budget')),
-        ...row('Launch date', v('timeline')),
-        '',
-        'WHAT THE WEBSITE NEEDS TO DO',
-        v('details'),
-      );
-      if (v('extra')) lines.push('', 'ANYTHING ELSE', v('extra'));
-    } else {
-      lines.push(...row('Length or runtime', v('length')), ...row('Budget', v('budget')), ...row('Timeline', v('timeline')), '', 'PROJECT DETAILS', v('details'));
-      if (v('refs')) lines.push('', 'LINKS AND REFERENCES', v('refs'));
-    }
-    return { subject, body: lines.join('\n') };
+  const subjectLine = () => {
+    const { v, typeLabel } = read();
+    return `Project Inquiry | ${typeLabel} | ${v('name')}`;
   };
-  // The fields Formspree receives, with readable names, in the order they appear in the email.
-  // Only fields that apply to the chosen division are sent, and empty ones are left out.
+  // The answers with readable names, in the order they appear in the email. Empty ones are left out.
+  const answers = () => {
+    const { v, typeLabel } = read();
+    const all: [string, string][] = [
+      ['Full name', v('name')],
+      ['Email address', v('email')],
+      ['Project type', typeLabel],
+      ['Project description', v('details')],
+      ['Length or runtime', v('length')],
+      ['Links and references', v('refs')],
+      ['Budget', v('budget')],
+      ['Timeline', v('timeline')],
+    ];
+    return all.filter(([, value]) => value);
+  };
   const payload = () => {
-    const { d, v, typeLabel } = read();
-    const web = division() === 'web';
-    const { subject } = compose();
+    const { v } = read();
     const out = new FormData();
-    const add = (label: string, value: string) => value && out.append(label, value);
-    out.append('_subject', subject);
+    out.append('_subject', subjectLine());
     out.append('_replyto', v('email')); // replies go straight to the customer
     out.append('_gotcha', v('_gotcha')); // honeypot, also checked by Formspree
-    add('Full name', v('name'));
-    add('Email address', v('email'));
-    add('Project type', typeLabel);
-    if (web) {
-      const refOpt = refSelect?.value ? refSelect.selectedOptions[0] : null;
-      add('Inquiry', v('request') ? 'Website quote request' : 'Website design inquiry');
-      add('Business or organization', v('business'));
-      add('Existing website', v('site') || 'None yet');
-      add('Website type', v('siteType'));
-      add('Design reference', refOpt ? `${refOpt.dataset.name} (${refOpt.dataset.url})` : '');
-      add('Features needed', d.getAll('features').map(String).filter(Boolean).join(', '));
-      add('Project description', v('details'));
-      add('Budget', v('budget'));
-      add('Timeline', v('timeline'));
-      add('Additional information', v('extra'));
-    } else {
-      add('Inquiry', 'Music, film or games project');
-      add('Project description', v('details'));
-      add('Length or runtime', v('length'));
-      add('Links and references', v('refs'));
-      add('Budget', v('budget'));
-      add('Timeline', v('timeline'));
-    }
+    answers().forEach(([label, value]) => out.append(label, value));
     return out;
   };
 
@@ -853,8 +632,8 @@ if (formEl) {
   };
   const copyMessage = () => {
     const b = actionButton('Copy message', async () => {
-      const { subject, body } = compose();
-      const ok = await copyText(`To: ${route().to}\nSubject: ${subject}\n\n${body}`);
+      const body = answers().map(([label, value]) => `${label}: ${value}`).join('\n');
+      const ok = await copyText(`To: ${studioMail}\nSubject: ${subjectLine()}\n\n${body}`);
       b.textContent = ok ? 'Copied' : 'Copy failed, select the text in the form';
     });
     return b;
@@ -864,20 +643,19 @@ if (formEl) {
     submit.disabled = on;
     form.setAttribute('aria-busy', String(on));
     if (on) {
-      submitLabel.textContent = 'Sending...';
+      submitLabel.textContent = 'Sending…';
       if (live) live.textContent = 'Sending your inquiry';
-    } else applyType(false);
+    } else submitLabel.textContent = 'Send Inquiry';
   };
 
   // Success only after Formspree confirms: a 2xx response whose JSON does not report errors
   async function send() {
     const { v } = read();
     if (v('_gotcha')) return; // A bot filled the hidden field. Pretend nothing happened.
-    const destination = route();
     setBusy(true);
     statusBox.hidden = true;
     try {
-      const res = await fetch(destination.endpoint, { method: 'POST', body: payload(), headers: { Accept: 'application/json' } });
+      const res = await fetch(form.action, { method: 'POST', body: payload(), headers: { Accept: 'application/json' } });
       let json: { ok?: boolean; errors?: { message?: string }[] } | null = null;
       try {
         json = await res.json();
@@ -887,9 +665,6 @@ if (formEl) {
       if (res.ok && !(json?.errors && json.errors.length) && json?.ok !== false) {
         form.hidden = true;
         form.reset();
-        quoteInput.value = '';
-        $$('[data-quote]').forEach((el) => (el.hidden = true));
-        if (refSelect) refSelect.value = '';
         if (live) live.textContent = '';
         if (sent) {
           sent.hidden = false;
@@ -903,8 +678,8 @@ if (formEl) {
     } catch {
       // Keep everything the visitor typed. Offer a retry and the direct address.
       const mail = document.createElement('a');
-      mail.href = `mailto:${destination.to}`;
-      mail.textContent = destination.to;
+      mail.href = `mailto:${studioMail}`;
+      mail.textContent = studioMail;
       showStatus('error', 'Something went wrong.', [document.createTextNode('Please try again or contact us directly at '), mail, document.createTextNode('.')], [
         actionButton('Try again', () => form.requestSubmit()),
         copyMessage(),
@@ -934,7 +709,6 @@ if (formEl) {
     if (sent) sent.hidden = true;
     form.hidden = false;
     statusBox.hidden = true;
-    applyType(true);
     fields()[0]?.focus();
   });
 }

@@ -28,7 +28,7 @@ const own = p.relation === 'Original studio production' || p.relation === 'Origi
   <div class="wc__body">
     <p class="wc__line">
       <span class="relation" data-own={own ? '' : undefined}>{p.relation}</span>
-      <span class="meta">{p.medium}, {p.year}</span>
+      <span class="meta">{p.relation.toLowerCase().endsWith(p.medium.toLowerCase()) ? p.year : `${p.medium}, ${p.year}`}</span>
     </p>
     <H class="wc__title"><a href={url(`work/${p.slug}/`)}>{p.title}</a></H>
     <p class="wc__sum">{p.summary}</p>
