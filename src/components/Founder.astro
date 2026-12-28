@@ -32,10 +32,14 @@ import { url } from '../lib/url';
       linear-gradient(180deg, var(--bg), #0a1d16);
   }
 
+  /* The rings frame his head and are gone before his shoulders, where the picture turns see-through */
   .fd :global(.banding) {
+    --clear: 50%;
     opacity: 0.7;
-    -webkit-mask-image: radial-gradient(60% 90% at 74% 50%, #000 10%, transparent 75%);
-    mask-image: radial-gradient(60% 90% at 74% 50%, #000 10%, transparent 75%);
+    -webkit-mask-image: radial-gradient(60% 90% at 74% 50%, #000 10%, transparent 75%), linear-gradient(180deg, #000 calc(var(--clear) - 26%), transparent var(--clear));
+    mask-image: radial-gradient(60% 90% at 74% 50%, #000 10%, transparent 75%), linear-gradient(180deg, #000 calc(var(--clear) - 26%), transparent var(--clear));
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
   }
 
   .fd__in {
@@ -113,6 +117,10 @@ import { url } from '../lib/url';
   }
 
   @media (max-width: 760px) {
+    .fd :global(.banding) {
+      --clear: 32%;
+    }
+
     /* The light stands behind the head and shoulders, which fade out before the words */
     .fd {
       background:
