@@ -270,6 +270,7 @@ import { url } from '../lib/url';
   }
 
   .bio__text {
+    align-content: start;
     display: grid;
     gap: 1em;
     max-width: 42rem;
@@ -578,7 +579,9 @@ import { url } from '../lib/url';
   }
 
   .nm__q figcaption a {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding-block: 4px;
     color: inherit;
     text-decoration: underline;
