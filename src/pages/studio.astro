@@ -1,25 +1,26 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import bands from '../assets/scene/stone-bands.jpg';
 import ContactBand from '../components/ContactBand.astro';
 import Banding from '../components/Banding.astro';
 import Crumbs from '../components/Crumbs.astro';
 import Icon from '../components/Icon.astro';
-import { about, project, credits, milestones, studio, links, fmt } from '../data/site';
+import { about, project, credits, milestones, links, fmt } from '../data/site';
 import { url } from '../lib/url';
 ---
 
 <Base
-  title="Studio | OneMalachite Studios"
-  description="About Henry “Malachite” Busili, the Canadian composer, producer and audio engineer behind OneMalachite Studios. Background, awards and credits."
+  title="About Henry Busili | OneMalachite Studios"
+  description="How Henry “Malachite” Busili went from first songs in Zambia to scoring films in Canada, and why OneMalachite Studios carries the name of a green stone."
   section="studio/"
-  crumbs={[['Studio', 'studio/']]}
+  crumbs={[['About', 'studio/']]}
 >
   <header class="st">
     <Banding />
     <div class="wrap st__in">
       <div class="st__copy">
-        <Crumbs items={[['Studio', 'studio/']]} />
+        <Crumbs items={[['About', 'studio/']]} />
         <h1 class="display st__t">Henry “Malachite” Busili</h1>
         <p class="lede">Founder of OneMalachite Studios. Composer, producer and certified audio engineer, who also writes, directs and edits.</p>
       </div>
@@ -31,16 +32,49 @@ import { url } from '../lib/url';
 
   <section class="section" aria-labelledby="bio-title">
     <div class="wrap bio">
-      <h2 id="bio-title" class="display h2">Founded on one calling</h2>
+      <div class="bio__side">
+        <h2 id="bio-title" class="display h2">Founded on one calling</h2>
+        <dl class="facts">
+          {
+            about.facts.map(([k, v]) => (
+              <div>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
       <div class="bio__text">
-        {about.bio.slice(1).map((p) => <p>{p}</p>)}
+        {about.bio.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="nm" id="the-name" aria-labelledby="name-title">
+    <div class="nm__pic" aria-hidden="true">
+      <Image src={bands} alt="" widths={[720, 1080, 1600, 2000]} sizes="(max-width: 860px) 130vw, 76vw" quality={72} />
+    </div>
+    <div class="wrap nm__in">
+      <div class="nm__copy">
+        <h2 id="name-title" class="display nm__h">Behind the name</h2>
+        <p class="nm__lead">Long before the studio, there was Malachite.</p>
+        <p>
+          Henry comes from Zambia, a country known for its copper. Malachite is the green stone that copper turns into, laid down
+          band by band, and he remembers seeing it at the Saturday market.
+        </p>
+        <p>When he needed a name to make music under, he chose the stone. It is still at the heart of the studio’s mark today.</p>
+        <figure class="nm__q">
+          <blockquote><p>“Something that represented where I was from.”</p></blockquote>
+          <figcaption>Henry on choosing the name, Lusaka Times, 2014</figcaption>
+        </figure>
       </div>
     </div>
   </section>
 
   <section class="path" aria-labelledby="path-title">
     <div class="wrap">
-      <h2 id="path-title" class="sr-only">The path so far</h2>
+      <h2 id="path-title" class="display h2 path__h">The journey</h2>
       <ol class="path__l">
         {
           milestones.map((m) => (
@@ -52,6 +86,35 @@ import { url } from '../lib/url';
           ))
         }
       </ol>
+    </div>
+  </section>
+
+  <section class="section dr" aria-labelledby="drives-title">
+    <div class="wrap dr__in">
+      <div class="dr__copy">
+        <h2 id="drives-title" class="display h2">What drives the work</h2>
+        <p class="dr__lead">The same questions keep coming back: what people believe, what they pursue, and what it costs them.</p>
+        <p>
+          <a href={url('work/patterns/')}>Patterns</a> retells a hard season and the calling that followed it.{' '}
+          <a href={url('work/the-price-of-purpose/')}>The Price of Purpose</a> asks its players whether they have counted the cost. Even{' '}
+          <a href={url('work/orbital-periapsis/')}>Periapsis</a>, a score for another director’s film, was written with setbacks and
+          perseverance in mind.
+        </p>
+      </div>
+      <div class="inf">
+        <h3 class="inf__h">Creative influences</h3>
+        <div class="inf__cols">
+          <div>
+            <h4 class="meta">Composers</h4>
+            <ul>{about.influences.composers.map((c) => <li>{c}</li>)}</ul>
+          </div>
+          <div>
+            <h4 class="meta">Films</h4>
+            <ul>{about.influences.films.map((c) => <li>{c}</li>)}</ul>
+          </div>
+        </div>
+        <p class="inf__tools"><span class="meta">Tools:</span>{' '}{about.tools.join(', ')}</p>
+      </div>
     </div>
   </section>
 
@@ -108,21 +171,6 @@ import { url } from '../lib/url';
           }
         </tbody>
       </table>
-    </div>
-  </section>
-
-  <section class="section values" aria-labelledby="values-title">
-    <div class="wrap values__in">
-      <div>
-        <h2 id="values-title" class="display h2">{studio.motto}</h2>
-      </div>
-      <div class="prose">
-        <p>{studio.mission}</p>
-        <p class="values__tools">
-          <span class="meta">Tools:</span>{' '}
-          {about.tools.join(', ')}
-        </p>
-      </div>
     </div>
   </section>
 
@@ -225,8 +273,8 @@ import { url } from '../lib/url';
 
   .path__l {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 32px clamp(20px, 2.5vw, 40px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(36px, 4vw, 56px) clamp(20px, 2.5vw, 40px);
   }
 
   .path__l li {
@@ -370,22 +418,222 @@ import { url } from '../lib/url';
     color: var(--text-2);
   }
 
-  .values__in {
+  .bio__side {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-    gap: clamp(24px, 5vw, 80px);
+    gap: clamp(28px, 3vw, 44px);
+    align-content: start;
   }
 
-  .values__tools {
-    margin-top: 24px !important;
+  .facts {
+    display: grid;
+    max-width: 26rem;
+    margin: 0;
+  }
+
+  .facts div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 12px;
+    border-top: 1px solid var(--line);
     font-size: 0.9375rem;
+  }
+
+  .facts dt {
+    color: var(--text-3);
+  }
+
+  .facts dd {
+    margin: 0;
+    color: var(--text);
+  }
+
+  /* The stone close up, with copper in its seams. The picture comes out of the dark, so the words stand on calm ground. */
+  .nm {
+    --copper: #d99a6c;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-bottom: var(--section);
+    background: #06100c;
+  }
+
+  .nm__pic {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 76%;
+    z-index: -1;
+    -webkit-mask-image: linear-gradient(90deg, transparent 4%, rgb(0 0 0 / 0.16) 26%, #000 62%);
+    mask-image: linear-gradient(90deg, transparent 4%, rgb(0 0 0 / 0.16) 26%, #000 62%);
+  }
+
+  .nm__pic :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 72% 34%;
+  }
+
+  .nm__in {
+    display: flex;
+    align-items: center;
+    min-height: min(84svh, 780px);
+    padding-block: clamp(64px, 7vw, 112px);
+  }
+
+  .nm__copy {
+    display: grid;
+    gap: 20px;
+    max-width: 33rem;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .nm__h {
+    font-size: clamp(2.75rem, 1.3rem + 5vw, 6.25rem);
+    line-height: 0.94;
+    color: var(--text);
+  }
+
+  .nm__lead {
+    font-size: 1.375rem;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .nm__q {
+    margin: 12px 0 0;
+    padding-left: 20px;
+    border-left: 1px solid var(--copper);
+  }
+
+  .nm__q blockquote {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(1.625rem, 1.3rem + 1vw, 2.125rem);
+    line-height: 1.15;
+    text-wrap: balance;
+    color: var(--text);
+  }
+
+  .nm__q figcaption {
+    margin-top: 10px;
+    font-size: 0.875rem;
+    color: var(--copper);
+  }
+
+  .path__h {
+    margin-bottom: clamp(28px, 3.5vw, 48px);
+  }
+
+  .dr {
+    border-top: 1px solid var(--line);
+  }
+
+  .dr__in {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(40px, 6vw, 104px);
+  }
+
+  .dr__copy {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+    max-width: 38rem;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    color: var(--text-2);
+  }
+
+  .dr__copy h2 {
+    color: var(--text);
+  }
+
+  .dr__lead {
+    font-size: 1.375rem;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  .dr__copy a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+  }
+
+  .dr__copy a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .inf {
+    align-self: end;
+  }
+
+  .inf__h {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .inf__cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px clamp(20px, 3vw, 48px);
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .inf__cols h4 {
+    font-weight: 400;
+  }
+
+  .inf__cols ul {
+    display: grid;
+    gap: 6px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.125rem);
+    line-height: 1.12;
+  }
+
+  .inf__tools {
+    margin-top: 28px;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+
+  /* The words take up more of the width here, so the stone starts further right */
+  @media (min-width: 861px) and (max-width: 1100px) {
+    .nm__pic {
+      -webkit-mask-image: linear-gradient(90deg, transparent 18%, rgb(0 0 0 / 0.14) 50%, #000 86%);
+      mask-image: linear-gradient(90deg, transparent 18%, rgb(0 0 0 / 0.14) 50%, #000 86%);
+    }
   }
 
   @media (max-width: 860px) {
     .bio,
     .award__in,
-    .values__in {
-      grid-template-columns: 1fr;
+    .dr__in {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The stone stands above the words and sinks into the dark before they start */
+    .nm__pic {
+      inset: 0 0 auto;
+      width: 100%;
+      height: 420px;
+      -webkit-mask-image: linear-gradient(180deg, #000 38%, transparent 96%);
+      mask-image: linear-gradient(180deg, #000 38%, transparent 96%);
+    }
+
+    .nm__in {
+      min-height: 0;
+      padding-top: 340px;
     }
 
     .path__l {
@@ -414,6 +662,14 @@ import { url } from '../lib/url';
   }
 
   @media (max-width: 560px) {
+    .nm__pic {
+      height: 340px;
+    }
+
+    .nm__in {
+      padding-top: 270px;
+    }
+
     .path__l {
       grid-template-columns: minmax(0, 1fr);
       gap: 24px;

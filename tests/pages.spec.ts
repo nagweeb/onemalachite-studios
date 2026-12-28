@@ -1,5 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
+import { readFileSync } from 'node:fs';
 import { test, expect, routes, outside, loadPictures } from './base';
+
+const reelsOpen = /reelsOpen: boolean = true/.test(readFileSync('src/data/site.ts', 'utf8'));
 
 test.describe('every page', () => {
   for (const path of routes) {
@@ -49,6 +52,14 @@ test.describe('every page', () => {
         expect(seen.has(text!), text!).toBe(false);
         seen.add(text!);
       }
+    }
+  });
+
+  test('nothing links to the reels while they are offline', async ({ page }) => {
+    test.skip(reelsOpen, 'the reels are back');
+    for (const path of routes) {
+      await page.goto(path);
+      expect(await page.locator('a[href*="reelcrafter.com"], a[href*="#composer-reel"]').count(), path).toBe(0);
     }
   });
 

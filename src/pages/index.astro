@@ -9,7 +9,7 @@ import Disciplines from '../components/Disciplines.astro';
 import Founder from '../components/Founder.astro';
 import ContactBand from '../components/ContactBand.astro';
 import Icon from '../components/Icon.astro';
-import { score, scores, links } from '../data/site';
+import { score, scores, links, reelsOpen } from '../data/site';
 import { url } from '../lib/url';
 
 // Pieces that aren't in the selected work above, so the two sections show different music
@@ -34,9 +34,13 @@ const listen = ['MIpzjQg69eA', 'RwjOhNkF8lU', 'cig-5ZZOfGY', 'pew4hcRrVrI', '8dz
       <ListeningRoom items={listen} id="home-room">
         <div class="room__more">
           <a class="link" href={url('music/')}>All {scores.length} scores <Icon name="arrow" /></a>
-          <a class="link" href={links.composerReel} target="_blank" rel="noopener">
-            Composer reel <Icon name="external" /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
-          </a>
+          {
+            reelsOpen && (
+              <a class="link" href={links.composerReel} target="_blank" rel="noopener">
+                Composer reel <Icon name="external" /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
+              </a>
+            )
+          }
         </div>
       </ListeningRoom>
     </div>

@@ -5,14 +5,14 @@ import ThemePlayer from '../components/ThemePlayer.astro';
 import ListeningRoom from '../components/ListeningRoom.astro';
 import ContactBand from '../components/ContactBand.astro';
 import Icon from '../components/Icon.astro';
-import { scores, composerReel, links, score, fmt } from '../data/site';
+import { scores, composerReel, links, reelsOpen, score, fmt } from '../data/site';
 
 const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
 ---
 
 <Base
   title="Music & Sound | OneMalachite Studios"
-  description="Listen to film, trailer and game scores by Henry “Malachite” Busili, each played with its picture, plus the full composer reel."
+  description="Listen to film, trailer and game scores by Henry “Malachite” Busili, each played with the picture it was written for."
   section="music/"
   crumbs={[['Music', 'music/']]}
 >
@@ -26,9 +26,13 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
   >
     <div class="mh">
       <a class="btn btn--primary" href="#scores">Explore all {scores.length} scores</a>
-      <a class="btn btn--glass" href={links.composerReel} target="_blank" rel="noopener">
-        Composer reel <Icon name="external" /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
-      </a>
+      {
+        reelsOpen && (
+          <a class="btn btn--glass" href={links.composerReel} target="_blank" rel="noopener">
+            Composer reel <Icon name="external" /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
+          </a>
+        )
+      }
     </div>
   </PageHead>
 
@@ -57,7 +61,7 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
     </div>
   </section>
 
-  <section class="section reel" id="composer-reel" aria-labelledby="reel-title">
+  {reelsOpen && <section class="section reel" id="composer-reel" aria-labelledby="reel-title">
     <div class="wrap reel__in">
       <div class="reel__intro">
         <h2 id="reel-title" class="display h2">Composer reel</h2>
@@ -89,7 +93,7 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
         }
       </ol>
     </div>
-  </section>
+  </section>}
 
   <ContactBand short title="What should it sound like?" body="Send the picture, the script or just the idea. A few lines are enough to start." />
 </Base>

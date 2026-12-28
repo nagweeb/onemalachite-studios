@@ -68,6 +68,12 @@ export const studio = {
   officialSite: 'https://www.onemalachite.com',
 };
 
+/**
+ * Both ReelCrafter reels answered "no longer available" on 2026-12-27, so nothing on the site links to them.
+ * Once new reels are up: put their addresses in `links`, set this to true and every reel link and list returns.
+ */
+export const reelsOpen: boolean = false;
+
 export const links = {
   composerReel: 'https://play.reelcrafter.com/pket7e1dSMW673chNUs10w',
   editorReel: 'https://play.reelcrafter.com/3rlDbG7NQyKM_6obz5j9Qg',
@@ -515,7 +521,7 @@ export const services: Service[] = [
       { label: 'Storm Cello trailer', href: 'music/#score-3QuWR5tMN8s' },
     ],
     cta: 'Discuss a trailer',
-    listen: { label: 'Hear the composer reel', href: 'music/#composer-reel' },
+    listen: reelsOpen ? { label: 'Hear the composer reel', href: 'music/#composer-reel' } : { label: 'Hear the scores', href: 'music/#scores' },
   },
   {
     id: 'game-music',
@@ -567,7 +573,7 @@ export const services: Service[] = [
     includes: ['Story and pacing edits', 'Trailers and channel intros', 'Music and sound finished in house'],
     examples: [
       { label: 'Patterns', href: 'work/patterns/' },
-      { label: 'Editor reel', href: links.editorReel },
+      ...(reelsOpen ? [{ label: 'Editor reel', href: links.editorReel }] : []),
     ],
     cta: 'Discuss an edit',
   },
@@ -687,7 +693,7 @@ export const nav: NavItem[] = [
     label: 'Services',
     children: [{ href: 'services/', label: 'All services' }, ...services.map((s) => ({ href: `services/#${s.id}`, label: s.short }))],
   },
-  { id: 'studio', href: 'studio/', label: 'Studio' },
+  { id: 'studio', href: 'studio/', label: 'About' },
 ];
 
 /* Studio / founder ---------------------------------------------------------------------- */
@@ -698,15 +704,33 @@ export const about = {
   portraitAlt: 'Henry “Malachite” Busili, founder of OneMalachite Studios',
   title: popTitle,
   roles: ['Composer', 'Producer', 'Audio engineer', 'Editor', 'Writer and director', 'Game developer'],
-  // The home page's introduction. The journey, the prize and the dates are told on the Studio page.
+  // The home page's introduction. The journey, the prize and the dates are told on the About page.
   intro:
-    'Henry “Malachite” Busili is a Canadian composer, filmmaker and certified audio engineer whose work spans film, games and original productions. His scoring work earned a Platinum Prize at the 2025 Carl Reinecke International Music Competition.',
+    'Henry Busili took the name Malachite from the green stone he used to see at Saturday markets in Zambia. Today he is a composer, filmmaker and certified audio engineer in Canada, and OneMalachite Studios is where his music, films and games meet.',
+  /*
+   * Where the story comes from. Nothing here is invented; keep it that way.
+   *  - Zambia, the name, the markets, poetry at school, the move to Canada, music engineering, early charts:
+   *    his interview in the Lusaka Times, 24 January 2014
+   *  - Age 19 for El Avicultor, the meaning of Periapsis: his own words on womco.org, 2025
+   *  - The Starting XI, April 2014: his Bandcamp page
+   *  - Influences: his own IMDb biography
+   */
   bio: [
-    'Henry “Malachite” Busili is a Canadian composer, producer and certified audio engineer, and the founder of OneMalachite Studios.',
-    'He writes cinematic scores, game music and sound design, and he writes, directs and cuts his own concept films. His first film credit, the music and sound design for Gabriel Chiang’s short El Avicultor, dates from 2009.',
-    'In 2024 he left his job to follow that calling. Since then he has scored more than a dozen films, trailers and games, mostly through open scoring competitions, and in 2025 his “Periapsis” score for the Orbital trailer won the Platinum Prize for Film/Game Music at the Carl Reinecke International Music Competition.',
-    'Everything the studio makes starts from the same place: stories that point toward truth, purpose and hope.',
+    'Henry did not set out to be a musician. At school in Zambia it was writing that took hold: poems, rhymes, and stories that never fitted the word limit.',
+    'The rhymes became songs, and the songs found an audience at home. He moved to Canada to study music engineering, and at 19 he wrote the music and sound design for his first film, Gabriel Chiang’s short El Avicultor.',
+    'Work and study kept pulling him away from it, and he kept coming back. In 2024 he left his job to follow that calling. Since then he has scored more than a dozen films, trailers and games, mostly through open scoring competitions, and has written and cut films of his own.',
+    'OneMalachite Studios is where all of it meets: scores, films and now a first game, made in pursuit of truth, purpose and hope.',
   ],
+  facts: [
+    ['From', 'Zambia'],
+    ['Based in', 'Canada'],
+    ['Trained in', 'Music engineering'],
+    ['Works in', 'Film and game scores, sound design, writing, directing, editing'],
+  ],
+  influences: {
+    composers: ['James Horner', 'Max Richter', 'Hans Zimmer', 'Javier Navarrete'],
+    films: ['Gladiator', 'Interstellar', 'Manchester by the Sea', 'The Dark Knight trilogy'],
+  },
   tools: ['Unreal Engine', 'Final Cut Pro', 'Premiere Pro', 'Spitfire Audio', 'Orchestral Tools', 'UJAM'],
   award: {
     title: 'Platinum Prize, Film/Game Music',
@@ -716,9 +740,11 @@ export const about = {
   },
 };
 
-// The studio's path so far. Every date comes from the biography, the credits below or a video's own upload date.
+// The path so far. Every date comes from the sources above, the credits below or a video's own upload date.
 export const milestones: { year: string; title: string; body: string; href?: string }[] = [
+  { year: 'Zambia', title: 'First songs', body: 'Poems from English class turn into songs, and while he is still a teenager they reach the Zambian charts.' },
   { year: '2009', title: 'A first film credit', body: 'Music and sound design for Gabriel Chiang’s short, El Avicultor.' },
+  { year: '2014', title: 'The Starting XI', body: 'A return to music: a mixtape that tells his own story through the positions of a football team.' },
   { year: '2024', title: 'All in', body: 'Henry leaves his job to follow the calling, and releases Patterns, Brightwater and Visions of Victory within a month.', href: 'work/?filter=film' },
   { year: '2025', title: 'Platinum Prize', body: '“Periapsis”, his score for the Orbital trailer, wins in Film/Game Music at the Carl Reinecke International Music Competition.', href: 'work/orbital-periapsis/' },
   { year: '2026', title: 'The studio opens', body: 'The trailer for The Price of Purpose launches OneMalachite Studios to the public.', href: 'work/the-price-of-purpose/' },

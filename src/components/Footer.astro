@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import stone from '../assets/scene/stone-macro.jpg';
 import Icon from './Icon.astro';
 import SocialIcon from './SocialIcon.astro';
-import { nav, studio, links, socials } from '../data/site';
+import { nav, studio, links, reelsOpen, socials } from '../data/site';
 import { url } from '../lib/url';
 
 const home = Astro.url.pathname.replace(/\/$/, '') === url().replace(/\/$/, '');
@@ -23,8 +23,8 @@ const face = await getImage({ src: stone, width: 900, format: 'webp', quality: 7
           <li><a href={url('contact/')}>Contact</a></li>
         </ul>
         <ul>
-          <li><a href={links.composerReel} {...newTab}>Composer reel<span class="sr-only"> on ReelCrafter (opens in a new tab)</span></a></li>
-          <li><a href={links.editorReel} {...newTab}>Editor reel<span class="sr-only"> on ReelCrafter (opens in a new tab)</span></a></li>
+          {reelsOpen && <li><a href={links.composerReel} {...newTab}>Composer reel<span class="sr-only"> on ReelCrafter (opens in a new tab)</span></a></li>}
+          {reelsOpen && <li><a href={links.editorReel} {...newTab}>Editor reel<span class="sr-only"> on ReelCrafter (opens in a new tab)</span></a></li>}
           <li><a href={studio.booking} {...newTab}>Book a call<span class="sr-only"> on Calendly (opens in a new tab)</span></a></li>
           <li><a href={links.linktree} {...newTab}>All platforms<span class="sr-only"> on Linktree (opens in a new tab)</span></a></li>
         </ul>

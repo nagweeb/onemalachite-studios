@@ -14,6 +14,7 @@ RunwayML visuals or Artlist footage and music; those pages say so.
 | `gem-emblem.webp`, favicons | Cut from the official Malachite logo; `favicon.svg` is a simplified redraw of the same gem |
 | `pop-sanctuary-exterior.jpg`, `pop-temple-stairs.jpg`, `pop-courtyard.jpg`, `pop-braziers.jpg` | In-engine frames of *The Price of Purpose* official trailer (YouTube H_7C_fkEyTI), taken from the 1080p file supplied for the site |
 | `src/assets/scene/stone-wide.jpg`, `stone-macro.jpg` | Rendered in Blender for this site from the opening film's own scene and stone (`art/stone.py`) |
+| `src/assets/scene/stone-bands.jpg` | Drawn by code for this site (`art/bands.py`): malachite's growth bands with copper in the seams. An illustration, not a photograph of a real stone |
 | `public/grain.webp` | Film grain generated for this site |
 | `pop-title.jpg`, `studio-emblem-scene.jpg` | Title card and studio emblem from the same trailer. The emblem scene is kept for reference and not shown: its lettering runs out of the frame |
 | `henry-busili.jpg`, `henry-cutout.webp` | Henry's headshot on his ReelCrafter reels; the cutout is the same photograph, enlarged and sharpened with an AI upscaler, with its backdrop removed |

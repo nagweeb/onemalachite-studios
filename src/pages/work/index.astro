@@ -5,7 +5,7 @@ import PageHead from '../../components/PageHead.astro';
 import WorkCard from '../../components/WorkCard.astro';
 import ContactBand from '../../components/ContactBand.astro';
 import Icon from '../../components/Icon.astro';
-import { project, projects, editorReelOnly, scores, links, fmt } from '../../data/site';
+import { project, projects, editorReelOnly, scores, links, reelsOpen, fmt } from '../../data/site';
 import { url } from '../../lib/url';
 
 const filters = [
@@ -53,7 +53,7 @@ const filters = [
   </section>
 
   <section class="section more" aria-labelledby="more-title">
-    <div class="wrap more__in">
+    <div class:list={['wrap', 'more__in', { 'more__in--one': !reelsOpen }]}>
       <div class="more__col">
         <h2 id="more-title" class="display h3">More original scores</h2>
         <p class="muted">
@@ -61,7 +61,7 @@ const filters = [
         </p>
         <a class="btn btn--ghost" href={url('music/')}>Go to the listening room <Icon name="arrow" /></a>
       </div>
-      <div class="more__col">
+      {reelsOpen && <div class="more__col">
         <h2 class="display h3">Also on the editor reel</h2>
         <p class="muted">Two studio pieces that live only on ReelCrafter. Each link opens the full editor reel.</p>
         <ul class="reelonly">
@@ -83,7 +83,7 @@ const filters = [
             ))
           }
         </ul>
-      </div>
+      </div>}
     </div>
   </section>
 
@@ -140,6 +140,10 @@ const filters = [
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: clamp(40px, 6vw, 96px);
+  }
+
+  .more__in--one {
+    grid-template-columns: minmax(0, 40rem);
   }
 
   .more__col {

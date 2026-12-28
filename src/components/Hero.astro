@@ -7,7 +7,7 @@ import wideFirst from '../assets/film/wide-first.png';
 import wideLast from '../assets/film/wide-last.png';
 import midFirst from '../assets/film/mid-first.png';
 import midLast from '../assets/film/mid-last.png';
-import { links } from '../data/site';
+import { links, reelsOpen, scores } from '../data/site';
 import { url } from '../lib/url';
 
 // The first and last picture of the film (art/film.py), for wide and for upright screens
@@ -70,9 +70,17 @@ const wideSizes = 'max(100vw, 234vh)';
     </div>
     <div class="hero__card">
       <ThemePlayer id="home-theme" />
-      <a class="hero__reel" href={links.composerReel} target="_blank" rel="noopener">
-        Composer reel <Icon name="external" size={14} /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
-      </a>
+      {
+        reelsOpen ? (
+          <a class="hero__reel" href={links.composerReel} target="_blank" rel="noopener">
+            Composer reel <Icon name="external" size={14} /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
+          </a>
+        ) : (
+          <a class="hero__reel" href={url('music/')}>
+            Hear all {scores.length} scores <Icon name="arrow" size={14} />
+          </a>
+        )
+      }
     </div>
   </div>
 
@@ -174,7 +182,7 @@ const wideSizes = 'max(100vw, 234vh)';
     margin-top: 8px;
   }
 
-  /* The studio theme and the composer reel share one panel of dark glass */
+  /* The studio theme and the link to the scores share one panel of dark glass */
   .hero__card {
     border: 1px solid rgb(236 233 224 / 0.12);
     border-radius: var(--r-lg);
