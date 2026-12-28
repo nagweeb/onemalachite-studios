@@ -384,6 +384,13 @@ ol {
   font-size: 1.0625rem;
 }
 
+/* The narrowest phones: long labels keep clear of the edges */
+@media (max-width: 360px) {
+  .btn--lg {
+    padding-inline: 16px;
+  }
+}
+
 /* Round play button */
 .round {
   display: grid;

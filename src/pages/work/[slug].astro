@@ -238,13 +238,17 @@ const work = {
     background:
       linear-gradient(180deg, rgb(6 11 10 / 0.78) 0, transparent 24%),
       linear-gradient(0deg, var(--bg) 0, rgb(6 11 10 / 0.76) 30%, transparent 66%),
-      linear-gradient(90deg, rgb(6 11 10 / 0.6) 0, transparent 62%);
+      linear-gradient(90deg, rgb(6 11 10 / 0.76) 0, rgb(6 11 10 / 0.5) 26%, transparent 64%);
   }
 
   .pj__in {
     display: grid;
     grid-template-rows: auto 1fr;
     padding-block: 20px clamp(40px, 5vw, 72px);
+  }
+
+  .pj :global(.crumbs :is(a, ol)) {
+    color: #d9ddd8;
   }
 
   .pj__copy {
@@ -258,7 +262,7 @@ const work = {
   .pj__kind {
     font-size: 1rem;
     font-weight: 500;
-    color: color-mix(in oklab, var(--mood) 55%, #fff);
+    color: color-mix(in oklab, var(--mood) 32%, #fff);
   }
 
   .pj__t {
@@ -562,7 +566,7 @@ const work = {
 
     .pj--cover::before {
       background:
-        linear-gradient(180deg, rgb(6 11 10 / 0.7) 0, transparent 24%),
+        linear-gradient(180deg, rgb(6 11 10 / 0.84) 0, rgb(6 11 10 / 0.74) 124px, transparent 280px),
         linear-gradient(0deg, var(--bg) 4%, rgb(6 11 10 / 0.86) 40%, transparent 78%);
     }
 

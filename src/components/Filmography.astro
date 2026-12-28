@@ -117,7 +117,7 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
   .cine__pic {
     position: absolute;
     inset: -8% 0;
-    z-index: -1;
+    z-index: -2;
   }
 
   .cine__pic :global(img) {
@@ -132,7 +132,9 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(0deg, rgb(3 9 11 / 0.92), rgb(3 9 11 / 0.1) 55%, transparent);
+    background:
+      linear-gradient(0deg, rgb(3 9 11 / 0.92), rgb(3 9 11 / 0.1) 55%, transparent),
+      radial-gradient(66% 90% at 0 100%, rgb(3 9 11 / 0.84), transparent);
     pointer-events: none;
   }
 
@@ -300,7 +302,7 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
     }
 
     .cine::before {
-      background: linear-gradient(0deg, rgb(3 9 11 / 0.96) 12%, rgb(3 9 11 / 0.72) 46%, transparent 72%);
+      background: linear-gradient(0deg, rgb(3 9 11 / 0.96) 12%, rgb(3 9 11 / 0.8) 42%, rgb(3 9 11 / 0.68) 57%, transparent 82%);
     }
 
     .cine__pic :global(img) {
