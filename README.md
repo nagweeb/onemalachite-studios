@@ -52,9 +52,14 @@ npm test           # browser tests against dist/, see Tests
 | Design tokens and shared styles | `src/styles/global.css` |
 | Images (optimised at build time) | `src/assets/media/` |
 | Favicons, manifest, social card, theme MP3 | `public/` |
+| The Price of Purpose trailer in 1080p, and its captions | `public/video/` |
 
 To add a project, add an entry to `projects` in `src/data/site.ts`; its page is generated automatically. To add a
 score, add an entry to `scores` with its YouTube id, length in seconds and an image in `src/assets/media/`.
+
+A video plays from YouTube unless its entry has a `file` (and `captions`) in `public/video/`; then the site plays that
+file at full quality and keeps the YouTube link beside it. Use an MP4 with its index at the front
+(`ffmpeg -i in.mp4 -c copy -movflags +faststart out.mp4`) so it starts before it has fully loaded. GitHub refuses files over 100 MB.
 
 ## Tests
 
