@@ -80,6 +80,7 @@ export const links = {
   imdb: 'https://www.imdb.com/name/nm16983274/',
   linkedin: 'https://ca.linkedin.com/in/onemalachite',
   linktree: 'https://linktr.ee/onemalachite',
+  interview: 'https://www.lusakatimes.com/2014/01/24/interview-zambian-rapper-malachite/',
   youtube: 'https://www.youtube.com/@OneMalachite',
   youtubeSubscribe: 'https://www.youtube.com/@OneMalachite?sub_confirmation=1',
   instagram: 'https://www.instagram.com/onemalachite/',
@@ -725,16 +726,16 @@ export const about = {
     'Henry Busili took the name Malachite from the green stone he used to see at Saturday markets in Zambia. Today he is a composer, filmmaker and certified audio engineer in Canada, and OneMalachite Studios is where his music, films and games meet.',
   /*
    * Where the story comes from. Nothing here is invented; keep it that way.
-   *  - Zambia, the name, the markets, poetry at school, the move to Canada, music engineering, early charts:
+   *  - Zambia, the name, the markets, poetry at school and its word limits, not being a big fan of music as a child, the move to Canada, music engineering, early charts:
    *    his interview in the Lusaka Times, 24 January 2014
-   *  - Age 19 for El Avicultor, the meaning of Periapsis: his own words on womco.org, 2025
+   *  - The meaning of Periapsis: his own words on womco.org, 2025
    *  - The Starting XI, April 2014: his Bandcamp page
    *  - Influences: his own IMDb biography
    */
+  // Who he is professionally. The name, the dates and leaving his job are told further down the page.
   bio: [
-    'Henry did not set out to be a musician. At school in Zambia it was writing that took hold: poems, rhymes, and stories that never fitted the word limit.',
-    'The rhymes became songs, and the songs found an audience at home. He moved to Canada to study music engineering, and at 19 he wrote the music and sound design for his first film, Gabriel Chiang’s short El Avicultor.',
-    'Work and study kept pulling him away from it, and he kept coming back. In 2024 he left his job to follow that calling. Since then he has scored more than a dozen films, trailers and games, mostly through open scoring competitions, and has written and cut films of his own.',
+    'Henry came to music through writing: poems, rhymes, and school stories that never fitted the word limit. The rhymes became songs, and he moved to Canada to study music engineering.',
+    'Today he scores films, trailers and games, designs their sound, and writes and cuts films of his own. Since 2024 he has scored more than a dozen pieces, mostly through open scoring competitions.',
     'OneMalachite Studios is where all of it meets: scores, films and now a first game, made in pursuit of truth, purpose and hope.',
   ],
   // In Henry's voice and approved for the site on 2026-12-28. Change it only with his OK.

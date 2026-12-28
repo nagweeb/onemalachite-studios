@@ -60,13 +60,16 @@ import { url } from '../lib/url';
         <h2 id="name-title" class="display nm__h">Behind the name</h2>
         <p class="nm__lead">Long before the studio, there was Malachite.</p>
         <p>
-          Henry comes from Zambia, a country known for its copper. Malachite is the green stone that copper turns into, laid down
-          band by band, and he remembers seeing it at the Saturday market.
+          Henry comes from Zambia, a country known for its copper. Malachite, a mineral with distinctive green bands, forms
+          naturally around copper deposits, and he remembers seeing the stones at the Saturday market.
         </p>
         <p>When he needed a name to make music under, he chose the stone. It is still at the heart of the studio’s mark today.</p>
         <figure class="nm__q">
           <blockquote><p>“Something that represented where I was from.”</p></blockquote>
-          <figcaption>Henry on choosing the name, Lusaka Times, 2014</figcaption>
+          <figcaption>
+            Henry on choosing the name,{' '}
+            <a href={links.interview} target="_blank" rel="noopener">Lusaka Times, 2014 <Icon name="external" size={12} /><span class="sr-only"> (opens in a new tab)</span></a>
+          </figcaption>
         </figure>
       </div>
     </div>
@@ -572,6 +575,18 @@ import { url } from '../lib/url';
     margin-top: 10px;
     font-size: 0.875rem;
     color: var(--copper);
+  }
+
+  .nm__q figcaption a {
+    display: inline-block;
+    padding-block: 4px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .nm__q figcaption a:hover {
+    color: var(--text);
   }
 
   .path__h {
