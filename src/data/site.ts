@@ -738,12 +738,12 @@ export const about = {
     'Today he scores films, trailers and games, designs their sound, and writes and cuts films of his own. Since 2024 he has scored more than a dozen pieces, mostly through open scoring competitions.',
     'OneMalachite Studios is where all of it meets: scores, films and now a first game, made in pursuit of truth, purpose and hope.',
   ],
-  // In Henry's voice and approved for the site on 2026-12-28. Change it only with his OK.
+  // In Henry's voice. This version was approved for the site on 2026-12-27. Change it only with his OK.
   note: [
-    'I was not the kid who loved music. I was the one who could not stop writing: poems, stories, anything with a rhyme. The songs came out of that.',
-    'When I needed a name, I chose Malachite. I used to see the stones at the Saturday market in Zambia, and I wanted something that said where I was from.',
-    'I came to Canada to study music engineering. There were years when work came first and music had to wait. In 2024 I stopped waiting and left my job to do this fully.',
-    'OneMalachite Studios is where the writing, the music, the films and now the games come together. Thank you for being here.',
+    'I’ve always been drawn to stories. Some began as words on a page, others as melodies, and more recently as worlds you can step into.',
+    'For a long time, these interests lived in different parts of my life. OneMalachite Studios is where they’ve finally come together.',
+    'My hope is that something I create stays with you long after the music ends, the credits roll or you put down the controller.',
+    'Thank you for taking the time to explore my work.',
   ],
   facts: [
     ['From', 'Zambia'],
