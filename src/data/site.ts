@@ -726,7 +726,7 @@ export const about = {
     'Henry Busili took the name Malachite from the green stone he used to see at Saturday markets in Zambia. Today he is a composer, filmmaker and certified audio engineer in Canada, and OneMalachite Studios is where his music, films and games meet.',
   /*
    * Where the story comes from. Nothing here is invented; keep it that way.
-   *  - Zambia, the name, the markets, poetry at school and its word limits, not being a big fan of music as a child, the move to Canada, music engineering, early charts:
+   *  - Zambia, the name, the markets, poetry at school, not being a big fan of music as a child, the move to Canada, music engineering, early charts:
    *    his interview in the Lusaka Times, 24 January 2014
    *  - The meaning of Periapsis: his own words on womco.org, 2025
    *  - The Starting XI, April 2014: his Bandcamp page
@@ -734,7 +734,7 @@ export const about = {
    */
   // Who he is professionally. The name, the dates and leaving his job are told further down the page.
   bio: [
-    'Henry came to music through writing: poems, rhymes, and school stories that never fitted the word limit. The rhymes became songs, and he moved to Canada to study music engineering.',
+    'Henry’s creative journey began in Zambia, where a love of poetry and storytelling gradually found its way into music. He then moved to Canada to study music engineering.',
     'Today he scores films, trailers and games, designs their sound, and writes and cuts films of his own. Since 2024 he has scored more than a dozen pieces, mostly through open scoring competitions.',
     'OneMalachite Studios is where all of it meets: scores, films and now a first game, made in pursuit of truth, purpose and hope.',
   ],

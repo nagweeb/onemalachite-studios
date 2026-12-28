@@ -28,7 +28,7 @@ npm test           # browser tests against dist/, see Tests
 | `/work/<slug>/` | One page per project: trailer, credits, stills, disclosures (shareable, works on refresh) |
 | `/music/` | Listening room with every score to picture (`#score-<youtube id>` opens one), studio theme; the composer reel cue list returns when `reelsOpen` in site.ts is true |
 | `/services/` | Music, film and game services; each has an inquiry button that preselects its type, and a listen or view button where there is work to show |
-| `/studio/` | About Henry: his story, the meaning of the name, dates, influences, the Platinum Prize, IMDb credits, support links |
+| `/studio/` | About Henry: his story, the meaning of the name, dates, influences, the Platinum Prize, IMDb credits (support links are in the footer) |
 | `/contact/` | Inquiry form, email and booking link. `?type=film-scoring` (any service id) preselects a type; `?area=music` (`film`, `games`) puts that group of services first and leaves the choice open |
 | `/privacy/` | What is collected, why, by which services, how long, and how to ask for it (Canada, PIPEDA) |
 | `/terms/` | Inquiries and quotes, payments and refunds, copyright, accessibility, law |

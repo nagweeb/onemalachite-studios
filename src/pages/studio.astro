@@ -187,19 +187,6 @@ import { url } from '../lib/url';
     </div>
   </section>
 
-  <section class="support" id="support" aria-labelledby="support-title">
-    <div class="wrap support__in">
-      <div>
-        <h2 id="support-title" class="display h3">Support the studio</h2>
-        <p>If you like the work, you can help pay for the next piece. Support is voluntary and separate from any project.</p>
-      </div>
-      <div class="support__a">
-        <a class="btn btn--ghost" href={links.coffee} target="_blank" rel="noopener">Buy Me a Coffee <Icon name="external" /><span class="sr-only"> (opens in a new tab)</span></a>
-        <a class="btn btn--ghost" href={links.paypal} target="_blank" rel="noopener">PayPal <Icon name="external" /><span class="sr-only"> (opens in a new tab)</span></a>
-      </div>
-    </div>
-  </section>
-
   <ContactBand short />
 </Base>
 
@@ -369,27 +356,6 @@ import { url } from '../lib/url';
     font-size: 1.375rem;
     font-weight: 600;
     color: var(--text);
-  }
-
-  .support__in {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px 48px;
-    padding-block: 36px;
-  }
-
-  .support__in p {
-    margin-top: 8px;
-    max-width: 34rem;
-    color: var(--text-2);
-  }
-
-  .support__a {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
   }
 
   .award {
