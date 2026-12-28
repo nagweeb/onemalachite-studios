@@ -474,6 +474,22 @@ export const composerReel: { title: string; mood: string; seconds: number; video
   { title: 'Plugin trailer', mood: 'Storm Cello', seconds: 66, video: '3QuWR5tMN8s' },
 ];
 
+// Henry's 2014 mixtape as Malachite. Titles and durations from its Bandcamp page, which is where it plays.
+export const earlyMusic = {
+  title: 'The Starting XI',
+  year: 2014,
+  href: 'https://formalachite.bandcamp.com/album/the-starting-xi-originals',
+  tracks: [
+    { title: 'Right Back', seconds: 235 },
+    { title: 'Pass & Move', seconds: 191 },
+    { title: 'Deadline Day', seconds: 267, with: 'Cri$i$ Mr. Swagger' },
+    { title: 'Left Back', seconds: 184 },
+    { title: 'First Touch', seconds: 187, with: 'ShenFM' },
+    { title: 'KeepHer', seconds: 244, with: 'Angélique' },
+    { title: 'Dark Horse', seconds: 277 },
+  ] as { title: string; seconds: number; with?: string }[],
+};
+
 // The two editor-reel pieces that are not on YouTube.
 export const editorReelOnly: (Picture & { title: string; role: string; seconds: number })[] = [
   { title: 'OneMalachite channel trailer', role: 'Edit', seconds: 62, image: channelTrailer, alt: 'Coins and banknotes on a dark table' },
@@ -721,6 +737,13 @@ export const about = {
     'Work and study kept pulling him away from it, and he kept coming back. In 2024 he left his job to follow that calling. Since then he has scored more than a dozen films, trailers and games, mostly through open scoring competitions, and has written and cut films of his own.',
     'OneMalachite Studios is where all of it meets: scores, films and now a first game, made in pursuit of truth, purpose and hope.',
   ],
+  // In Henry's voice and approved for the site on 2026-12-28. Change it only with his OK.
+  note: [
+    'I was not the kid who loved music. I was the one who could not stop writing: poems, stories, anything with a rhyme. The songs came out of that.',
+    'When I needed a name, I chose Malachite. I used to see the stones at the Saturday market in Zambia, and I wanted something that said where I was from.',
+    'I came to Canada to study music engineering. There were years when work came first and music had to wait. In 2024 I stopped waiting and left my job to do this fully.',
+    'OneMalachite Studios is where the writing, the music, the films and now the games come together. Thank you for being here.',
+  ],
   facts: [
     ['From', 'Zambia'],
     ['Based in', 'Canada'],
@@ -744,7 +767,7 @@ export const about = {
 export const milestones: { year: string; title: string; body: string; href?: string }[] = [
   { year: 'Zambia', title: 'First songs', body: 'Poems from English class turn into songs, and while he is still a teenager they reach the Zambian charts.' },
   { year: '2009', title: 'A first film credit', body: 'Music and sound design for Gabriel Chiang’s short, El Avicultor.' },
-  { year: '2014', title: 'The Starting XI', body: 'A return to music: a mixtape that tells his own story through the positions of a football team.' },
+  { year: '2014', title: 'The Starting XI', body: 'A return to music: a mixtape that tells his own story through the positions of a football team.', href: 'music/#the-starting-xi' },
   { year: '2024', title: 'All in', body: 'Henry leaves his job to follow the calling, and releases Patterns, Brightwater and Visions of Victory within a month.', href: 'work/?filter=film' },
   { year: '2025', title: 'Platinum Prize', body: '“Periapsis”, his score for the Orbital trailer, wins in Film/Game Music at the Carl Reinecke International Music Competition.', href: 'work/orbital-periapsis/' },
   { year: '2026', title: 'The studio opens', body: 'The trailer for The Price of Purpose launches OneMalachite Studios to the public.', href: 'work/the-price-of-purpose/' },

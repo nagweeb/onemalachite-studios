@@ -5,7 +5,7 @@ import ThemePlayer from '../components/ThemePlayer.astro';
 import ListeningRoom from '../components/ListeningRoom.astro';
 import ContactBand from '../components/ContactBand.astro';
 import Icon from '../components/Icon.astro';
-import { scores, composerReel, links, reelsOpen, score, fmt } from '../data/site';
+import { scores, composerReel, earlyMusic, links, reelsOpen, score, fmt } from '../data/site';
 
 const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
 ---
@@ -95,6 +95,36 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
     </div>
   </section>}
 
+  <section class="section early" id="the-starting-xi" aria-labelledby="early-title">
+    <div class="wrap reel__in">
+      <div class="reel__intro">
+        <h2 id="early-title" class="display h2">Before the scores, songs</h2>
+        <p class="lede">
+          In {earlyMusic.year} Henry released {earlyMusic.title}, a football-themed mixtape recorded as Malachite. Each song stands for a place in the
+          team, and played in order they tell his own story. Some songs contain strong language.
+        </p>
+        <div class="reel__actions">
+          <a class="btn btn--ghost" href={earlyMusic.href} target="_blank" rel="noopener">
+            Listen on Bandcamp <Icon name="external" /><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </div>
+      <ol class="cues" aria-label={`${earlyMusic.title}, track list`}>
+        {
+          earlyMusic.tracks.map((t) => (
+            <li class="cue">
+              <span>
+                <span class="cue__t">{t.title}</span>
+                {t.with && <span class="cue__m">with {t.with}</span>}
+              </span>
+              <span class="tc">{fmt(t.seconds)}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
   <ContactBand short title="What should it sound like?" body="Send the picture, the script or just the idea. A few lines are enough to start." />
 </Base>
 
@@ -121,7 +151,8 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
     overflow: clip;
   }
 
-  .reel {
+  .reel,
+  .early {
     background: var(--deep-bg);
   }
 
