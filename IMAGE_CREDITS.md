@@ -16,7 +16,7 @@ RunwayML visuals or Artlist footage and music; those pages say so.
 | `src/assets/scene/stone-wide.jpg`, `stone-macro.jpg` | Rendered in Blender for this site from the opening film's own scene and stone (`art/stone.py`) |
 | `public/grain.webp` | Film grain generated for this site |
 | `pop-title.jpg`, `studio-emblem-scene.jpg` | Title card and studio emblem from the same trailer. The emblem scene is kept for reference and not shown: its lettering runs out of the frame |
-| `henry-busili.jpg`, `henry-cutout.webp` | Henry's headshot on his ReelCrafter reels; the cutout is the same photograph, enlarged, with its backdrop removed |
+| `henry-busili.jpg`, `henry-cutout.webp` | Henry's headshot on his ReelCrafter reels; the cutout is the same photograph, enlarged and sharpened with an AI upscaler, with its backdrop removed |
 | `orbital-station.jpg`, `orbital-riot.jpg` | Frames of the Orbital trailer as scored by Henry (YouTube q92B98F8OTw). The film is by Hashem Al-Ghaili |
 | `visions-warrior.jpg`, `visions-leap.jpg` | Frames of Visions of Victory (YouTube LYuhuINIhrQ) |
 | `brightwater-woman.jpg` | Frame of the Brightwater trailer (YouTube -fWb4n-Yyzg) |
