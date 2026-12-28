@@ -290,4 +290,17 @@ const p = project('the-price-of-purpose');
       display: none;
     }
   }
+
+  @media (max-width: 375px) {
+    .pop__scene::after {
+      background:
+        linear-gradient(180deg, #0a1c15 0, transparent 22%),
+        linear-gradient(0deg, #0a0705 0, rgb(10 7 5 / 0.72) 50%, rgb(10 7 5 / 0.5) 60%, transparent 78%);
+    }
+
+    .pop__actions .btn {
+      padding-inline: 10px;
+      font-size: 0.875rem;
+    }
+  }
 </style>

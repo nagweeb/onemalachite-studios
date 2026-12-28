@@ -591,4 +591,13 @@ const work = {
       aspect-ratio: 16 / 9;
     }
   }
+
+  /* The words wrap onto more lines here and reach higher into the picture */
+  @media (max-width: 375px) {
+    .pj--cover::before {
+      background:
+        linear-gradient(180deg, rgb(6 11 10 / 0.84) 0, rgb(6 11 10 / 0.74) 124px, transparent 280px),
+        linear-gradient(0deg, var(--bg) 0, rgb(6 11 10 / 0.84) 38%, rgb(6 11 10 / 0.72) 58%, transparent 82%);
+    }
+  }
 </style>

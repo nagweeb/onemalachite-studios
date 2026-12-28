@@ -439,4 +439,15 @@ const pair: { p: Project; label: string; credit: string; crop?: string }[] = [
       font-size: 0.9375rem;
     }
   }
+
+  /* The words wrap onto more lines here, so the frame and its shade grow with them */
+  @media (max-width: 375px) {
+    .cine {
+      height: 480px;
+    }
+
+    .cine::before {
+      background: linear-gradient(0deg, rgb(3 9 11 / 0.96) 12%, rgb(3 9 11 / 0.82) 46%, rgb(3 9 11 / 0.76) 66%, transparent 86%);
+    }
+  }
 </style>
