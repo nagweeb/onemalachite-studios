@@ -6,7 +6,7 @@ import path from 'node:path';
 const [dir = 'dist', port = '4340', base = '/onemalachite-studios/'] = process.argv.slice(2);
 const types = {
   html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg',
-  svg: 'image/svg+xml', mp4: 'video/mp4', mp3: 'audio/mpeg', woff2: 'font/woff2', xml: 'application/xml', txt: 'text/plain', ico: 'image/x-icon',
+  svg: 'image/svg+xml', mp4: 'video/mp4', mp3: 'audio/mpeg', woff2: 'font/woff2', xml: 'application/xml', txt: 'text/plain', ico: 'image/x-icon', vtt: 'text/vtt',
 };
 
 http

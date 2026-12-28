@@ -64,22 +64,38 @@ test.describe('navigation', () => {
 });
 
 test.describe('services on the home page', () => {
-  test('one is open at a time and links carry the project type', async ({ page }) => {
+  test('one is open at a time and its link opens the form on that area, without choosing for the visitor', async ({ page }) => {
     await page.goto('');
     const film = page.getByRole('button', { name: 'Film and cinematics' });
     await film.click();
     await expect(film).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByRole('button', { name: 'Music and audio' })).toHaveAttribute('aria-expanded', 'false');
-    await page.locator('#dc-film').getByRole('link', { name: 'Start a project' }).click();
-    await expect(page.locator('#f-type')).toHaveValue('cinematics');
+    await page.locator('#dc-film').getByRole('link', { name: /^Start a project/ }).click();
+    await expect(page).toHaveURL(/contact\/\?area=film/);
+    const type = page.locator('#f-type');
+    await expect(type).toHaveValue('');
+    await expect(type.locator('option').first()).toHaveText(/^Choose a service in film/i);
+    await expect(type.locator('optgroup').first()).toHaveAttribute('label', /film/i);
+  });
+
+  test('a link for one exact service does choose it', async ({ page }) => {
+    await page.goto('contact/?type=film-scoring');
+    await expect(page.locator('#f-type')).toHaveValue('film-scoring');
   });
 });
+
+/** A stand-in for YouTube's player that starts playing and answers play and pause, the way the real one reports itself. */
+const player = `<!doctype html><title>player</title><script>
+  let s = 1; const say = () => parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { currentTime: 12, playerState: s } }), '*');
+  addEventListener('message', (e) => { const d = JSON.parse(e.data);
+    if (d.func === 'pauseVideo') s = 2; else if (d.func === 'playVideo') s = 1; else if (d.event !== 'listening') return; say(); });
+</script>`;
 
 test.describe('music and video', () => {
   test('the listening room plays in place and follows the choice', async ({ page }) => {
     await page.goto('music/');
     const room = page.locator('#room');
-    await room.getByRole('button', { name: /^Play Orbital/ }).click();
+    await room.locator('[data-play]').click();
     await expect(room.locator('iframe')).toHaveAttribute('src', /q92B98F8OTw/);
     await room.getByRole('button', { name: /Closing Time/ }).click();
     await expect(room.locator('iframe')).toHaveCount(1);
@@ -88,11 +104,64 @@ test.describe('music and video', () => {
     await expect(room.getByRole('button', { name: /Closing Time/ })).toHaveAttribute('aria-current', 'true');
   });
 
-  test('choosing a score before pressing play stays silent', async ({ page }) => {
+  test('next and previous before playing stay silent and wrap around', async ({ page }) => {
     await page.goto('music/');
-    await page.locator('#room').getByRole('button', { name: /Rootbound/ }).click();
-    await expect(page.locator('#room [data-t]')).toHaveText('Rootbound');
+    const room = page.locator('#room');
+    await expect(room.locator('[data-t]')).toHaveText('Orbital');
+    await room.locator('[data-step="1"]').click();
+    await expect(room.locator('[data-t]')).toHaveText('Activities of Daily Living');
+    await room.locator('[data-step="-1"]').click();
+    await room.locator('[data-step="-1"]').click();
+    await expect(room.locator('[data-t]')).toHaveText('A Broken Man, reimagined');
+    await expect(room.locator('[data-s]')).toHaveText('Ready to play');
     expect(outside.get(page)).toEqual([]);
+  });
+
+  test('pressing a score plays it, and says so only when the player does', async ({ page }) => {
+    await page.route('https://www.youtube-nocookie.com/embed/**', (r) => r.fulfill({ contentType: 'text/html', body: player }));
+    await page.goto('music/');
+    const room = page.locator('#room');
+    const row = room.locator('[data-track="MIpzjQg69eA"]');
+    await expect(room.locator('[data-s]')).toHaveText('Ready to play');
+    await row.click();
+    await expect(room.locator('[data-s]')).toHaveText('Now playing');
+    await expect(row).toHaveAccessibleName(/^Pause Closing Time/);
+    await row.click();
+    await expect(room.locator('[data-s]')).toHaveText('Paused');
+    await expect(room.locator('iframe')).toHaveCount(1);
+    await row.click();
+    await expect(room.locator('[data-s]')).toHaveText('Now playing');
+    await room.locator('[data-step="1"]').click();
+    await expect(room.locator('[data-t]')).toHaveText('Grizzly Business');
+    await expect(room.locator('[data-s]')).toHaveText('Now playing');
+    await expect(row).toHaveAccessibleName(/^Play Closing Time/);
+  });
+
+  test('the game trailer plays the studio’s own 1080p file, with captions and nothing from YouTube', async ({ page }) => {
+    const asked: string[] = [];
+    page.on('request', (r) => /1080p\.mp4$/.test(r.url()) && asked.push(r.url()));
+    await page.goto('work/the-price-of-purpose/');
+    expect(asked).toEqual([]);
+    await page.getByRole('button', { name: /^Watch the trailer/ }).first().click();
+    const film = page.locator('[data-viewer] video');
+    await expect(film).toHaveAttribute('src', /the-price-of-purpose-1080p\.mp4$/);
+    await expect(film.locator('track[kind="captions"]')).toHaveAttribute('src', /the-price-of-purpose-en\.vtt$/);
+    await expect(page.locator('[data-viewer] [data-v-ext]')).toHaveAttribute('href', /youtube\.com/);
+    await expect(page.locator('iframe')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('video[src*="1080p"]')).toHaveCount(0);
+    expect(outside.get(page)).toEqual([]);
+    const file = await page.request.get('video/the-price-of-purpose-1080p.mp4', { headers: { range: 'bytes=0-99' } });
+    expect(file.status()).toBe(206);
+    expect((await page.request.get('video/the-price-of-purpose-en.vtt')).status()).toBe(200);
+  });
+
+  test('a trailer file that fails leaves a link to YouTube', async ({ page }) => {
+    await page.route('**/the-price-of-purpose-1080p.mp4', (r) => r.abort());
+    await page.goto('work/the-price-of-purpose/');
+    await page.getByRole('button', { name: /^Watch the trailer/ }).first().click();
+    await expect(page.locator('[data-v-error-link]')).toBeVisible();
+    await expect(page.locator('[data-v-error-link]')).toHaveAttribute('href', /youtube\.com/);
   });
 
   test('filters count, survive a reload and announce', async ({ page }) => {
@@ -159,9 +228,9 @@ test.describe('music and video', () => {
   test('stills open full size and step with the arrow keys', async ({ page }) => {
     await page.goto('work/the-price-of-purpose/');
     await page.locator('.gal__btn').first().click();
-    await expect(page.locator('[data-v-count]')).toHaveText('01 / 03');
+    await expect(page.locator('[data-v-count]')).toHaveText('01 / 05');
     await page.keyboard.press('ArrowRight');
-    await expect(page.locator('[data-v-count]')).toHaveText('02 / 03');
+    await expect(page.locator('[data-v-count]')).toHaveText('02 / 05');
     await expect(page.locator('[data-viewer] [data-v-stage] img')).toHaveJSProperty('complete', true);
   });
 });
