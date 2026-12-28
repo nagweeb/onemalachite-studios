@@ -30,7 +30,7 @@ const { award } = about;
     <li class="rec__i">
       <p>Film credits since 2009</p>
       <a class="rec__a" href={links.imdb} target="_blank" rel="noopener">
-        See them on IMDb <Icon name="external" size={14} /><span class="sr-only"> (opens in a new tab)</span>
+        View on IMDb <Icon name="external" size={14} /><span class="sr-only"> (opens in a new tab)</span>
       </a>
     </li>
     <li class="rec__i">
@@ -146,6 +146,12 @@ const { award } = about;
 
     .rec__i + .rec__i {
       border-left: 1px solid var(--line-strong);
+    }
+  }
+
+  @media (max-width: 360px) {
+    .rec__i .rec__a :global(svg) {
+      display: none;
     }
   }
 

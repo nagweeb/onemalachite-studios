@@ -68,8 +68,8 @@ const p = project('the-price-of-purpose');
     inset: 0;
     background:
       linear-gradient(180deg, #0a1c15 0, rgb(10 12 8 / 0.35) 14%, transparent 32%),
-      linear-gradient(0deg, #0f0d0a 0, rgb(12 9 6 / 0.86) 12%, rgb(10 7 5 / 0.6) 30%, rgb(10 7 5 / 0.2) 48%, transparent 62%),
-      linear-gradient(90deg, rgb(10 7 5 / 0.72) 0, rgb(10 7 5 / 0.34) 34%, transparent 58%);
+      linear-gradient(0deg, #0f0d0a 0, rgb(12 9 6 / 0.84) 11%, rgb(10 7 5 / 0.42) 30%, rgb(10 7 5 / 0.12) 46%, transparent 58%),
+      linear-gradient(90deg, rgb(10 7 5 / 0.7) 0, rgb(10 7 5 / 0.4) 32%, transparent 56%);
   }
 
   .pop__scene :global(img) {
@@ -91,12 +91,13 @@ const p = project('the-price-of-purpose');
     position: absolute;
     inset: 0;
     transform-origin: 50% 36%;
+    filter: brightness(1.16);
   }
 
   /* Firelight from the two braziers in the picture */
   .pop__fire {
     position: absolute;
-    top: 52%;
+    top: 57%;
     width: 42%;
     aspect-ratio: 1;
     transform: translate(-50%, -50%);

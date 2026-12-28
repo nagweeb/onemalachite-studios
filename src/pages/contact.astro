@@ -186,8 +186,8 @@ const legacy: Record<string, string> = {
     left: 0;
     bottom: 0;
     z-index: -1;
-    width: 46%;
-    height: 54%;
+    width: 40%;
+    height: 42%;
     max-width: none;
     object-fit: cover;
     object-position: 84% 40%;
@@ -538,6 +538,10 @@ const legacy: Record<string, string> = {
   }
 
   @media (max-width: 960px) {
+    .ct {
+      background: none;
+    }
+
     .ct__pic {
       display: none;
     }
@@ -577,6 +581,10 @@ const legacy: Record<string, string> = {
       flex: 1 1 auto;
       min-height: 44px;
       padding-inline: 12px;
+      font-size: 0.875rem;
+    }
+
+    .extra summary {
       font-size: 0.875rem;
     }
 

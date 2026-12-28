@@ -23,7 +23,7 @@ const pair: { p: Project; label: string; credit: string; crop?: string }[] = [
 
   <article class="cine grain">
     <a class="cine__pic" href={url(`work/${victory.slug}/`)} tabindex="-1" aria-hidden="true">
-      <Image src={victory.image} alt="" widths={[640, 960, 1202]} sizes="100vw" />
+      <Image src={victory.image} alt="" widths={[640, 960, 1202]} sizes="115vw" />
     </a>
     <div class="wrap cine__in">
       <p class="fg__kind">{kindOf(victory)}</p>
@@ -121,7 +121,8 @@ const pair: { p: Project; label: string; credit: string; crop?: string }[] = [
 
   .cine__pic {
     position: absolute;
-    inset: -8% 0;
+    /* Wider than the frame, so the figure stands to the right of the words */
+    inset: -8% -15% -8% -1%;
     z-index: -2;
   }
 
@@ -162,7 +163,7 @@ const pair: { p: Project; label: string; credit: string; crop?: string }[] = [
 
   .cine__t {
     margin-top: 8px;
-    font-size: clamp(3rem, 1.2rem + 6.6vw, 7.5rem);
+    font-size: clamp(3rem, 1.2rem + 5.4vw, 6.75rem);
     line-height: 0.92;
   }
 
