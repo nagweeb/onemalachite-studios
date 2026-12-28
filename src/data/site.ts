@@ -14,6 +14,8 @@ import type { ImageMetadata } from 'astro';
 import popExterior from '../assets/media/pop-sanctuary-exterior.jpg';
 import popStairs from '../assets/media/pop-temple-stairs.jpg';
 import popTitle from '../assets/media/pop-title.jpg';
+import popCourtyard from '../assets/media/pop-courtyard.jpg';
+import popBraziers from '../assets/media/pop-braziers.jpg';
 import samurai from '../assets/media/dreams-samurai.jpg';
 import brightwater from '../assets/media/brightwater-duel.jpg';
 import patterns from '../assets/media/patterns-window.jpg';
@@ -57,7 +59,7 @@ export const studio = {
   email: 'malachite@onemalachite.com',
   country: 'Canada',
   // Shown on the privacy and terms pages. Change it whenever either page changes.
-  policiesUpdated: '2026-12-26',
+  policiesUpdated: '2026-12-27',
   // The Stan page from the old site returns 404 ("under construction", December 2026).
   // Every current YouTube description links this Calendly event: "Consult, 30 min, web conferencing".
   // It shows no price, so the site does not call it free.
@@ -94,6 +96,9 @@ export interface Video {
   id: string; // YouTube id
   seconds: number;
   date: string; // upload date, ISO
+  /** Full quality copy kept on this site, played instead of YouTube's, with its captions (paths under public/) */
+  file?: string;
+  captions?: string;
 }
 
 export interface Picture {
@@ -176,16 +181,21 @@ export const projects: Project[] = [
       },
       { label: 'License', value: 'Creative Commons Attribution 4.0', href: 'https://creativecommons.org/licenses/by/4.0/' },
     ],
-    video: { id: 'H_7C_fkEyTI', seconds: 66, date: '2026-12-06', title: 'The Price of Purpose, official game trailer' },
+    video: {
+      id: 'H_7C_fkEyTI', seconds: 66, date: '2026-12-06', title: 'The Price of Purpose, official game trailer',
+      file: 'video/the-price-of-purpose-1080p.mp4', captions: 'video/the-price-of-purpose-en.vtt',
+    },
     image: popStairs,
     alt: 'Torch-lit stairs climbing to the red doors of a desert sanctuary, flanked by two cat statues',
     card: popTitle,
     hero: { position: '50% 40%', mood: '#c98a3c' },
     inquiry: 'games',
     stills: [
-      { image: popTitle, alt: 'The title card: the name carved in gold over the sanctuary doors' },
+      { image: popCourtyard, alt: 'The courtyard seen through its arch, with fires burning before the red doors' },
       { image: popExterior, alt: 'The sanctuary half buried in sand, seen from above' },
-      { image: popStairs, alt: 'Torch-lit stairs climbing to the sanctuary’s red doors, flanked by two cat statues' },
+      { image: popBraziers, alt: 'A brazier burning beside a cat statue at the foot of the stairs' },
+      { image: popStairs, alt: 'Stairs climbing to the sanctuary’s red doors, flanked by two cat statues' },
+      { image: popTitle, alt: 'The title card: the name carved in gold over the sanctuary doors' },
     ],
     external: { label: 'Follow on YouTube', href: links.youtubeSubscribe },
   },
@@ -231,10 +241,10 @@ export const projects: Project[] = [
     categories: ['music'],
     role: 'Composer, mix',
     summary:
-      'A sci-fi trailer score for the UJAM scoring contest. As “Periapsis” it won the Platinum Prize for Film/Game Music at the Carl Reinecke International Music Competition 2025.',
+      'An original score for the trailer of Orbital, a science fiction film by Hashem Al-Ghaili, written for the UJAM Sci-Fi Trailer Scoring Contest.',
     body: [
-      'Orbital is a science fiction film by Hashem Al-Ghaili. Henry scored its trailer for the UJAM Sci-Fi Trailer Scoring Contest in 2025, building tension and scale around the moody guitar textures of UJAM’s Virtual Guitarist CINEDREAM.',
-      'Under the title “Periapsis”, the score went on to win the Platinum Prize in the Film/Game Music category of the Carl Reinecke International Music Competition 2025.',
+      'The score builds its tension and scale around moody guitar textures, played with UJAM’s Virtual Guitarist CINEDREAM.',
+      'Henry titled the piece “Periapsis”, the word for the point where an orbit passes closest to the body it circles.',
     ],
     contribution: ['Original score', 'Mix'],
     credits: [
@@ -581,7 +591,7 @@ export interface Discipline extends Picture {
   line: string;
   does: string[];
   services: string[]; // ids, in page order
-  seen: { label: string; href: string }; // the work in the picture
+  seen: { label: string; href: string }; // the work in the picture, credited beside it
   position?: string;
 }
 export const disciplines: Discipline[] = [
@@ -591,7 +601,7 @@ export const disciplines: Discipline[] = [
     does: ['Film scoring', 'Trailer music', 'Game music', 'Adaptive audio', 'Sound design', 'Audio engineering'],
     services: ['film-scoring', 'trailer-music', 'game-music', 'sound-design'],
     image: stormCello, alt: 'A cellist silhouetted in orange light', position: '70% 40%',
-    seen: { label: 'Storm Cello trailer, rescored for a Crow Hill Company competition', href: 'music/#score-3QuWR5tMN8s' },
+    seen: { label: 'Storm Cello trailer, competition rescore', href: 'music/#score-3QuWR5tMN8s' },
   },
   {
     id: 'film', title: 'Film and cinematics',
@@ -632,6 +642,9 @@ export const projectTypes: ProjectType[] = [
   ...services.map((s) => ({ slug: s.id, label: s.title })),
   { slug: 'other', label: 'Something else' },
 ];
+
+/** The same list, grouped by discipline. contact/?area=music opens the form on that group with nothing chosen yet. */
+export const typeGroups = disciplines.map((d) => ({ id: d.id, title: d.title, types: projectTypes.filter((t) => d.services.includes(t.slug)) }));
 
 /**
  * Where inquiries go. Change the recipient or endpoint here and nowhere else.
@@ -685,6 +698,9 @@ export const about = {
   portraitAlt: 'Henry “Malachite” Busili, founder of OneMalachite Studios',
   title: popTitle,
   roles: ['Composer', 'Producer', 'Audio engineer', 'Editor', 'Writer and director', 'Game developer'],
+  // The home page's introduction. The journey, the prize and the dates are told on the Studio page.
+  intro:
+    'Henry “Malachite” Busili is a Canadian composer, filmmaker and certified audio engineer whose work spans film, games and original productions. His scoring work earned a Platinum Prize at the 2025 Carl Reinecke International Music Competition.',
   bio: [
     'Henry “Malachite” Busili is a Canadian composer, producer and certified audio engineer, and the founder of OneMalachite Studios.',
     'He writes cinematic scores, game music and sound design, and he writes, directs and cuts his own concept films. His first film credit, the music and sound design for Gabriel Chiang’s short El Avicultor, dates from 2009.',

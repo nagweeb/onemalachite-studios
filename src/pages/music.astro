@@ -18,14 +18,14 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
 >
   <PageHead
     title="The listening room"
-    lede="Film, trailer and game scores by Henry “Malachite” Busili. Pick one and hear it with the picture it was written for."
+    lede="Film, trailer and game scores by Henry “Malachite” Busili. Choose one and it plays with the picture it was written for."
     crumbs={[['Music', 'music/']]}
     image={score('3QuWR5tMN8s').image}
     position="50% 38%"
-    credit={{ label: 'Storm Cello trailer, rescored for a Crow Hill Company competition', href: 'music/#score-3QuWR5tMN8s' }}
+    credit={{ label: 'Storm Cello trailer, competition rescore', href: 'music/#score-3QuWR5tMN8s' }}
   >
     <div class="mh">
-      <a class="btn btn--primary" href="#scores">Hear {scores.length} scores to picture</a>
+      <a class="btn btn--primary" href="#scores">Explore all {scores.length} scores</a>
       <a class="btn btn--glass" href={links.composerReel} target="_blank" rel="noopener">
         Composer reel <Icon name="external" /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
       </a>

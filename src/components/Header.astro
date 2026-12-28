@@ -141,8 +141,8 @@ const isCurrent = (id: string) => section === id;
   }
 
   .hdr.is-solid {
-    background: rgb(13 21 19 / 0.97);
-    border-bottom-color: var(--line);
+    background: rgb(11 18 16 / 0.985);
+    border-bottom-color: var(--line-strong);
   }
 
   .hdr__in {
@@ -190,11 +190,20 @@ const isCurrent = (id: string) => section === id;
   .nav__list {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 8px;
     padding: 4px;
-    border: 1px solid var(--line-strong);
+    border: 1px solid rgb(236 233 224 / 0.07);
     border-radius: 999px;
-    background: rgb(12 20 17 / 0.6);
+    background: rgb(12 20 17 / 0.34);
+    transition:
+      border-color var(--mid) var(--ease),
+      background-color var(--mid) var(--ease);
+  }
+
+  /* On the solid bar the capsule has nothing to hold against */
+  .is-solid .nav__list {
+    border-color: transparent;
+    background: transparent;
   }
 
   .hdr__cta {
@@ -210,7 +219,7 @@ const isCurrent = (id: string) => section === id;
     padding: 8px 16px;
     font-size: 0.9375rem;
     font-weight: 500;
-    color: var(--text-2);
+    color: #d9ddd8;
     border-radius: 999px;
     transition:
       color var(--fast) var(--ease),
@@ -227,7 +236,18 @@ const isCurrent = (id: string) => section === id;
   .nav__item[aria-current='page'],
   .nav__item[data-current] {
     color: var(--text);
-    background: rgb(76 200 146 / 0.14);
+  }
+
+  .nav__item[aria-current='page']::after,
+  .nav__item[data-current]::after {
+    content: '';
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 5px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--accent);
   }
 
   .nav__item :global(.nav__chev) {
@@ -466,8 +486,18 @@ const isCurrent = (id: string) => section === id;
   }
 
   @media (max-width: 1100px) {
+    .nav__list {
+      gap: 4px;
+    }
+
     .nav__item {
       padding-inline: 12px;
+    }
+
+    .nav__item[aria-current='page']::after,
+    .nav__item[data-current]::after {
+      left: 12px;
+      right: 12px;
     }
   }
 

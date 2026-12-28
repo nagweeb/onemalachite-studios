@@ -79,7 +79,7 @@ import Icon from './Icon.astro';
     justify-content: space-between;
     gap: 16px;
     width: 100%;
-    max-width: 1280px;
+    max-width: 1600px;
     margin-inline: auto;
   }
 
@@ -128,7 +128,7 @@ import Icon from './Icon.astro';
 
   .vd__stage {
     position: relative;
-    width: min(100%, 1280px, (100dvh - 168px) * 16 / 9);
+    width: min(100%, 1600px, (100dvh - 168px) * 16 / 9);
     aspect-ratio: 16 / 9;
     background: #000;
     border-radius: var(--r);
@@ -136,6 +136,7 @@ import Icon from './Icon.astro';
   }
 
   .vd__stage :global(iframe),
+  .vd__stage :global(video),
   .vd__stage :global(img) {
     position: absolute;
     inset: 0;

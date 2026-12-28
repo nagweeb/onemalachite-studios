@@ -34,8 +34,8 @@ const {
     <p class="cb__b">{body}</p>
     <div class="cb__actions">
       <a class="btn btn--primary btn--lg" href={url(primary.href)}>{primary.label} <Icon name="arrow" /></a>
-      <a class="link" href={studio.booking} target="_blank" rel="noopener">
-        {studio.bookingLabel}
+      <a class="btn btn--glass btn--lg" href={studio.booking} target="_blank" rel="noopener">
+        <Icon name="calendar" /> {studio.bookingLabel}
         <span class="sr-only"> on Calendly (opens in a new tab)</span>
       </a>
     </div>
@@ -49,7 +49,7 @@ const {
     isolation: isolate;
     display: grid;
     align-items: center;
-    min-height: clamp(560px, 52vw, 920px);
+    min-height: clamp(540px, 44vw, 780px);
     overflow: hidden;
     background: #040807;
     view-timeline: --cb block;
@@ -74,6 +74,7 @@ const {
     z-index: -1;
     background:
       linear-gradient(180deg, var(--bg) 0, transparent 20%),
+      linear-gradient(0deg, #040807 0, transparent 22%),
       linear-gradient(90deg, rgb(4 8 7 / 0.72) 0, transparent 58%);
   }
 
@@ -102,7 +103,7 @@ const {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 16px 28px;
+    gap: 12px;
     margin-top: 12px;
   }
 
@@ -178,19 +179,19 @@ const {
     }
 
     .cb__pic {
-      height: 360px;
+      height: 296px;
       object-position: 87% 0;
     }
 
     /* Gone well before the picture ends, so no edge runs through the heading */
     .cb:not(.cb--short)::after {
-      height: 361px;
+      height: 297px;
       background: linear-gradient(180deg, var(--bg) 0, transparent 18%, transparent 48%, #040807 80%);
     }
 
     .cb:not(.cb--short) .cb__in {
       gap: 14px;
-      padding-block: 262px 12px;
+      padding-block: 200px 20px;
     }
 
     .cb__t {

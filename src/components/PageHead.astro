@@ -24,7 +24,7 @@ const { title, lede, crumbs, image, position = '50% 50%', credit } = Astro.props
     <h1 class="display h1">{title}</h1>
     {lede && <p class="lede">{lede}</p>}
     <slot />
-    {credit && <p class="ph__credit">In the picture: <a href={url(credit.href)}>{credit.label}</a></p>}
+    {credit && <p class="ph__credit"><span class="sr-only">Pictured: </span><a href={url(credit.href)}>{credit.label}</a></p>}
   </div>
 </header>
 

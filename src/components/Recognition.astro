@@ -1,4 +1,5 @@
 ---
+/** Three facts under the film: the prize, the credits and the training behind the sound. The prize leads. */
 import Icon from './Icon.astro';
 import Laurel from './Laurel.astro';
 import { about, links, fmt } from '../data/site';
@@ -7,40 +8,36 @@ const { award } = about;
 ---
 
 <section class="rec" aria-label="Recognition and credits">
-  <div class="wrap rec__in">
-    <div class="rec__award">
-      <Laurel />
-      <div class="rec__txt">
-        <p class="rec__prize">Platinum Prize</p>
-        <p class="rec__for">Film/Game Music, for “Periapsis”</p>
-        <p class="rec__by">Carl Reinecke International Music Competition 2025</p>
+  <ul class="wrap rec__in">
+    <li class="rec__award">
+      <div class="rec__seal">
+        <Laurel height={76} />
+        <p>
+          <span class="rec__prize">Platinum Prize</span>
+          <span class="rec__for">Film/Game Music, 2025</span>
+        </p>
+        <Laurel height={76} flip />
       </div>
-      <Laurel flip />
-    </div>
-    <ul class="rec__more">
-      <li>
+      <div class="rec__about">
+        <p>Carl Reinecke International Music Competition, for “Periapsis”</p>
         <button class="rec__a" type="button" data-video={award.speech.id} data-title={award.speech.title} data-meta={award.event}>
           <Icon name="play" size={14} />
           <span>Winner’s speech</span>
           <span class="tc">{fmt(award.speech.seconds)}</span>
         </button>
-      </li>
-      <li>
-        <a class="rec__a" href={links.imdb} target="_blank" rel="noopener">
-          <Icon name="external" size={14} />
-          <span>Film credits since 2009</span>
-          <span class="sr-only">on IMDb</span>
-          <span class="sr-only">(opens in a new tab)</span>
-        </a>
-      </li>
-      <li>
-        <a class="rec__a" href={url('studio/')}>
-          <Icon name="arrow" size={14} />
-          <span>Certified audio engineer</span>
-        </a>
-      </li>
-    </ul>
-  </div>
+      </div>
+    </li>
+    <li class="rec__i">
+      <p>Film credits since 2009</p>
+      <a class="rec__a" href={links.imdb} target="_blank" rel="noopener">
+        See them on IMDb <Icon name="external" size={14} /><span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </li>
+    <li class="rec__i">
+      <p>Certified audio engineer</p>
+      <a class="rec__a" href={url('studio/')}>About the studio <Icon name="arrow" size={14} /></a>
+    </li>
+  </ul>
 </section>
 
 <style>
@@ -50,55 +47,69 @@ const { award } = about;
   }
 
   .rec__in {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 24px 48px;
     padding-block: 28px;
-    border-top: 1px solid var(--line);
   }
 
   .rec__award {
     display: flex;
     align-items: center;
-    gap: 20px;
-    color: #b9cfc3;
+    gap: 28px;
   }
 
-  .rec__txt {
+  .rec__seal {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 14px;
+    color: #b9cfc3;
     text-align: center;
   }
 
   .rec__prize {
+    display: block;
     font-family: var(--brand);
-    font-size: clamp(1.375rem, 1.1rem + 0.9vw, 1.875rem);
+    font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem);
     font-weight: 600;
     line-height: 1.1;
+    white-space: nowrap;
     color: var(--text);
   }
 
   .rec__for {
+    display: block;
     margin-top: 6px;
     font-size: 0.9375rem;
     color: var(--accent);
   }
 
-  .rec__by {
-    font-size: 0.875rem;
+  .rec__about > p {
+    max-width: 17.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
     color: var(--text-2);
   }
 
-  .rec__more {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 32px;
+  .rec__i {
+    align-self: center;
+    margin-left: clamp(24px, 2.6vw, 40px);
+    padding-left: clamp(24px, 2.6vw, 40px);
+    border-left: 1px solid var(--line-strong);
+  }
+
+  .rec__i > p {
+    font-family: var(--display);
+    font-size: 1.375rem;
+    line-height: 1.2;
   }
 
   .rec__a {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    min-height: 44px;
+    min-height: 40px;
     font-size: 0.9375rem;
     font-weight: 500;
     color: var(--text-2);
@@ -113,35 +124,53 @@ const { award } = about;
     color: var(--text);
   }
 
-  @media (max-width: 1100px) {
+  /* Tablets and phones: the prize takes a row of its own, the other two share the next */
+  @media (max-width: 1180px) {
     .rec__in {
-      flex-direction: column;
-      gap: 12px;
-      padding-block: 20px 8px;
+      grid-template-columns: 1fr 1fr;
+      row-gap: 24px;
+      padding-block: 24px 20px;
     }
 
-    .rec__more {
+    .rec__award {
+      grid-column: 1 / -1;
       justify-content: center;
+    }
+
+    .rec__i {
+      margin: 0;
+      padding: 0 16px;
+      border: 0;
+      text-align: center;
+    }
+
+    .rec__i + .rec__i {
+      border-left: 1px solid var(--line-strong);
     }
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 640px) {
+    .rec__in {
+      row-gap: 16px;
+      padding-block: 16px 12px;
+    }
+
     .rec__award {
+      flex-direction: column;
       gap: 8px;
+      text-align: center;
     }
 
-    .rec__by {
-      max-width: 15rem;
-      margin-inline: auto;
-      line-height: 1.4;
+    .rec__i {
+      padding: 0 8px;
     }
 
-    .rec__more {
-      gap: 0 20px;
+    .rec__i > p {
+      font-size: 1.1875rem;
     }
 
     .rec__a {
-      gap: 8px;
+      min-height: 44px;
       font-size: 0.875rem;
     }
   }

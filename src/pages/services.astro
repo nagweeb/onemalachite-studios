@@ -23,7 +23,7 @@ import { absolute, url } from '../lib/url';
 >
   <PageHead
     title="Music, film and games, made together"
-    lede="Seven services in three parts. Take one, or have the picture, the score and the sound come from the same place."
+    lede="From an original film score to a complete cinematic production, work with one studio across music, sound and picture."
     crumbs={[['Services', 'services/']]}
     image={project('brightwater').image}
     position="50% 30%"
@@ -42,11 +42,11 @@ import { absolute, url } from '../lib/url';
         <div class="wrap part__in">
           <div class="part__side">
             <div class:list={['part__pic', { 'part__pic--one': d.services.length === 1 }]}>
-              <Image src={d.image} alt={d.alt} widths={[480, 800, 1200]} sizes="(max-width: 960px) 100vw, 44vw" style={`object-position: ${d.position}`} />
+              <Image src={d.image} alt={d.alt} widths={[480, 800, 1200, 1600].filter((w) => w <= d.image.width)} sizes="(max-width: 960px) 100vw, 44vw" style={`object-position: ${d.position}`} />
               <div class="part__cap">
                 <h2 id={`h-${d.id}`} class="display part__t">{d.title}</h2>
                 <p>{d.line}</p>
-                <p class="part__seen">In the picture: <a href={url(d.seen.href)}>{d.seen.label}</a></p>
+                <p class="part__seen"><span class="sr-only">Pictured: </span><a href={url(d.seen.href)}>{d.seen.label}</a></p>
               </div>
             </div>
           </div>

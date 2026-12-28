@@ -71,7 +71,7 @@ const wideSizes = 'max(100vw, 234vh)';
     <div class="hero__card">
       <ThemePlayer id="home-theme" />
       <a class="hero__reel" href={links.composerReel} target="_blank" rel="noopener">
-        Hear the composer reel <Icon name="external" size={14} /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
+        Composer reel <Icon name="external" size={14} /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
       </a>
     </div>
   </div>
@@ -95,13 +95,14 @@ const wideSizes = 'max(100vw, 234vh)';
     /* The film runs up behind the header */
     min-height: clamp(660px, 100svh, 1180px);
     margin-top: calc(-1 * var(--header-h));
-    background: #090f0d;
+    background: var(--bg);
     overflow: hidden;
   }
 
   .film {
     position: absolute;
-    inset: 0;
+    /* Ends above the foot of the hero: the name sits a little smaller and higher, clear of the words */
+    inset: 0 0 5%;
     z-index: -1;
     pointer-events: none;
   }
@@ -121,8 +122,8 @@ const wideSizes = 'max(100vw, 234vh)';
   .film::after {
     content: '';
     position: absolute;
-    inset: 40% 0 0;
-    background: linear-gradient(180deg, rgb(13 21 19 / 0), rgb(13 21 19 / 0.5) 55%, var(--bg));
+    inset: 44% 0 -1px;
+    background: linear-gradient(180deg, rgb(13 21 19 / 0), rgb(13 21 19 / 0.22) 22%, rgb(13 21 19 / 0.62) 46%, rgb(13 21 19 / 0.9) 72%, var(--bg) 96%);
   }
 
   .film__main,
@@ -173,7 +174,16 @@ const wideSizes = 'max(100vw, 234vh)';
     margin-top: 8px;
   }
 
-  /* The studio theme, on dark glass */
+  /* The studio theme and the composer reel share one panel of dark glass */
+  .hero__card {
+    border: 1px solid rgb(236 233 224 / 0.12);
+    border-radius: var(--r-lg);
+    background: rgb(12 20 17 / 0.6);
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+    box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.7);
+  }
+
   .hero__card :global(.tp) {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
@@ -181,12 +191,9 @@ const wideSizes = 'max(100vw, 234vh)';
       'wave wave wave'
       'time time time';
     gap: 12px 16px;
-    padding: 16px;
-    border-color: rgb(236 233 224 / 0.14);
-    background: rgb(12 20 17 / 0.62);
-    backdrop-filter: blur(18px) saturate(1.2);
-    -webkit-backdrop-filter: blur(18px) saturate(1.2);
-    box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.7);
+    padding: 16px 16px 12px;
+    border: 0;
+    background: none;
   }
 
   .hero__card :global(.tp__toggle) {
@@ -220,9 +227,9 @@ const wideSizes = 'max(100vw, 234vh)';
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 44px;
-    margin-top: 4px;
+    min-height: 48px;
     padding-inline: 16px;
+    border-top: 1px solid rgb(236 233 224 / 0.12);
     font-size: 0.9375rem;
     font-weight: 500;
     color: var(--text-2);
@@ -269,6 +276,25 @@ const wideSizes = 'max(100vw, 234vh)';
     display: none;
   }
 
+  /* Laptops: less height, so the name gives some of it to the words */
+  @media (max-height: 820px) and (min-aspect-ratio: 1/1) and (min-width: 701px) {
+    .film {
+      bottom: 9%;
+    }
+
+    .hero__title {
+      font-size: clamp(2.75rem, 1.2rem + 3.2vw, 4.25rem);
+    }
+
+    .hero__copy {
+      gap: 12px;
+    }
+
+    .hero__in {
+      padding-bottom: 32px;
+    }
+  }
+
   /* Upright screens: the taller cut of the film on top, the words on its floor */
   @media (max-aspect-ratio: 1/1), (max-width: 700px) {
     .hero {
@@ -295,12 +321,81 @@ const wideSizes = 'max(100vw, 234vh)';
       padding-block: 74vw 48px;
     }
 
-    .hero__card {
-      max-width: 480px;
+    .hero__sub {
+      max-width: 38rem;
     }
 
     .hero__pause {
       top: calc(var(--header-h) + 4px);
+    }
+  }
+
+  /* Tablets held upright: one full-width bar, player on the left, reel on the right */
+  @media (max-aspect-ratio: 1/1) and (min-width: 701px) {
+    .hero__in {
+      gap: 36px;
+      padding-block: 70vw 56px;
+    }
+
+    .hero__title {
+      font-size: 4.5rem;
+    }
+
+    .hero__card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .hero__card :global(.tp) {
+      grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+      grid-template-areas: 'toggle meta wave time vol';
+      gap: 16px;
+      padding: 14px 16px;
+    }
+
+    .hero__card :global(.tp__wave) {
+      height: 40px;
+    }
+
+    .hero__card :global(.tp__time) {
+      min-width: 0;
+    }
+
+    .hero__reel {
+      gap: 10px;
+      padding-inline: 20px;
+      border-top: 0;
+      border-left: 1px solid rgb(236 233 224 / 0.12);
+    }
+  }
+
+  @media (max-width: 360px) {
+    .hero__in {
+      gap: 24px;
+      padding-top: 68vw;
+    }
+
+    .hero__copy {
+      gap: 12px;
+    }
+
+    .hero__title {
+      font-size: 2.375rem;
+    }
+
+    .hero__sub {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .hero__actions {
+      flex-wrap: nowrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .hero__actions :global(svg) {
+      display: none;
     }
   }
 

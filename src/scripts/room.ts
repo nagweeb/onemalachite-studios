@@ -15,13 +15,21 @@ document.querySelectorAll<HTMLElement>('[data-room]').forEach((room) => {
   let frame: HTMLIFrameElement | null = null;
   let hello = 0; // asks the player for updates until it answers
   let answered = false;
+  let buffering = false;
   let time = 0;
   let inView = true;
 
-  const state = (s: 'idle' | 'loading' | 'playing' | 'paused') => {
+  // 'waiting' is a loaded player that hasn't said it is playing: some phones want a second tap, on the video itself
+  type State = 'idle' | 'loading' | 'waiting' | 'playing' | 'paused';
+  const words: Record<State, string> = { idle: 'Ready to play', loading: 'Loading', waiting: 'Press play on the video', playing: 'Now playing', paused: 'Paused' };
+  const state = (s: State) => {
     room.dataset.state = s;
+    const status = one('[data-s]');
+    if (status.textContent !== words[s]) status.textContent = words[s];
+    verb(row, s === 'playing' ? 'Pause ' : 'Play ');
     mini();
   };
+  const verb = (r: HTMLElement, to: string) => (r.querySelector('[data-verb]')!.textContent = to);
   const tell = (func: string) => frame?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args: [] }), PLAYER);
   const progress = () => row.style.setProperty('--p', String(Math.min(1, time / Number(row.dataset.seconds))));
 
@@ -57,7 +65,7 @@ document.querySelectorAll<HTMLElement>('[data-room]').forEach((room) => {
   function start() {
     window.clearInterval(hello);
     frame?.remove();
-    answered = false;
+    answered = buffering = false;
     time = 0;
     frame = document.createElement('iframe');
     frame.src = `${PLAYER}/embed/${row.dataset.track}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
@@ -73,13 +81,16 @@ document.querySelectorAll<HTMLElement>('[data-room]').forEach((room) => {
       if (answered || frame !== mine) return window.clearInterval(hello);
       mine.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: room.id, channel: 'widget' }), PLAYER);
     }, 400);
-    mine.addEventListener('load', () => frame === mine && room.dataset.state === 'loading' && state('playing'));
+    // Only the player's own word turns the bars on
+    mine.addEventListener('load', () =>
+      window.setTimeout(() => frame === mine && !buffering && room.dataset.state === 'loading' && state('waiting'), 4000),
+    );
   }
 
+  /** Puts a score on the screen. What was happening carries on: music goes on with the new score, silence stays silent. */
   function choose(next: HTMLButtonElement) {
-    const was = room.dataset.state;
-    if (next === row) return was === 'idle' ? start() : undefined;
-    const playing = was !== 'idle';
+    if (next === row) return;
+    const playing = room.dataset.state !== 'idle';
     if (playing) stop();
     row.removeAttribute('aria-current');
     row = next;
@@ -93,11 +104,26 @@ document.querySelectorAll<HTMLElement>('[data-room]').forEach((room) => {
     room.style.setProperty('--tint', d.tint!);
     swap(art, d.src!, d.srcset);
     swap(glow, d.glowsrc!);
-    // Whatever was happening carries on: music keeps playing with the new score, silence stays silent
     if (playing) start();
   }
 
-  rows.forEach((r) => r.addEventListener('click', () => choose(r)));
+  // Pressing a row plays it. Pressing the one that is playing pauses it.
+  rows.forEach((r) =>
+    r.addEventListener('click', () => {
+      if (r !== row) {
+        choose(r);
+        if (room.dataset.state === 'idle') start();
+      } else if (room.dataset.state === 'idle') start();
+      else if (room.dataset.state === 'playing') tell('pauseVideo');
+      else if (room.dataset.state !== 'loading') tell('playVideo');
+    }),
+  );
+  room.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const open = rows.filter((r) => !r.closest('[hidden]'));
+      if (open.length) choose(open[(open.indexOf(row) + Number(b.dataset.step) + open.length) % open.length]);
+    }),
+  );
   play.addEventListener('click', () => {
     start();
     frame?.focus({ preventScroll: true });
@@ -119,6 +145,7 @@ document.querySelectorAll<HTMLElement>('[data-room]').forEach((room) => {
       progress();
       mini();
     }
+    if (typeof info.playerState === 'number') buffering = info.playerState === 3;
     if (info.playerState === 0) stop();
     else if (info.playerState === 1) state('playing');
     else if (info.playerState === 2) state('paused');
@@ -128,7 +155,7 @@ document.querySelectorAll<HTMLElement>('[data-room]').forEach((room) => {
   document.addEventListener('media:play', (e) => (e as CustomEvent).detail !== room && frame && stop());
 
   function mini() {
-    if (room.dataset.state !== 'playing' || inView) return hideMini(room);
+    if ((room.dataset.state !== 'playing' && !(room.dataset.state === 'waiting' && !answered)) || inView) return hideMini(room);
     showMini({
       owner: room,
       title: row.dataset.title!,

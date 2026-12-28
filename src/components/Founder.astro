@@ -12,13 +12,7 @@ import { url } from '../lib/url';
   <div class="wrap fd__in">
     <div class="fd__copy">
       <h2 id="studio-title" class="display fd__h">Founded on one calling</h2>
-      <div class="fd__text">
-        <p>{about.bio[0]}</p>
-        <p>
-          His first film credit dates from 2009. In 2024 he left his job to follow that calling, and has since scored more than a dozen films,
-          trailers and games, mostly through open scoring competitions.
-        </p>
-      </div>
+      <p class="fd__text">{about.intro}</p>
       <blockquote class="fd__q"><p>{studio.motto}.</p></blockquote>
       <a class="link" href={url('studio/')}>Meet Henry <Icon name="arrow" /></a>
     </div>
@@ -49,7 +43,7 @@ import { url } from '../lib/url';
     grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
     align-items: end;
     gap: clamp(24px, 4vw, 72px);
-    padding-top: clamp(64px, 7vw, 112px);
+    padding-top: clamp(56px, 5.5vw, 88px);
   }
 
   .fd__copy {
@@ -57,7 +51,7 @@ import { url } from '../lib/url';
     gap: 28px;
     justify-items: start;
     align-self: center;
-    padding-bottom: clamp(56px, 7vw, 112px);
+    padding-bottom: clamp(56px, 5.5vw, 88px);
   }
 
   .fd__h {
@@ -68,17 +62,10 @@ import { url } from '../lib/url';
   }
 
   .fd__text {
-    display: grid;
-    gap: 14px;
-    max-width: 34rem;
-    font-size: 1.0625rem;
-    color: var(--text-2);
-  }
-
-  .fd__text p:first-child {
-    font-size: 1.1875rem;
+    max-width: 35rem;
+    font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
     line-height: 1.5;
-    color: var(--text);
+    text-wrap: pretty;
   }
 
   .fd__q {
@@ -90,15 +77,34 @@ import { url } from '../lib/url';
   }
 
   .fd__pic {
-    max-width: 600px;
+    position: relative;
+    max-width: 550px;
     justify-self: center;
-    filter: drop-shadow(0 0 60px rgb(4 14 10 / 0.7));
+  }
+
+  /* Where the coat meets the wall: a soft shadow behind, then the wall's own dark rising over the shoulders */
+  .fd__pic::before,
+  .fd__pic::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .fd__pic::before {
+    inset: 14% -16% -4%;
+    z-index: -1;
+    background: radial-gradient(50% 50% at 54% 62%, rgb(3 10 7 / 0.78), rgb(3 10 7 / 0.4) 48%, transparent 74%);
+  }
+
+  .fd__pic::after {
+    inset: 52% -10% 0;
+    background: radial-gradient(70% 92% at 50% 0, transparent 52%, rgb(9 26 19 / 0.62) 82%, #0a1d16 100%);
   }
 
   .fd__pic :global(img) {
     width: 100%;
-    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 98%), linear-gradient(90deg, #000 80%, transparent 99%);
-    mask-image: linear-gradient(180deg, #000 70%, transparent 98%), linear-gradient(90deg, #000 80%, transparent 99%);
+    -webkit-mask-image: linear-gradient(180deg, #000 58%, rgb(0 0 0 / 0.72) 78%, transparent 99%), linear-gradient(90deg, transparent 1%, #000 16%, #000 78%, transparent 99%);
+    mask-image: linear-gradient(180deg, #000 58%, rgb(0 0 0 / 0.72) 78%, transparent 99%), linear-gradient(90deg, transparent 1%, #000 16%, #000 78%, transparent 99%);
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
   }
@@ -106,18 +112,18 @@ import { url } from '../lib/url';
   @media (max-width: 760px) {
     .fd__in {
       grid-template-columns: minmax(0, 1fr);
-      padding-top: 24px;
+      padding-top: 40px;
       gap: 0;
     }
 
     .fd__pic {
       order: -1;
-      width: 76%;
+      width: 72%;
     }
 
     .fd__copy {
       gap: 22px;
-      margin-top: -44px;
+      margin-top: -12px;
       padding-bottom: 32px;
       position: relative;
     }

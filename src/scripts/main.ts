@@ -310,7 +310,14 @@ if (viewer) {
   const isShown = (el: HTMLElement) => !el.closest('[hidden]');
   const clearStage = () => {
     window.clearTimeout(failTimer);
-    $$('iframe, img', stage).forEach((n) => n.remove());
+    $$('iframe, img, video', stage).forEach((n) => {
+      if (n instanceof HTMLVideoElement) {
+        n.pause();
+        n.removeAttribute('src');
+        n.load(); // lets go of the download
+      }
+      n.remove();
+    });
   };
 
   const load = (trigger: HTMLElement) => {
@@ -321,7 +328,31 @@ if (viewer) {
     titleEl.textContent = trigger.dataset.title ?? '';
     metaEl.textContent = trigger.dataset.meta ?? '';
     const vid = trigger.dataset.video;
-    if (vid) {
+    if (vid && trigger.dataset.file) {
+      // A full quality copy on this site: plays at once, with the browser's own controls
+      const v = document.createElement('video');
+      v.controls = v.autoplay = v.playsInline = true;
+      v.src = trigger.dataset.file;
+      v.setAttribute('aria-label', trigger.dataset.title ?? 'Video');
+      if (trigger.dataset.captions) {
+        const t = document.createElement('track');
+        Object.assign(t, { kind: 'captions', src: trigger.dataset.captions, srclang: 'en', label: 'English' });
+        v.append(t);
+      }
+      const watchUrl = `https://www.youtube.com/watch?v=${vid}`;
+      v.addEventListener('loadeddata', () => (loading.hidden = true));
+      v.addEventListener('error', () => {
+        if (!stage.contains(v)) return;
+        v.remove();
+        loading.hidden = true;
+        errorBox.hidden = false;
+      });
+      stage.append(v);
+      v.play().catch(() => {}); // refused: the controls are there to start it
+      ext.href = errorLink.href = watchUrl;
+      ext.hidden = false;
+      announcePlay('video');
+    } else if (vid) {
       const watchUrl = `https://www.youtube.com/watch?v=${vid}`;
       const f = document.createElement('iframe');
       f.src = `https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0&playsinline=1`;
@@ -534,6 +565,12 @@ if (formEl) {
     const match = [...typeSelect.options].find((o) => o.value && [o.value, o.text, o.dataset.alias ?? ''].some((x) => x.toLowerCase() === wanted));
     if (match) typeSelect.value = match.value;
   }
+  // A broad link (contact/?area=music) brings that group of services to the top and asks which one, choosing nothing
+  const area = $$<HTMLOptGroupElement>('optgroup', typeSelect).find((g) => g.dataset.area === params.get('area'));
+  if (area && !typeSelect.value) {
+    typeSelect.options[0].after(area);
+    typeSelect.options[0].text = `Choose a service in ${area.label.toLowerCase()}`;
+  }
   const errFor = (f: Element) => document.getElementById(`e-${f.id.replace(/^f-/, '')}`);
   const check = (f: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
     if (f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) f.value = f.value.replace(/^\s+$/, '');
@@ -691,12 +728,14 @@ const disciplines = $('[data-disciplines]');
 if (disciplines) {
   const heads = $$<HTMLButtonElement>('[data-dc]', disciplines);
   const pics = $$('.dc__pic', disciplines);
+  const seen = $$('.dc__seen p', disciplines);
   heads.forEach((h, i) =>
     h.addEventListener('click', () => {
       heads.forEach((o, n) => {
         o.setAttribute('aria-expanded', String(n === i));
         o.closest('li')!.toggleAttribute('data-open', n === i);
         pics[n].classList.toggle('is-on', n === i);
+        seen[n].classList.toggle('is-on', n === i);
       });
     }),
   );

@@ -10,15 +10,16 @@ import near from '../assets/media/pop-temple-stairs.jpg';
 import Icon from './Icon.astro';
 import { project, fmt } from '../data/site';
 import { url } from '../lib/url';
+import { watch } from '../lib/watch';
 const p = project('the-price-of-purpose');
 ---
 
 <section class="pop" id="purpose" aria-labelledby="pop-title">
   <div class="pop__stage grain">
     <div class="pop__scene" aria-hidden="true">
-      <Image class="pop__far" src={far} alt="" widths={[768, 1280]} sizes="100vw" />
+      <Image class="pop__far" src={far} alt="" widths={[768, 1280, 1920]} sizes="100vw" />
       <div class="pop__near">
-        <Image src={near} alt="" widths={[768, 1280]} sizes="100vw" />
+        <Image src={near} alt="" widths={[768, 1280, 1920]} quality={86} sizes="100vw" />
         <span class="pop__fire pop__fire--l"></span>
         <span class="pop__fire pop__fire--r"></span>
       </div>
@@ -28,7 +29,7 @@ const p = project('the-price-of-purpose');
       <h2 id="pop-title" class="pop__title"><span>The Price</span> <span><small>of</small> Purpose</span></h2>
       <p class="pop__line">{p.body[0]}</p>
       <div class="pop__actions">
-        <button class="btn btn--primary" type="button" data-video={p.video.id} data-title={p.video.title} data-meta="Unreal Engine · In development">
+        <button class="btn btn--primary" type="button" {...{ ...watch(p), 'data-meta': 'Unreal Engine · In development' }}>
           <Icon name="play" /> Watch the trailer <span class="tc">{fmt(p.video.seconds)}</span>
         </button>
         <a class="btn btn--ghost" href={url(`work/${p.slug}/`)}>About the game</a>
@@ -67,8 +68,8 @@ const p = project('the-price-of-purpose');
     inset: 0;
     background:
       linear-gradient(180deg, #0a1c15 0, rgb(10 12 8 / 0.35) 14%, transparent 32%),
-      linear-gradient(0deg, var(--bg) 0, rgb(10 7 5 / 0.8) 14%, transparent 52%),
-      linear-gradient(90deg, rgb(10 7 5 / 0.66) 0, transparent 52%);
+      linear-gradient(0deg, #0f0d0a 0, rgb(12 9 6 / 0.86) 12%, rgb(10 7 5 / 0.6) 30%, rgb(10 7 5 / 0.2) 48%, transparent 62%),
+      linear-gradient(90deg, rgb(10 7 5 / 0.72) 0, rgb(10 7 5 / 0.34) 34%, transparent 58%);
   }
 
   .pop__scene :global(img) {
@@ -174,7 +175,7 @@ const p = project('the-price-of-purpose');
   @supports (animation-timeline: view()) {
     @media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
       .pop {
-        height: 195vh;
+        height: 160vh;
       }
 
       .pop__stage {
@@ -188,13 +189,20 @@ const p = project('the-price-of-purpose');
         display: block;
         animation: pop-far linear both;
         animation-timeline: var(--tl);
-        animation-range: entry 40% contain 62%;
+        animation-range: entry 30% contain 70%;
       }
 
       .pop__near {
         animation: pop-near linear both;
         animation-timeline: var(--tl);
-        animation-range: contain 8% contain 100%;
+        animation-range: entry 92% exit 30%;
+      }
+
+      /* The words drift a little slower than the scene, which is where the depth comes from */
+      .pop__copy {
+        animation: pop-words linear both;
+        animation-timeline: var(--tl);
+        animation-range: entry 60% exit 20%;
       }
     }
 
@@ -220,12 +228,21 @@ const p = project('the-price-of-purpose');
       opacity: 0;
       transform: scale(1.02);
     }
-    38% {
+    34% {
       opacity: 1;
     }
     100% {
       opacity: 1;
-      transform: scale(1.42);
+      transform: scale(1.46);
+    }
+  }
+
+  @keyframes pop-words {
+    from {
+      transform: translateY(40px);
+    }
+    to {
+      transform: translateY(-16px);
     }
   }
 
@@ -240,7 +257,7 @@ const p = project('the-price-of-purpose');
 
   @media (max-width: 760px) {
     .pop__stage {
-      min-height: 540px;
+      min-height: 590px;
     }
 
     .pop__scene {
@@ -256,7 +273,7 @@ const p = project('the-price-of-purpose');
 
     .pop__copy {
       gap: 16px;
-      padding-block: 220px 32px;
+      padding-block: 270px 32px;
     }
 
     .pop__actions .btn {

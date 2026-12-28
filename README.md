@@ -29,7 +29,7 @@ npm test           # browser tests against dist/, see Tests
 | `/music/` | Listening room with every score to picture (`#score-<youtube id>` opens one), studio theme, composer reel cue list |
 | `/services/` | Music, film and game services; each has an inquiry button that preselects its type, and a listen or view button where there is work to show |
 | `/studio/` | Henry's background, dates, the Platinum Prize, IMDb credits, support links |
-| `/contact/` | Inquiry form, email and booking link. `?type=film-scoring` (any service id) preselects a type |
+| `/contact/` | Inquiry form, email and booking link. `?type=film-scoring` (any service id) preselects a type; `?area=music` (`film`, `games`) puts that group of services first and leaves the choice open |
 | `/privacy/` | What is collected, why, by which services, how long, and how to ask for it (Canada, PIPEDA) |
 | `/terms/` | Inquiries and quotes, payments and refunds, copyright, accessibility, law |
 | `/404` | Not-found page |

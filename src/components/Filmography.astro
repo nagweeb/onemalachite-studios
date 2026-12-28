@@ -4,12 +4,14 @@ import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { project, fmt, kindOf, type Project } from '../data/site';
 import { url } from '../lib/url';
+import { watch } from '../lib/watch';
+import Laurel from './Laurel.astro';
 const [victory, orbital, bright, tether] = ['visions-of-victory', 'orbital-periapsis', 'brightwater', 'tethergeist'].map(project);
-const pair: [Project, string][] = [
-  [bright, 'Written, directed and cut by Henry Busili. Visuals made with AI, music licensed.'],
-  [tether, 'Written for the Indie Game Music Contest. Game by O. and Co. Games.'],
+const pair: { p: Project; label: string; credit: string; crop?: string }[] = [
+  { p: bright, label: 'Watch the trailer', credit: 'Written, directed and cut by Henry Busili. Music and narration licensed.', crop: 'object-position: 50% 30%' },
+  // Cropped in, so the game's on-screen gauge stays out of the picture
+  { p: tether, label: 'Watch with the score', credit: 'A game by O. and Co. Games, scored for the Indie Game Music Contest.', crop: 'scale: 1.2; transform-origin: 55% 100%' },
 ];
-const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video.title, 'data-meta': `${p.relation} · ${p.role}` });
 ---
 
 <section class="fg" id="work" aria-labelledby="work-title">
@@ -24,14 +26,15 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
       <Image src={victory.image} alt="" widths={[640, 960, 1202]} sizes="100vw" />
     </a>
     <div class="wrap cine__in">
-      <div>
-        <p class="fg__kind">{kindOf(victory)}</p>
-        <h3 class="display cine__t"><a href={url(`work/${victory.slug}/`)}>{victory.title}</a></h3>
-        <p class="cine__s">A warrior dreams his battles before they happen, so he walks into them at peace.</p>
+      <p class="fg__kind">{kindOf(victory)}</p>
+      <h3 class="display cine__t"><a href={url(`work/${victory.slug}/`)}>{victory.title}</a></h3>
+      <p class="cine__s">A warrior dreams his battles before they happen, so he walks into them at peace.</p>
+      <div class="cine__a">
+        <button class="btn btn--primary" type="button" {...watch(victory)}>
+          <Icon name="play" /> Watch the film <span class="tc">{fmt(victory.video.seconds)}</span>
+        </button>
+        <a class="link" href={url(`work/${victory.slug}/`)}>About the film</a>
       </div>
-      <button class="btn btn--glass" type="button" {...watch(victory)}>
-        <Icon name="play" /> Watch the film <span class="tc">{fmt(victory.video.seconds)}</span>
-      </button>
     </div>
   </article>
 
@@ -40,15 +43,17 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
       <Image src={orbital.image} alt="" widths={[480, 732]} sizes="(max-width: 760px) 88vw, 46vw" />
     </a>
     <div class="orb__copy">
-      <p class="fg__kind">{kindOf(orbital)}</p>
+      <p class="fg__kind orb__k">
+        {kindOf(orbital)}
+        <span class="orb__won"><Laurel height={30} /> Platinum Prize <Laurel height={30} flip /></span>
+      </p>
       <h3 class="display orb__t"><a href={url(`work/${orbital.slug}/`)}>Periapsis</a></h3>
       <p class="orb__s">
-        The prize-winning score to the trailer of Orbital, a film by Hashem Al-Ghaili. Written for the UJAM Sci-Fi Trailer Scoring
-        Contest.
+        An original score for the trailer of Orbital, a film by Hashem Al-Ghaili, written for the UJAM Sci-Fi Trailer Scoring Contest.
       </p>
       <div class="orb__a">
         <button class="btn btn--primary" type="button" {...watch(orbital)}>
-          <Icon name="play" /> Hear it to picture <span class="tc">{fmt(orbital.video.seconds)}</span>
+          <Icon name="play" /> Watch the scored trailer <span class="tc">{fmt(orbital.video.seconds)}</span>
         </button>
         <a class="link" href={url(`work/${orbital.slug}/`)}>About the score</a>
       </div>
@@ -57,24 +62,22 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
 
   <div class="wrap duo">
     {
-      pair.map(([p, credit]) => (
+      pair.map(({ p, label, credit, crop }) => (
         <article class="duo__i">
-          <a class="duo__pic frame zoom" href={url(`work/${p.slug}/`)} tabindex="-1" aria-hidden="true">
-            <Image src={p.image} alt="" widths={[480, 760, 1132]} sizes="(max-width: 760px) 100vw, 56vw" />
-          </a>
-          <div class="duo__row">
-            <div>
-              <h3 class="display h3">
-                <a href={url(`work/${p.slug}/`)}>{p.title.replace(' score', '')}</a>
-              </h3>
-              <p class="duo__c">{p.relation}, {p.year}</p>
-              <p class="duo__c">{credit}</p>
-            </div>
-            <button class="round" type="button" {...watch(p)}>
-              <Icon name="play" size={18} />
-              <span class="sr-only">Watch {p.video.title}, {fmt(p.video.seconds)}</span>
+          <div class="duo__pic">
+            <a class="zoom" href={url(`work/${p.slug}/`)} tabindex="-1" aria-hidden="true">
+              <Image src={p.image} alt="" widths={[480, 760, 1132]} sizes="(max-width: 760px) 100vw, 50vw" style={crop} />
+            </a>
+            <button class="btn btn--glass duo__play" type="button" {...watch(p)}>
+              <Icon name="play" /> {label} <span class="tc">{fmt(p.video.seconds)}</span>
+              <span class="sr-only">, {p.video.title}</span>
             </button>
           </div>
+          <p class="fg__kind">{kindOf(p)}</p>
+          <h3 class="display duo__t">
+            <a href={url(`work/${p.slug}/`)}>{p.title.replace(' score', '')}</a>
+          </h3>
+          <p class="duo__c">{credit}</p>
         </article>
       ))
     }
@@ -84,7 +87,9 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
 <style>
   .fg {
     position: relative;
-    padding-block: clamp(48px, 7vw, 120px) clamp(48px, 6vw, 96px);
+    padding-block: clamp(48px, 5.5vw, 96px) clamp(40px, 5vw, 80px);
+    /* The last of the sanctuary's warm light, falling off into the green */
+    background: linear-gradient(180deg, #0f0d0a 0, rgb(15 13 10 / 0.72) 90px, rgb(15 13 10 / 0.3) 220px, transparent 400px);
   }
 
   .fg__head {
@@ -93,7 +98,7 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
     align-items: end;
     justify-content: space-between;
     gap: 16px 32px;
-    margin-bottom: clamp(28px, 3.5vw, 56px);
+    margin-bottom: clamp(24px, 2.6vw, 40px);
   }
 
   .fg__kind {
@@ -106,7 +111,7 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
     position: relative;
     display: flex;
     align-items: flex-end;
-    height: clamp(480px, 46vw, 860px);
+    height: clamp(480px, 42vw, 780px);
     overflow: hidden;
     isolation: isolate;
     background: #03090b;
@@ -134,17 +139,20 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
     z-index: -1;
     background:
       linear-gradient(0deg, rgb(3 9 11 / 0.92), rgb(3 9 11 / 0.1) 55%, transparent),
-      radial-gradient(66% 90% at 0 100%, rgb(3 9 11 / 0.84), transparent);
+      radial-gradient(72% 110% at 0 100%, rgb(3 9 11 / 0.92), rgb(3 9 11 / 0.6) 45%, transparent);
     pointer-events: none;
   }
 
   .cine__in {
+    padding-block: 40px clamp(28px, 3.6vw, 52px);
+  }
+
+  .cine__a {
     display: flex;
     flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 24px 40px;
-    padding-block: 40px clamp(28px, 4vw, 56px);
+    align-items: center;
+    gap: 12px 28px;
+    margin-top: 24px;
   }
 
   .cine .fg__kind {
@@ -162,7 +170,7 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
     max-width: 30rem;
     margin-top: 16px;
     font-size: 1.0625rem;
-    color: var(--text-2);
+    color: #dfe3de;
   }
 
   /* The station seen through the hull: the picture is already a round window, so it is shown as one */
@@ -171,7 +179,7 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: center;
     gap: clamp(32px, 5vw, 96px);
-    padding-block: clamp(56px, 7vw, 120px);
+    padding-block: clamp(48px, 5vw, 88px);
     view-timeline: --orb block;
     --tl: --orb; /* read through a variable: the build would otherwise fold the timeline into a shorthand browsers reject */
   }
@@ -190,6 +198,22 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
     object-fit: cover;
     object-position: 38% 50%;
     transform: scale(1.06);
+  }
+
+  .orb__k {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+  }
+
+  .orb__won {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #b9cfc3;
   }
 
   .orb__copy {
@@ -218,37 +242,69 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
     margin-top: 4px;
   }
 
+  /* Two pieces, one spread: same picture size, every line of text level with its neighbour */
   .duo {
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: clamp(20px, 3vw, 48px);
-    align-items: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 clamp(16px, 1.8vw, 28px);
   }
 
-  .duo__i:nth-child(2) {
-    margin-top: clamp(0px, 6vw, 96px);
+  .duo__i {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    justify-items: start;
   }
 
   .duo__pic {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    margin-bottom: 20px;
+    overflow: hidden;
+    border-radius: var(--r);
+  }
+
+  .duo__pic a {
     display: block;
-    aspect-ratio: 16 / 10;
+    height: 100%;
   }
 
-  .duo__i:nth-child(2) .duo__pic {
-    aspect-ratio: 6 / 5;
+  .duo__pic :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
-  .duo__row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-top: 16px;
+  .duo__pic::after {
+    content: '';
+    position: absolute;
+    inset: 55% 0 0;
+    background: linear-gradient(0deg, rgb(3 9 11 / 0.6), transparent);
+    pointer-events: none;
+  }
+
+  .duo__play {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1;
+    background: rgb(6 12 10 / 0.72);
+  }
+
+  .duo__i:hover .duo__play {
+    border-color: rgb(236 233 224 / 0.7);
+  }
+
+  .duo__t {
+    margin-top: 6px;
+    font-size: clamp(2.25rem, 1.4rem + 1.9vw, 3.25rem);
+    line-height: 1;
   }
 
   .duo__c {
-    margin-top: 4px;
-    font-size: 0.9375rem;
+    max-width: 30rem;
+    margin-top: 12px;
     color: var(--text-2);
   }
 
@@ -313,8 +369,8 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
       inset: -6% 0 14%;
     }
 
-    .cine__in {
-      gap: 20px;
+    .cine__a {
+      margin-top: 18px;
     }
 
     .fg__head {
@@ -345,12 +401,26 @@ const watch = (p: Project) => ({ 'data-video': p.video.id, 'data-title': p.video
 
     .duo {
       grid-template-columns: minmax(0, 1fr);
-      gap: 28px;
+      row-gap: 0;
     }
 
-    .duo__i:nth-child(2) .duo__pic,
+    .duo__i + .duo__i {
+      margin-top: 32px;
+    }
+
     .duo__pic {
       aspect-ratio: 16 / 10;
+      margin-bottom: 14px;
+    }
+
+    .duo__play {
+      left: 12px;
+      bottom: 12px;
+    }
+
+    .duo__c {
+      margin-top: 8px;
+      font-size: 0.9375rem;
     }
   }
 </style>

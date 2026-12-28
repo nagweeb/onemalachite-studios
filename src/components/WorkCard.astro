@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import { fmt, kindOf, type Project } from '../data/site';
 import { url } from '../lib/url';
+import { watch } from '../lib/watch';
 
 interface Props {
   p: Project;
@@ -16,14 +17,14 @@ const sizes = size === 'normal' ? '(max-width: 860px) 100vw, 58vw' : size === 'w
 
 <article class:list={['wc', `wc--${size}`]} data-cats={p.categories.join(' ')}>
   <a class="wc__media zoom" href={url(`work/${p.slug}/`)} tabindex="-1" aria-hidden="true" style={`view-transition-name: pic-${p.slug}`}>
-    <Image src={p.image} alt="" widths={[480, 720, 960, 1280]} sizes={sizes} loading={size === 'lead' ? 'eager' : 'lazy'} />
+    <Image src={p.image} alt="" widths={[480, 720, 960, 1280, 1920].filter((w) => w <= Math.max(1280, p.image.width))} sizes={sizes} loading={size === 'lead' ? 'eager' : 'lazy'} />
   </a>
   <div class="wc__body">
     <p class="wc__kind">{kindOf(p)}{p.status && <span>. {p.status}</span>}</p>
     <H class:list={['wc__title', p.slug === 'the-price-of-purpose' ? 'wc__title--carved' : 'display']}><a href={url(`work/${p.slug}/`)}>{p.title}</a></H>
     <p class="wc__sum">{p.summary}</p>
     <div class="wc__foot">
-      <button class:list={['btn', size === 'lead' ? 'btn--primary' : 'btn--ghost btn--sm']} type="button" data-video={p.video.id} data-title={p.video.title} data-meta={`${p.relation} · ${p.role}`}>
+      <button class:list={['btn', size === 'lead' ? 'btn--primary' : 'btn--ghost btn--sm']} type="button" {...watch(p)}>
         <Icon name="play" /> Watch <span class="tc">{fmt(p.video.seconds)}</span>
         <span class="sr-only">{p.video.title}</span>
       </button>

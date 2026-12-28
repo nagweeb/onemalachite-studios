@@ -7,6 +7,7 @@ import Icon from '../../components/Icon.astro';
 import Laurel from '../../components/Laurel.astro';
 import { projects, about, fmt, yt, kindOf, type Project } from '../../data/site';
 import { url, absolute } from '../../lib/url';
+import { watch } from '../../lib/watch';
 
 export function getStaticPaths() {
   return projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, more: [1, 2].map((n) => projects[(i + n) % projects.length]) } }));
@@ -18,9 +19,10 @@ interface Props {
 }
 const { p, more } = Astro.props;
 const hero = { layout: 'cover', image: p.image, position: '50% 50%', mood: '#4cc892', zoom: 1, ...p.hero };
-const watch = { 'data-video': p.video.id, 'data-title': p.video.title, 'data-meta': `${p.relation} · ${p.role}` };
 // Written, directed and cut by one person: the named credits already say it all
 const contribution = p.categories.includes('film') ? undefined : p.contribution.join(', ');
+// What the button promises: a scored trailer, or the game's own footage with the score
+const watchScore = p.medium === 'Trailer score' ? 'Watch the scored trailer' : 'Watch with the score';
 const { award } = about;
 const won = p.slug === 'orbital-periapsis';
 const site = Astro.site;
@@ -29,7 +31,7 @@ const isGame = p.categories.includes('games') && p.relation === 'Original studio
 
 // Full-size versions for the viewer
 const stills = await Promise.all(
-  (p.stills ?? []).map(async (s) => ({ ...s, full: (await getImage({ src: s.image, width: 1280, format: 'webp' })).src })),
+  (p.stills ?? []).map(async (s) => ({ ...s, full: (await getImage({ src: s.image, width: Math.min(1920, s.image.width), format: 'webp', quality: 86 })).src })),
 );
 const ogImage = await getImage({ src: p.card ?? p.image, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
 
@@ -40,6 +42,7 @@ const video = {
   thumbnailUrl: `https://i.ytimg.com/vi/${p.video.id}/maxresdefault.jpg`,
   uploadDate: p.video.date,
   duration: `PT${p.video.seconds}S`,
+  ...(p.video.file && { contentUrl: absolute(site, p.video.file) }),
   embedUrl: `https://www.youtube-nocookie.com/embed/${p.video.id}`,
   contentUrl: yt(p.video.id),
 };
@@ -74,7 +77,7 @@ const work = {
         <Image
           src={hero.image}
           alt={p.alt}
-          widths={[640, 960, 1280]}
+          widths={[640, 960, 1280, 1920].filter((w) => w <= hero.image.width)}
           sizes={hero.layout === 'porthole' ? '(max-width: 860px) 88vw, 46vw' : '100vw'}
           loading="eager"
           fetchpriority="high"
@@ -88,8 +91,8 @@ const work = {
           <h1 class:list={['pj__t', isGame ? 'pj__t--carved' : 'display']}>{p.title}</h1>
           <p class="pj__sum">{p.summary}</p>
           <div class="pj__a">
-            <button class="btn btn--primary btn--lg" type="button" {...watch}>
-              <Icon name="play" /> {p.relation === 'Original short film' ? 'Watch the film' : p.categories.includes('music') ? 'Hear it to picture' : 'Watch the trailer'}
+            <button class="btn btn--primary btn--lg" type="button" {...watch(p)}>
+              <Icon name="play" /> {p.relation === 'Original short film' ? 'Watch the film' : p.categories.includes('music') ? watchScore : 'Watch the trailer'}
               <span class="tc">{fmt(p.video.seconds)}</span>
             </button>
             {
@@ -113,7 +116,7 @@ const work = {
 
       <aside class="pj-facts" aria-label="Credits">
         <dl>
-          {contribution && <div><dt>Our part</dt><dd>{contribution}</dd></div>}
+          {contribution && <div><dt>Studio contribution</dt><dd>{contribution}</dd></div>}
           {
             p.credits.map((c) => (
               <div>
@@ -158,19 +161,19 @@ const work = {
     {
       stills.length > 0 && (
         <section class="wrap pj-gallery" aria-labelledby="stills-title">
-          <h2 id="stills-title" class="display h3">{isGame ? 'In-engine stills' : p.categories.includes('film') ? 'Stills' : 'The picture it was scored to'}</h2>
+          <h2 id="stills-title" class="display h3">{isGame ? 'In-engine stills' : p.categories.includes('games') ? 'From the game' : 'Film stills'}</h2>
           <ul class="gal" data-count={stills.length}>
             {stills.map((s, i) => (
               <li>
                 <button class="zoom gal__btn" type="button" data-image={s.full} data-title={s.alt} data-meta={`${p.title} · still ${i + 1} of ${stills.length}`} data-group="stills">
-                  <Image src={s.image} alt="" widths={[480, 800, 1280]} sizes={i === 0 ? '(max-width: 1360px) 100vw, 1264px' : '(max-width: 760px) 100vw, 50vw'} />
+                  <Image src={s.image} alt="" widths={[480, 800, 1280, 1920].filter((w) => w <= s.image.width)} sizes={i === 0 ? '(max-width: 1360px) 100vw, 1264px' : '(max-width: 760px) 100vw, 50vw'} />
                   <span class="gal__zoom"><Icon name="expand" size={14} /></span>
                   <span class="sr-only">View full size: {s.alt}</span>
                 </button>
               </li>
             ))}
           </ul>
-          {isGame && <p class="meta">Captured from the official trailer. More will follow as development continues.</p>}
+          {isGame && <p class="meta">Frames from the official trailer. More will follow as development continues.</p>}
         </section>
       )
     }
@@ -450,7 +453,8 @@ const work = {
   }
 
   .gal[data-count='1'] li,
-  .gal[data-count='3'] li:first-child {
+  .gal[data-count='3'] li:first-child,
+  .gal[data-count='5'] li:first-child {
     grid-column: 1 / -1;
   }
 
@@ -471,7 +475,7 @@ const work = {
     object-fit: cover;
   }
 
-  .gal[data-count='3'] li:first-child .gal__btn {
+  :is(.gal[data-count='3'], .gal[data-count='5']) li:first-child .gal__btn {
     aspect-ratio: 21 / 9;
   }
 
@@ -583,7 +587,7 @@ const work = {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .gal[data-count='3'] li:first-child .gal__btn {
+    :is(.gal[data-count='3'], .gal[data-count='5']) li:first-child .gal__btn {
       aspect-ratio: 16 / 9;
     }
   }

@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import { Image } from 'astro:assets';
 import stone from '../assets/scene/stone-wide.jpg';
 import Crumbs from '../components/Crumbs.astro';
-import { studio, projectTypes, inquiryRoute } from '../data/site';
+import { studio, projectTypes, typeGroups, inquiryRoute } from '../data/site';
 import { url } from '../lib/url';
 
 // The recipient and form endpoint live in inquiryRoute (src/data/site.ts).
@@ -37,26 +37,18 @@ const legacy: Record<string, string> = {
           A film, a game, a trailer. A few lines are enough to start.
         </p>
 
-        <dl class="direct">
-          <div>
-            <dt>Email</dt>
-            <dd class="direct__row">
-              <a class="direct__mail" href={`mailto:${studio.email}`}>{studio.email}</a>
-              <button class="btn btn--ghost btn--sm" type="button" data-copy={studio.email}>
-                <Icon name="copy" /><span data-copy-label>Copy</span><span class="sr-only"> email address</span>
-              </button>
-            </dd>
+        <div class="direct">
+          <p class="direct__k">Or reach the studio directly</p>
+          <a class="direct__mail" href={`mailto:${studio.email}`}>{studio.email}</a>
+          <div class="direct__row">
+            <button class="btn btn--ghost" type="button" data-copy={studio.email}>
+              <Icon name="copy" /><span data-copy-label>Copy address</span>
+            </button>
+            <a class="btn btn--ghost" href={studio.booking} target="_blank" rel="noopener">
+              <Icon name="calendar" />{studio.bookingLabel}<span class="sr-only"> on Calendly (opens in a new tab)</span>
+            </a>
           </div>
-          <div>
-            <dt>Call</dt>
-            <dd>
-              <a class="link" href={studio.booking} target="_blank" rel="noopener">
-                <Icon name="calendar" />
-                {studio.bookingLabel} on Calendly<span class="sr-only"> (opens in a new tab)</span>
-              </a>
-            </dd>
-          </div>
-        </dl>
+        </div>
       </div>
 
       <div class="ct__form">
@@ -89,7 +81,14 @@ const legacy: Record<string, string> = {
               <label for="f-type">Project type <span class="req" aria-hidden="true">*</span></label>
               <select id="f-type" name="type" required aria-describedby="e-type">
                 <option value="">Choose one</option>
-                {projectTypes.map((t) => <option value={t.slug} data-alias={legacy[t.slug]}>{t.label}</option>)}
+                {
+                  typeGroups.map((g) => (
+                    <optgroup label={g.title} data-area={g.id}>
+                      {g.types.map((t) => <option value={t.slug} data-alias={legacy[t.slug]}>{t.label}</option>)}
+                    </optgroup>
+                  ))
+                }
+                {projectTypes.filter((t) => !typeGroups.some((g) => g.types.includes(t))).map((t) => <option value={t.slug}>{t.label}</option>)}
               </select>
               <p class="field__err" id="e-type" hidden>Please choose the closest project type.</p>
             </div>
@@ -98,7 +97,7 @@ const legacy: Record<string, string> = {
           <div class="form__grid">
             <div class="field field--full">
               <label for="f-details">Project details <span class="req" aria-hidden="true">*</span></label>
-              <textarea id="f-details" name="details" rows="6" required minlength="20" maxlength="5000" aria-describedby="h-details e-details"></textarea>
+              <textarea id="f-details" name="details" rows="6" required minlength="20" maxlength="5000" placeholder="I’m producing a 10-minute short film and looking for an original orchestral score…" aria-describedby="h-details e-details"></textarea>
               <p class="field__hint" id="h-details">
                 What it is, its length or scope, any links, and what you need from the studio.
               </p>
@@ -214,24 +213,24 @@ const legacy: Record<string, string> = {
 
   .direct {
     display: grid;
-    gap: 20px;
+    gap: 8px;
+    justify-items: start;
     width: 100%;
-    margin-top: 16px;
+    margin-top: 12px;
     padding-top: 24px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--line-strong);
   }
 
-  .direct dt {
-    font-size: 0.8125rem;
-    color: var(--text-3);
-    margin-bottom: 8px;
+  .direct__k {
+    font-size: 0.875rem;
+    color: var(--text-2);
   }
 
   .direct__row {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 16px;
+    gap: 10px;
+    margin-top: 12px;
   }
 
   .direct__mail {
@@ -545,10 +544,42 @@ const legacy: Record<string, string> = {
 
     .ct__in {
       grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      padding-top: 24px;
+    }
+
+    .ct__side {
+      gap: 14px;
+    }
+
+    .direct {
+      margin-top: 4px;
+      padding-top: 16px;
+    }
+
+    .direct__row {
+      margin-top: 4px;
     }
   }
 
   @media (max-width: 560px) {
+    /* The form is the page: the other ways in take two short lines */
+    .direct__k {
+      display: none;
+    }
+
+    .direct__row {
+      width: 100%;
+      gap: 8px;
+    }
+
+    .direct__row .btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding-inline: 12px;
+      font-size: 0.875rem;
+    }
+
     .form__grid {
       grid-template-columns: 1fr;
     }

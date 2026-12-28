@@ -73,11 +73,15 @@ if (hero) {
       ready = true;
       state('playing');
       go();
-      // The loop is fetched while the film runs, never before it
+    };
+    // The loop is fetched for the film's last seconds only: visitors who scroll on or leave never download it
+    const LEAD = 5;
+    main.addEventListener('timeupdate', () => {
+      if (loop.src || state() !== 'playing' || !(main.duration - main.currentTime < LEAD)) return;
       loop.src = at('loop');
       loop.preload = 'auto';
       loop.load();
-    };
+    });
     main.src = at('film');
     main.load();
     // Shown only once a frame is really there, so the first picture hands over without a blink
