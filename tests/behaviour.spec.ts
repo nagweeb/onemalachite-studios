@@ -137,6 +137,97 @@ test.describe('music and video', () => {
     await expect(row).toHaveAccessibleName(/^Play Closing Time/);
   });
 
+  test('previous and next keep their place when the score that plays is filtered out', async ({ page }) => {
+    await page.route('https://www.youtube-nocookie.com/embed/**', (r) => r.fulfill({ contentType: 'text/html', body: player }));
+    await page.goto('music/');
+    const room = page.locator('#room');
+    const title = room.locator('[data-t]');
+    const orbital = async () => {
+      await room.locator('input[value="all"]').check({ force: true });
+      await room.locator('[data-track="q92B98F8OTw"]').click();
+      await expect(room.locator('[data-s]')).toHaveText('Now playing');
+      await room.locator('input[value="game"]').check({ force: true });
+      await expect(title).toHaveText('Orbital');
+    };
+    await orbital();
+    for (const name of ['Rootbound', 'Tiny Garden', 'TetherGeist', 'Rootbound']) {
+      await room.locator('[data-step="-1"]').click();
+      await expect(title).toHaveText(name);
+    }
+    await orbital();
+    for (const name of ['TetherGeist', 'Tiny Garden', 'Rootbound', 'TetherGeist']) {
+      await room.locator('[data-step="1"]').click();
+      await expect(title).toHaveText(name);
+    }
+  });
+
+  test('a player that never answers gets a message, a new try and a way to YouTube', async ({ page }) => {
+    await page.clock.install();
+    await page.goto('music/');
+    const room = page.locator('#room');
+    const help = room.locator('[data-help]');
+    await room.locator('[data-play]').click();
+    await expect(room.locator('[data-s]')).toHaveText('Loading the video');
+    await expect(help).toBeHidden();
+    await page.clock.runFor(8100);
+    await expect(help).toContainText('taking longer than usual');
+    await expect(help.getByRole('link', { name: /Watch on YouTube/ })).toHaveAttribute('href', /q92B98F8OTw/);
+    await help.getByRole('button', { name: 'Try again' }).click();
+    await expect(help).toBeHidden();
+    await expect(room.locator('iframe')).toHaveCount(1);
+    await expect(room.locator('[data-track="q92B98F8OTw"]')).toBeFocused();
+    await page.clock.runFor(8100);
+    await expect(help).toBeVisible();
+    // Another score is a fresh start, and its link follows
+    await room.locator('[data-step="1"]').click();
+    await expect(help).toBeHidden();
+    await expect(help.locator('[data-yt]')).not.toHaveAttribute('href', /q92B98F8OTw/);
+  });
+
+  test('a video YouTube refuses says so and leaves the link, and the next score still plays', async ({ page }) => {
+    await page.route('https://www.youtube-nocookie.com/embed/**', (r) =>
+      r.fulfill({ contentType: 'text/html', body: r.request().url().includes('q92B98F8OTw') ? player.replace("info: { currentTime: 12, playerState: s }", 'info: 150').replace('infoDelivery', 'onError') : player }),
+    );
+    await page.goto('music/');
+    const room = page.locator('#room');
+    await room.locator('[data-play]').click();
+    await expect(room.locator('[data-help-text]')).toContainText('can’t be played here');
+    await expect(room.locator('[data-s]')).toHaveText('Not playing');
+    await expect(room.locator('iframe')).toHaveCount(0);
+    await expect(room.getByRole('button', { name: 'Try again' })).toBeHidden();
+    await room.locator('[data-step="1"]').click();
+    await expect(room.locator('[data-s]')).toHaveText('Now playing');
+    await expect(room.locator('[data-help]')).toBeHidden();
+  });
+
+  test('without a connection it says so and plays once it is back', async ({ page }) => {
+    await page.route('https://www.youtube-nocookie.com/embed/**', (r) => r.fulfill({ contentType: 'text/html', body: player }));
+    await page.goto('music/');
+    const room = page.locator('#room');
+    await page.evaluate(() => Object.defineProperty(navigator, 'onLine', { value: false, configurable: true }));
+    await room.locator('[data-play]').click();
+    await expect(room.locator('[data-help-text]')).toContainText('offline');
+    await page.evaluate(() => { Object.defineProperty(navigator, 'onLine', { value: true, configurable: true }); dispatchEvent(new Event('online')); });
+    await expect(room.locator('[data-help-text]')).toContainText('back online');
+    await room.getByRole('button', { name: 'Try again' }).click();
+    await expect(room.locator('[data-s]')).toHaveText('Now playing');
+  });
+
+  test('stepping quickly opens only the score someone settles on', async ({ page }) => {
+    const opened: string[] = [];
+    await page.route('https://www.youtube-nocookie.com/embed/**', (r) => { opened.push(r.request().url()); return r.fulfill({ contentType: 'text/html', body: player }); });
+    await page.goto('music/');
+    const room = page.locator('#room');
+    await room.locator('[data-play]').click();
+    await expect(room.locator('[data-s]')).toHaveText('Now playing');
+    await room.locator('[data-step="1"]').evaluate((b: HTMLButtonElement) => { for (let i = 0; i < 5; i++) b.click(); });
+    await expect(room.locator('[data-t]')).toHaveText('Closing Time');
+    await expect(room.locator('[data-s]')).toHaveText('Now playing');
+    await expect(room.locator('iframe')).toHaveCount(1);
+    await expect(room.locator('iframe')).toHaveAttribute('src', /MIpzjQg69eA/);
+    expect(opened.length).toBeLessThanOrEqual(3);
+  });
+
   test('the game trailer plays the studio’s own 1080p file, with captions and nothing from YouTube', async ({ page }) => {
     const asked: string[] = [];
     page.on('request', (r) => /1080p\.mp4$/.test(r.url()) && asked.push(r.url()));

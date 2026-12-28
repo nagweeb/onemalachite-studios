@@ -309,7 +309,7 @@ const wideSizes = 'max(100vw, 234vh)';
 
     .film::after {
       inset: 55% 0 -1px;
-      background: linear-gradient(180deg, rgb(13 21 19 / 0), var(--bg) 92%);
+      background: linear-gradient(180deg, rgb(13 21 19 / 0), rgb(13 21 19 / 0.72) 42%, var(--bg) 80%);
     }
 
     .hero {
@@ -318,7 +318,7 @@ const wideSizes = 'max(100vw, 234vh)';
 
     .hero__in {
       grid-template-columns: minmax(0, 1fr);
-      padding-block: 74vw 48px;
+      padding-block: calc(74vw + 16px) 48px;
     }
 
     .hero__sub {
@@ -372,7 +372,7 @@ const wideSizes = 'max(100vw, 234vh)';
   @media (max-width: 360px) {
     .hero__in {
       gap: 24px;
-      padding-top: 72vw;
+      padding-top: calc(72vw + 12px);
     }
 
     .hero__copy {
@@ -396,6 +396,23 @@ const wideSizes = 'max(100vw, 234vh)';
 
     .hero__actions :global(svg) {
       display: none;
+    }
+  }
+
+  /* The theme's name needs the whole line on the smallest phones */
+  @media (max-width: 345px) {
+    .hero__card :global(.tp) {
+      column-gap: 12px;
+      padding-inline: 12px;
+    }
+
+    .hero__card :global(.tp__title) {
+      font-size: 0.9375rem;
+      letter-spacing: -0.01em;
+    }
+
+    .hero__card :global(.tp__mute) {
+      margin-right: -10px;
     }
   }
 

@@ -597,7 +597,7 @@ export interface Discipline extends Picture {
 export const disciplines: Discipline[] = [
   {
     id: 'music', title: 'Music and audio',
-    line: 'Scores written to picture and to play, with the sound design and the mix done in the same studio.',
+    line: 'Original music for films and games, with sound design and mixing handled in-house.',
     does: ['Film scoring', 'Trailer music', 'Game music', 'Adaptive audio', 'Sound design', 'Audio engineering'],
     services: ['film-scoring', 'trailer-music', 'game-music', 'sound-design'],
     image: stormCello, alt: 'A cellist silhouetted in orange light', position: '70% 40%',
