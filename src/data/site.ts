@@ -187,7 +187,7 @@ export const projects: Project[] = [
       { image: popExterior, alt: 'The sanctuary half buried in sand, seen from above' },
       { image: popStairs, alt: 'Torch-lit stairs climbing to the sanctuary’s red doors, flanked by two cat statues' },
     ],
-    external: { label: 'Follow development on YouTube', href: links.youtubeSubscribe },
+    external: { label: 'Follow on YouTube', href: links.youtubeSubscribe },
   },
   {
     slug: 'visions-of-victory',

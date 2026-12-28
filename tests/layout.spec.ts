@@ -29,7 +29,7 @@ for (const [name, width, height] of screens) {
         const text = [...document.querySelectorAll('h1,h2,h3,p,a,button,label,input,select,textarea,dd,dt,th,td')].filter(shown);
         return {
           sideways: document.documentElement.scrollWidth - w,
-          outside: text.filter((el) => { const r = el.getBoundingClientRect(); return r.width > 1 && (r.left < -1 || r.right > w + 1) && !clipped(el); }).map(label),
+          outside: text.filter((el) => { const r = el.getBoundingClientRect(); return r.width > 1 && (r.left < -1 || r.right > w + 1) && (el.matches('h1,h2,h3,.btn') || !clipped(el)); }).map(label),
           cut: text.filter((el) => el.matches('h1,h2,h3,.btn') && el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).display !== 'inline').map(label),
           tiny: text.filter((el) => el.textContent!.trim() && parseFloat(getComputedStyle(el).fontSize) < 11.5).map(label),
           // WCAG 2.2, 2.5.8: 24 by 24, links inside sentences excepted

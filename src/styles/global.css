@@ -388,6 +388,7 @@ ol {
 @media (max-width: 360px) {
   .btn--lg {
     padding-inline: 16px;
+    white-space: normal;
   }
 }
 
