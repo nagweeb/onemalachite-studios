@@ -1,0 +1,274 @@
+---
+/**
+ * The studio's debut game. On large screens the section is taller than the window and its picture stays in place,
+ * so scrolling walks from the desert to the sanctuary doors. It is plain scrolling: no script, and browsers
+ * without scroll timelines, small screens and reduced motion get the still picture at normal height.
+ */
+import { Image } from 'astro:assets';
+import far from '../assets/media/pop-sanctuary-exterior.jpg';
+import near from '../assets/media/pop-temple-stairs.jpg';
+import Icon from './Icon.astro';
+import { project, fmt } from '../data/site';
+import { url } from '../lib/url';
+const p = project('the-price-of-purpose');
+---
+
+<section class="pop" id="purpose" aria-labelledby="pop-title">
+  <div class="pop__stage grain">
+    <div class="pop__scene" aria-hidden="true">
+      <Image class="pop__far" src={far} alt="" widths={[768, 1280]} sizes="100vw" />
+      <div class="pop__near">
+        <Image src={near} alt="" widths={[768, 1280]} sizes="100vw" />
+        <span class="pop__fire pop__fire--l"></span>
+        <span class="pop__fire pop__fire--r"></span>
+      </div>
+    </div>
+    <div class="pop__copy wrap">
+      <p class="pop__status">Our debut game, in development</p>
+      <h2 id="pop-title" class="pop__title"><span>The Price</span> <span><small>of</small> Purpose</span></h2>
+      <p class="pop__line">{p.body[0]}</p>
+      <div class="pop__actions">
+        <button class="btn btn--primary" type="button" data-video={p.video.id} data-title={p.video.title} data-meta="Unreal Engine · In development">
+          <Icon name="play" /> Watch the trailer <span class="tc">{fmt(p.video.seconds)}</span>
+        </button>
+        <a class="btn btn--ghost" href={url(`work/${p.slug}/`)}>About the game</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pop {
+    position: relative;
+    background: #0a0705;
+    view-timeline: --pop block;
+    --tl: --pop; /* read through a variable: the build would otherwise fold the timeline into a shorthand browsers reject */
+  }
+
+  .pop__stage {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: min(100svh, 1000px);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .pop__scene {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  /* Meets the green pages above and below, and leaves a dark floor for the words */
+  .pop__scene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, #0a1c15 0, rgb(10 12 8 / 0.35) 14%, transparent 32%),
+      linear-gradient(0deg, var(--bg) 0, rgb(10 7 5 / 0.8) 14%, transparent 52%),
+      linear-gradient(90deg, rgb(10 7 5 / 0.66) 0, transparent 52%);
+  }
+
+  .pop__scene :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 45%;
+  }
+
+  .pop__far {
+    position: absolute;
+    inset: 0;
+    display: none;
+    filter: brightness(0.72) contrast(1.08);
+    transform-origin: 44% 42%;
+  }
+
+  .pop__near {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 36%;
+  }
+
+  /* Firelight from the two braziers in the picture */
+  .pop__fire {
+    position: absolute;
+    top: 52%;
+    width: 42%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgb(255 150 50 / 0.34), rgb(255 120 30 / 0.1) 55%, transparent);
+    mix-blend-mode: screen;
+    animation: pop-fire 3.4s ease-in-out infinite alternate;
+  }
+
+  .pop__fire--l {
+    left: 4%;
+  }
+
+  .pop__fire--r {
+    left: 97%;
+    animation-duration: 2.7s;
+    animation-delay: -1.1s;
+  }
+
+  @keyframes pop-fire {
+    0% {
+      opacity: 0.65;
+    }
+    35% {
+      opacity: 0.95;
+    }
+    60% {
+      opacity: 0.75;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .pop__copy {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    padding-block: 160px clamp(56px, 8vh, 96px);
+  }
+
+  .pop__status {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: #f0c78a;
+  }
+
+  .pop__title {
+    display: grid;
+    font-family: var(--brand);
+    font-weight: 600;
+    font-size: clamp(2.75rem, 1rem + 7.4vw, 8rem);
+    line-height: 0.94;
+    letter-spacing: -0.01em;
+    color: #f3dcb4;
+    text-shadow: 0 2px 40px rgb(0 0 0 / 0.55);
+  }
+
+  .pop__title small {
+    font-size: 0.5em;
+    vertical-align: 0.18em;
+  }
+
+  .pop__line {
+    font-family: var(--display);
+    font-size: clamp(1.375rem, 1.1rem + 0.9vw, 2rem);
+    line-height: 1.25;
+  }
+
+  .pop__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+      .pop {
+        height: 195vh;
+      }
+
+      .pop__stage {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        min-height: 0;
+      }
+
+      .pop__far {
+        display: block;
+        animation: pop-far linear both;
+        animation-timeline: var(--tl);
+        animation-range: entry 40% contain 62%;
+      }
+
+      .pop__near {
+        animation: pop-near linear both;
+        animation-timeline: var(--tl);
+        animation-range: contain 8% contain 100%;
+      }
+    }
+
+    @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+      .pop__near {
+        animation: pop-push linear both;
+        animation-timeline: var(--tl);
+      }
+    }
+  }
+
+  @keyframes pop-far {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(2.1);
+    }
+  }
+
+  @keyframes pop-near {
+    0% {
+      opacity: 0;
+      transform: scale(1.02);
+    }
+    38% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1.42);
+    }
+  }
+
+  @keyframes pop-push {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale(1.16);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .pop__stage {
+      min-height: 540px;
+    }
+
+    .pop__scene {
+      bottom: 110px;
+    }
+
+    .pop__scene::after {
+      bottom: -1px;
+      background:
+        linear-gradient(180deg, #0a1c15 0, transparent 22%),
+        linear-gradient(0deg, #0a0705 0, rgb(10 7 5 / 0.5) 40%, transparent 70%);
+    }
+
+    .pop__copy {
+      gap: 16px;
+      padding-block: 220px 32px;
+    }
+
+    .pop__actions .btn {
+      padding-inline: 14px;
+    }
+
+    .pop__actions {
+      gap: 8px;
+    }
+
+    .pop__actions .tc {
+      display: none;
+    }
+  }
+</style>

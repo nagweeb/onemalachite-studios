@@ -1,7 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import Banding from '../components/Banding.astro';
+import { Image } from 'astro:assets';
+import stone from '../assets/scene/stone-wide.jpg';
+import Crumbs from '../components/Crumbs.astro';
 import { studio, projectTypes, inquiryRoute } from '../data/site';
 import { url } from '../lib/url';
 
@@ -26,18 +28,13 @@ const legacy: Record<string, string> = {
   crumbs={[['Contact', 'contact/']]}
 >
   <section class="ct" aria-labelledby="ct-title">
-    <Banding />
+    <Image class="ct__pic" src={stone} alt="" widths={[960, 1440, 2048]} sizes="80vw" loading="lazy" quality={74} />
     <div class="wrap ct__in">
       <div class="ct__side">
-        <nav class="crumbs" aria-label="Breadcrumb">
-          <ol>
-            <li><a href={url()}>Home</a></li>
-            <li><span aria-current="page">Contact</span></li>
-          </ol>
-        </nav>
-        <h1 id="ct-title" class="display h1">Tell the studio what you’re making</h1>
+        <Crumbs items={[['Contact', 'contact/']]} />
+        <h1 id="ct-title" class="display h1">Tell us what you’re making</h1>
         <p class="lede">
-          A film that needs a score, a game that needs music, or a trailer to cut. A few lines are enough to start.
+          A film, a game, a trailer. A few lines are enough to start.
         </p>
 
         <dl class="direct">
@@ -107,28 +104,34 @@ const legacy: Record<string, string> = {
               </p>
               <p class="field__err" id="e-details" hidden>Please add a few details, at least 20 characters.</p>
             </div>
-            <div class="field">
-              <label for="f-length">Length or runtime <span class="opt">optional</span></label>
-              <input id="f-length" name="length" type="text" maxlength="120" placeholder="For example, a 12 minute short…" />
-            </div>
-            <div class="field">
-              <label for="f-refs">Links or references <span class="opt">optional</span></label>
-              <input id="f-refs" name="refs" type="text" maxlength="500" placeholder="A cut, a trailer, music you like…" />
-            </div>
-            <div class="field">
-              <label for="f-budget">Budget <span class="opt">optional</span></label>
-              <input id="f-budget" name="budget" type="text" maxlength="120" placeholder="A range is fine…" />
-            </div>
-            <div class="field">
-              <label for="f-timeline">Timeline <span class="opt">optional</span></label>
-              <input id="f-timeline" name="timeline" type="text" maxlength="120" placeholder="A date or a month…" />
-            </div>
             <!-- Spam trap: people never see or fill this -->
             <div class="hp" aria-hidden="true">
               <label for="f-company">Company website</label>
               <input id="f-company" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
             </div>
           </div>
+
+          <details class="extra">
+            <summary>Add length, links, budget or dates <span class="opt">optional</span></summary>
+            <div class="form__grid extra__in">
+              <div class="field">
+                <label for="f-length">Length or runtime</label>
+                <input id="f-length" name="length" type="text" maxlength="120" placeholder="For example, a 12 minute short…" />
+              </div>
+              <div class="field">
+                <label for="f-refs">Links or references</label>
+                <input id="f-refs" name="refs" type="text" maxlength="500" placeholder="A cut, a trailer, music you like…" />
+              </div>
+              <div class="field">
+                <label for="f-budget">Budget</label>
+                <input id="f-budget" name="budget" type="text" maxlength="120" placeholder="A range is fine…" />
+              </div>
+              <div class="field">
+                <label for="f-timeline">Timeline</label>
+                <input id="f-timeline" name="timeline" type="text" maxlength="120" placeholder="A date or a month…" />
+              </div>
+            </div>
+          </details>
 
           <p class="form__summary" role="alert" data-error hidden></p>
 
@@ -174,8 +177,25 @@ const legacy: Record<string, string> = {
     overflow: hidden;
   }
 
-  .ct :global(.banding) {
-    opacity: 0.35;
+  .ct {
+    background: radial-gradient(50% 60% at 18% 100%, rgb(24 120 82 / 0.3), transparent 70%);
+  }
+
+  /* The stone stands in the space under the words, never behind them. Phones go straight to the form */
+  .ct__pic {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: -1;
+    width: 46%;
+    height: 54%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 84% 40%;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 34%, #000 78%, transparent), linear-gradient(90deg, #000 62%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 34%, #000 78%, transparent), linear-gradient(90deg, #000 62%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
   }
 
   .ct__in {
@@ -190,22 +210,6 @@ const legacy: Record<string, string> = {
     gap: 20px;
     align-content: start;
     justify-items: start;
-  }
-
-  .crumbs ol {
-    display: flex;
-    gap: 8px;
-    font-size: 0.875rem;
-    color: var(--text-3);
-  }
-
-  .crumbs li + li::before {
-    content: '/';
-    margin-right: 8px;
-  }
-
-  .crumbs a {
-    color: var(--text-2);
   }
 
   .direct {
@@ -245,13 +249,53 @@ const legacy: Record<string, string> = {
     padding: clamp(24px, 3vw, 40px);
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
-    background: rgb(18 28 25 / 0.92);
+    background: rgb(12 20 17 / 0.94);
     align-self: start;
   }
 
   .form {
     display: grid;
     gap: 24px;
+  }
+
+  .extra {
+    border-block: 1px solid var(--line-strong);
+  }
+
+  .extra summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 52px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .extra summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .extra summary::before {
+    content: '+';
+    width: 1.25rem;
+    font-size: 1.375rem;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .extra[open] summary::before {
+    content: '\2212';
+  }
+
+  .extra summary:hover {
+    color: var(--accent);
+  }
+
+  .extra__in {
+    padding-block: 8px 24px;
   }
 
   .form__req {
@@ -495,16 +539,16 @@ const legacy: Record<string, string> = {
   }
 
   @media (max-width: 960px) {
+    .ct__pic {
+      display: none;
+    }
+
     .ct__in {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
   @media (max-width: 560px) {
-    .checks__grid {
-      grid-template-columns: 1fr;
-    }
-
     .form__grid {
       grid-template-columns: 1fr;
     }

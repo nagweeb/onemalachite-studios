@@ -10,7 +10,8 @@
     "dev": "astro dev",
     "icons": "node scripts/make-icons.mjs",
     "build": "astro check && astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "playwright test"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -24,6 +25,8 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "simple-icons": "^16.40.0"
   }
 }

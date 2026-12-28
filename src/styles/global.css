@@ -40,9 +40,9 @@
   --mid: 240ms;
   --slow: 480ms;
 
-  --r-sm: 6px;
-  --r: 8px;
-  --r-lg: 12px;
+  --r-sm: 4px;
+  --r: 4px;
+  --r-lg: 6px;
 
   --wrap: 1360px;
   --gutter: clamp(20px, 4vw, 48px);
@@ -242,7 +242,7 @@ ol {
 }
 
 .h2 {
-  font-size: clamp(2.25rem, 1.6rem + 2.4vw, 3.5rem);
+  font-size: clamp(2.5rem, 1.5rem + 3.2vw, 4.75rem);
 }
 
 .h3 {
@@ -361,6 +361,130 @@ ol {
   background: var(--s2);
 }
 
+/* On top of pictures */
+.btn--glass {
+  border-color: rgb(236 233 224 / 0.34);
+  background: rgb(6 12 10 / 0.55);
+}
+
+.btn--glass:hover {
+  background: var(--text);
+  color: #0b0d0c;
+  border-color: var(--text);
+}
+
+.btn .tc {
+  color: inherit;
+  opacity: 0.78;
+}
+
+.btn--lg {
+  --h: 56px;
+  padding-inline: 28px;
+  font-size: 1.0625rem;
+}
+
+/* Round play button */
+.round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border: 1px solid rgb(236 233 224 / 0.34);
+  border-radius: 50%;
+  transition:
+    background-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.round svg {
+  margin-left: 2px;
+}
+
+.round:hover {
+  background: var(--text);
+  color: #0b0d0c;
+}
+
+/* A target for old and short links, without a box of its own */
+.anchor {
+  position: absolute;
+  top: 0;
+}
+
+/* Fine film grain over large pictures. It hides the softness of video stills shown large */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--grain);
+  mix-blend-mode: overlay;
+  opacity: 0.45;
+}
+
+/* Filter chips: native radio buttons, one choice at a time */
+.chip {
+  position: relative;
+}
+
+.chip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chip span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  color: var(--text-2);
+  transition:
+    background-color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.chip small {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 480px) {
+  .chip span {
+    gap: 6px;
+    padding-inline: 12px;
+    font-size: 0.875rem;
+  }
+}
+
+.chip input:hover + span {
+  border-color: rgb(236 233 224 / 0.4);
+  color: var(--text);
+}
+
+.chip input:checked + span {
+  border-color: var(--text);
+  background: var(--text);
+  color: #0b0d0c;
+}
+
+.chip input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .btn--sm {
   --h: 40px;
   padding: 0 16px;
@@ -421,13 +545,7 @@ ol {
   object-fit: cover;
 }
 
-.frame--16x9 {
-  aspect-ratio: 16 / 9;
-}
 
-.frame--wide {
-  aspect-ratio: 2.39 / 1;
-}
 
 .zoom img {
   transition: transform 900ms var(--ease);
@@ -483,79 +601,8 @@ button:hover .play .tc {
   color: #3b403d;
 }
 
-/* Small label that names how the studio was involved */
-.relation {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.8125rem;
-  color: var(--text-2);
-}
 
-.relation::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--text-3);
-}
 
-.relation[data-own]::before {
-  background: var(--accent);
-}
-
-/* Segmented filter: native radio buttons, one choice at a time */
-.seg {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 0 0 32px;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--s1);
-}
-
-.seg__opt {
-  position: relative;
-}
-
-.seg__opt input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.seg__opt span {
-  display: grid;
-  place-items: center;
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: var(--r-sm);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text-2);
-  transition:
-    background-color var(--fast) var(--ease),
-    color var(--fast) var(--ease);
-}
-
-.seg__opt input:hover + span {
-  color: var(--text);
-}
-
-.seg__opt input:checked + span {
-  background: var(--s3);
-  color: var(--text);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
-}
-
-.seg__opt input:focus-visible + span {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
 
 /* Malachite banding, the stone itself, used in one place: the contact band */
 .banding {
@@ -634,6 +681,19 @@ button:hover .play .tc {
 .mini__go:hover {
   color: var(--text);
   background: var(--s3);
+}
+
+/* Moving between pages is a short dissolve, and a project's picture travels to its page */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 260ms;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

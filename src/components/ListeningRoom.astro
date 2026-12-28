@@ -1,0 +1,434 @@
+---
+/**
+ * The listening room: one screen, a list of scores beside it. Choosing a score changes the picture, its colour and
+ * its details; play runs the video in place. The scores exist only as videos on the studio's YouTube channel, so the
+ * player is YouTube's, loaded when someone presses play and never before.
+ */
+import { Image, getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import { scoreFilters, fmt, yt, contestOf, type Score } from '../data/site';
+
+interface Props {
+  items: Score[];
+  id: string;
+  filters?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { items, id, filters = false, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const first = items[0];
+const art = await Promise.all(
+  items.map(async (s) => ({
+    big: await getImage({ src: s.image, widths: [640, 960, 1280].filter((w) => w <= s.image.width), format: 'webp', quality: 82 }),
+    glow: (await getImage({ src: s.image, width: 48, format: 'webp', quality: 50 })).src,
+  })),
+);
+const count = (kinds: string[]) => items.filter((s) => !kinds.length || kinds.includes(s.kind)).length;
+const sizes = '(max-width: 1023px) 100vw, 60vw';
+---
+
+<div class="lr" id={id} data-room data-state="idle" style={`--tint: ${first.tint}`}>
+  <div class="lr__glow" aria-hidden="true"><img src={art[0].glow} alt="" data-glow loading="lazy" decoding="async" /></div>
+
+  <div class="lr__now">
+    <div class="lr__screen" data-screen>
+      <div class="lr__art" data-art>
+        <img src={art[0].big.src} srcset={art[0].big.srcSet.attribute} sizes={sizes} alt="" loading="lazy" decoding="async" />
+      </div>
+      <button class="lr__play" type="button" data-play>
+        <Icon name="play" size={26} /><span class="sr-only" data-play-label>Play {first.title}</span>
+      </button>
+    </div>
+    <div class="lr__about">
+      <div class="lr__txt" aria-live="polite">
+        <H class="display lr__t" data-t>{first.title}</H>
+        <p class="lr__r" data-r>{first.role}</p>
+        <p class="lr__c" data-c>{first.context}</p>
+      </div>
+      <a class="lr__yt" href={yt(first.id)} target="_blank" rel="noopener" data-yt>
+        YouTube <Icon name="external" size={14} /><span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="lr__side">
+    {
+      filters && (
+        <fieldset class="lr__filters">
+          <legend class="sr-only">Show scores for</legend>
+          {scoreFilters.map((f, i) => (
+            <label class="chip">
+              <input type="radio" name={`${id}-filter`} value={f.id} data-kinds={f.kinds.join(',')} checked={i === 0} data-filter />
+              <span>
+                {f.label} <small>{count(f.kinds)}</small>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )
+    }
+    <ol class="lr__list" aria-label="Scores">
+      {
+        items.map((s, i) => (
+          <li id={`score-${s.id}`} data-kind={s.kind}>
+            <button
+              class="lr__row"
+              type="button"
+              aria-current={i === 0 ? 'true' : undefined}
+              data-track={s.id}
+              data-title={s.title}
+              data-role={s.role}
+              data-context={s.context}
+              data-tint={s.tint}
+              data-src={art[i].big.src}
+              data-srcset={art[i].big.srcSet.attribute}
+              data-glowsrc={art[i].glow}
+              data-seconds={s.seconds}
+            >
+              <span class="lr__thumb">
+                <Image src={s.image} alt="" width={144} height={96} fit="cover" />
+                <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+              </span>
+              <span class="lr__name">
+                <span class="lr__n">{s.title}</span>
+                <span class="lr__k">{s.role}</span>
+                {filters && <span class="lr__k">{contestOf(s)}</span>}
+              </span>
+              <span class="tc">{fmt(s.seconds)}</span>
+              <span class="lr__bar" aria-hidden="true"></span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+    {filters && <p class="sr-only" aria-live="polite" data-filter-status />}
+    <slot />
+  </div>
+</div>
+
+<script>
+  import '../scripts/room';
+</script>
+
+<style>
+  .lr {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+    gap: clamp(28px, 3.5vw, 64px);
+    align-items: start;
+  }
+
+  /* The picture's own light, spilling into the room */
+  .lr__glow {
+    position: absolute;
+    inset: -140px -30vw;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(50% 52% at 42% 42%, #000 10%, transparent 100%);
+    mask-image: radial-gradient(50% 52% at 42% 42%, #000 10%, transparent 100%);
+  }
+
+  .lr__glow :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(48px) saturate(1.25);
+    opacity: 0.34;
+    transition: opacity 900ms var(--ease);
+  }
+
+  .lr__glow :global(img.is-in),
+  .lr__glow :global(img.is-out) {
+    opacity: 0;
+  }
+
+  .lr__now {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+    min-width: 0;
+  }
+
+  .lr__screen {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #000;
+    border-radius: 2px;
+    box-shadow: 0 40px 100px -40px var(--tint);
+  }
+
+  .lr__art :global(img),
+  .lr__screen :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .lr__art :global(img) {
+    object-fit: cover;
+    transition:
+      opacity 700ms var(--ease),
+      transform 1200ms var(--ease);
+  }
+
+  .lr__art :global(img.is-in) {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+
+  .lr__play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: clamp(72px, 7vw, 104px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: #0b0d0c;
+    background: var(--text);
+    box-shadow: 0 12px 48px rgb(0 0 0 / 0.5);
+    transform: translate(-50%, -50%);
+    transition:
+      background-color var(--fast) var(--ease),
+      transform var(--mid) var(--ease);
+  }
+
+  .lr__play :global(svg) {
+    margin-left: 4px;
+  }
+
+  .lr__play:hover {
+    background: #fff;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+
+  .lr:not([data-state='idle']) .lr__play {
+    display: none;
+  }
+
+  .lr__about {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  .lr__t {
+    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.75rem);
+    line-height: 1;
+  }
+
+  .lr__r {
+    margin-top: 10px;
+    font-weight: 600;
+  }
+
+  .lr__c {
+    margin-top: 2px;
+    max-width: 38rem;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+
+  .lr__yt {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+
+  .lr__yt:hover {
+    color: var(--text);
+  }
+
+  .lr__side {
+    min-width: 0;
+  }
+
+  .lr__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+  }
+
+  .lr__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 10px 12px 10px 0;
+    text-align: left;
+    border-bottom: 1px solid var(--line-strong);
+    transition: background-color var(--mid) var(--ease);
+  }
+
+  .lr__thumb {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    border-radius: 2px;
+  }
+
+  .lr__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.72;
+    transition: opacity var(--mid) var(--ease);
+  }
+
+  .lr__row:hover img,
+  .lr__row[aria-current] img {
+    opacity: 1;
+  }
+
+  .lr__name {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .lr__n {
+    font-weight: 600;
+    font-size: 1.0625rem;
+    line-height: 1.3;
+  }
+
+  .lr__k {
+    font-size: 0.875rem;
+    color: var(--text-2);
+  }
+
+  .lr__row .tc {
+    color: var(--text-2);
+  }
+
+  .lr__row:hover {
+    background: rgb(236 233 224 / 0.04);
+  }
+
+  .lr__row[aria-current] {
+    background: linear-gradient(90deg, transparent, rgb(236 233 224 / 0.09));
+  }
+
+  /* How far the video has played, as told by the player */
+  .lr__bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(var(--p, 0));
+    transform-origin: 0 50%;
+    transition: transform 500ms linear;
+  }
+
+  .eq {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: end;
+    justify-content: center;
+    gap: 3px;
+    padding-bottom: 20px;
+    background: rgb(5 9 8 / 0.55);
+  }
+
+  .eq i {
+    width: 4px;
+    height: 24px;
+    background: var(--text);
+    transform-origin: 50% 100%;
+    animation: eq 900ms ease-in-out infinite alternate;
+  }
+
+  .eq i:nth-child(2) {
+    animation-duration: 640ms;
+  }
+
+  .eq i:nth-child(3) {
+    animation-duration: 760ms;
+    animation-delay: -300ms;
+  }
+
+  @keyframes eq {
+    from {
+      transform: scaleY(0.25);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  .lr[data-state='playing'] .lr__row[aria-current] .eq,
+  .lr[data-state='paused'] .lr__row[aria-current] .eq {
+    display: flex;
+  }
+
+  .lr[data-state='paused'] .eq i {
+    animation-play-state: paused;
+  }
+
+  @media (max-width: 1023px) {
+    .lr {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .lr__glow {
+      inset: -80px -20vw auto;
+      height: 760px;
+    }
+
+    /* The screen stays in sight while the list scrolls under it */
+    .lr__now {
+      display: contents;
+    }
+
+    .lr__screen {
+      margin-inline: calc(-1 * var(--gutter));
+      border-radius: 0;
+    }
+
+    .lr__about {
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 1023px) and (orientation: portrait) {
+    .lr__screen {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 3;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .lr__row {
+      grid-template-columns: 72px minmax(0, 1fr) auto;
+      gap: 12px;
+      padding-block: 8px;
+    }
+
+    .eq {
+      padding-bottom: 12px;
+    }
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+import { url } from '../lib/url';
+interface Props {
+  items: [string, string][];
+}
+const { items } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a href={url()}>Home</a></li>
+    {items.map(([label, path], i) => <li>{i === items.length - 1 ? <span aria-current="page">{label}</span> : <a href={url(path)}>{label}</a>}</li>)}
+  </ol>
+</nav>
+
+<style>
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
+    font-size: 0.875rem;
+    color: var(--text-2);
+  }
+
+  .crumbs li {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 8px;
+    color: var(--text-3);
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--text-2);
+  }
+
+  .crumbs a:hover {
+    color: var(--text);
+  }
+</style>

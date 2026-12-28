@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import stone from '../assets/scene/stone-wide.jpg';
 import Icon from '../components/Icon.astro';
 import { nav } from '../data/site';
 import { url } from '../lib/url';
@@ -7,6 +9,7 @@ import { url } from '../lib/url';
 
 <Base title="Page not found | OneMalachite Studios" description="This page doesn’t exist. Find the studio’s work, music and contact details from here.">
   <section class="nf">
+    <Image class="nf__pic" src={stone} alt="" widths={[960, 1440, 2048]} sizes="max(100vw, 1100px)" quality={78} loading="eager" />
     <div class="wrap nf__in">
       <p class="tc">404</p>
       <h1 class="display h1">This page isn’t here</h1>
@@ -23,6 +26,50 @@ import { url } from '../lib/url';
 </Base>
 
 <style>
+  .nf {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: min(86svh, 860px);
+    overflow: hidden;
+    background: #040807;
+  }
+
+  .nf__pic {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 100% 40%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 38%, #000 66%);
+    mask-image: linear-gradient(90deg, transparent 38%, #000 66%);
+  }
+
+  .nf .h1 {
+    max-width: 9em;
+  }
+
+  @media (max-width: 760px) {
+    .nf {
+      align-items: end;
+    }
+
+    .nf__pic {
+      bottom: auto;
+      height: 360px;
+      object-position: 87% 0;
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 45%, transparent 82%);
+      mask-image: linear-gradient(180deg, transparent, #000 14%, #000 45%, transparent 82%);
+    }
+
+    .nf .nf__in {
+      padding-block: 280px 48px;
+    }
+  }
+
   .nf__in {
     display: grid;
     gap: 24px;

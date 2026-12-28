@@ -1,0 +1,226 @@
+---
+/**
+ * What the studio can be hired for, in three parts. Opening one changes the picture behind the section to a piece of
+ * the studio's own work in that field. Without scripts all three are open.
+ */
+import { Image } from 'astro:assets';
+import { disciplines } from '../data/site';
+import { url } from '../lib/url';
+---
+
+<section class="dc grain" id="services" aria-labelledby="services-title" data-disciplines data-on="0">
+  <div class="dc__pics" aria-hidden="true">
+    {disciplines.map((d, i) => <Image class:list={['dc__pic', { 'is-on': i === 0 }]} src={d.image} alt="" widths={[768, 1280]} sizes="100vw" style={`object-position: ${d.position}`} />)}
+  </div>
+  <div class="wrap dc__in">
+    <h2 id="services-title" class="dc__h">What we can make for you</h2>
+    <ul class="dc__list">
+      {
+        disciplines.map((d, i) => (
+          <li class="dc__i" data-open={i === 0 ? '' : undefined}>
+            <h3>
+              <button class="display dc__t" type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`dc-${d.id}`} data-dc={i}>
+                {d.title}
+              </button>
+            </h3>
+            <div class="dc__body" id={`dc-${d.id}`}>
+              <div class="dc__clip">
+                <div class="dc__cols">
+                  <div>
+                    <p class="dc__line">{d.line}</p>
+                    <p class="dc__does">{d.does.join(', ')}</p>
+                  </div>
+                  <div class="dc__go">
+                    <a class="btn btn--primary" href={url(`contact/?type=${d.services[0]}`)}>Start a project</a>
+                    <a class="link" href={url(`services/#${d.services[0]}`)}>
+                      What’s included<span class="sr-only"> in {d.title.toLowerCase()}</span>
+                    </a>
+                  </div>
+                </div>
+                <p class="dc__seen">
+                  In the picture: <a href={url(d.seen.href)}>{d.seen.label}</a>
+                </p>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .dc {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    min-height: clamp(640px, min(100svh, 70vw), 980px);
+    overflow: hidden;
+    background: #070d0b;
+  }
+
+  .dc__pics,
+  .dc__pic {
+    position: absolute;
+    inset: 0;
+  }
+
+  .dc__pics {
+    z-index: -1;
+  }
+
+  .dc__pic {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(1.06);
+    transition:
+      opacity 800ms var(--ease),
+      transform 1600ms var(--ease);
+  }
+
+  .dc__pic.is-on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .dc__pics::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, var(--bg) 0, transparent 22%, transparent 62%, var(--bg) 100%),
+      linear-gradient(90deg, rgb(7 13 11 / 0.9) 0, rgb(7 13 11 / 0.7) 58%, transparent 88%);
+  }
+
+  .dc__in {
+    padding-block: clamp(80px, 10vw, 160px) clamp(56px, 7vw, 112px);
+  }
+
+  .dc__h {
+    margin-bottom: 20px;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  .dc__list {
+    max-width: 58rem;
+  }
+
+  .dc__i + .dc__i {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .dc__t {
+    display: block;
+    width: 100%;
+    padding-block: 14px 18px;
+    font-size: clamp(2.375rem, 1.2rem + 4.4vw, 5.5rem);
+    line-height: 1;
+    text-align: left;
+    color: rgb(236 233 224 / 0.62);
+    transition: color var(--mid) var(--ease);
+  }
+
+  .dc__t:hover,
+  .dc__i[data-open] .dc__t {
+    color: var(--text);
+  }
+
+  .dc__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 420ms var(--ease),
+      visibility 0s 420ms;
+  }
+
+  .dc__i[data-open] .dc__body,
+  :global(html:not(.js)) .dc__body {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 420ms var(--ease);
+  }
+
+  .dc__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .dc__cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 20px 56px;
+    padding: 4px 0 12px;
+  }
+
+  .dc__line {
+    max-width: 34rem;
+    font-size: 1.1875rem;
+    line-height: 1.5;
+  }
+
+  .dc__does {
+    max-width: 34rem;
+    margin-top: 10px;
+    color: var(--text-2);
+  }
+
+  .dc__go {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+  }
+
+  .dc__seen {
+    padding: 0 0 28px;
+    font-size: 0.875rem;
+    color: var(--text-2);
+  }
+
+  .dc__seen a {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  .dc__seen a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  @media (max-width: 760px) {
+    .dc {
+      min-height: 0;
+    }
+
+    /* The picture gets the top of the section to itself */
+    .dc__pics {
+      bottom: auto;
+      height: 320px;
+    }
+
+    .dc__pics::after {
+      background: linear-gradient(180deg, var(--bg) 0, transparent 30%, transparent 45%, #070d0b 100%);
+    }
+
+    .dc__in {
+      padding-block: 196px 28px;
+    }
+
+    .dc__cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dc__go {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 24px;
+    }
+  }
+</style>

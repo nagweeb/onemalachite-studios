@@ -1,6 +1,8 @@
 // Client behaviour for every page. No framework: each block looks for its own elements and does nothing if they are absent.
 // Everything on the page is readable and usable before this runs; scripts only add playback, filtering and form delivery.
 
+import { showMini, hideMini } from './mini';
+
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -83,7 +85,6 @@ const mnav = $<HTMLDialogElement>('[data-mnav]');
 let lockedY = 0;
 function lockScroll(on: boolean) {
   const b = document.body.style;
-  const root = document.documentElement;
   if (on) {
     lockedY = window.scrollY;
     b.position = 'fixed';
@@ -92,9 +93,7 @@ function lockScroll(on: boolean) {
     b.right = '0';
   } else {
     b.position = b.top = b.left = b.right = '';
-    root.style.scrollBehavior = 'auto';
-    window.scrollTo(0, lockedY);
-    root.style.scrollBehavior = '';
+    window.scrollTo({ top: lockedY, behavior: 'instant' }); // back where the reader was, without a visible slide
   }
 }
 // Restore the page and put focus back on the menu button. Called directly on close, because some browsers
@@ -169,13 +168,12 @@ if (mnav && burger) {
 }
 
 /* Shared media coordination: only one thing plays at a time --------------------------- */
-type PlaySource = HTMLAudioElement | 'video';
+type PlaySource = HTMLElement | 'video';
 const announcePlay = (source: PlaySource) => document.dispatchEvent(new CustomEvent<PlaySource>('media:play', { detail: source }));
 
 /* Audio players ----------------------------------------------------------------------- */
 const players = $$('[data-player]');
 const audios: HTMLAudioElement[] = [];
-let mini: HTMLElement | null = null;
 
 players.forEach((player) => {
   const audio = $<HTMLAudioElement>('[data-audio]', player)!;
@@ -272,43 +270,19 @@ players.forEach((player) => {
   }
   function updateMini() {
     const active = player.dataset.state === 'playing' || player.dataset.state === 'loading';
-    if (!active && !mini?.dataset.owner) return;
-    if (active && !inView) {
-      mini ??= buildMini();
-      mini.dataset.owner = player.id;
-      $('[data-mini-title]', mini)!.textContent = title;
-      $('[data-mini-time]', mini)!.textContent = `${fmt(audio.currentTime)} / ${fmt(duration())}`;
-      mini.hidden = false;
-    } else if (mini && mini.dataset.owner === player.id && (inView || !active)) {
-      mini.hidden = true;
-    }
+    if (!active || inView) return hideMini(player);
+    showMini({
+      owner: player,
+      title,
+      time: `${fmt(audio.currentTime)} / ${fmt(duration())}`,
+      pause: () => audio.pause(),
+      show: () => {
+        player.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
+        toggle.focus({ preventScroll: true });
+      },
+    });
   }
 });
-
-function buildMini() {
-  const el = document.createElement('div');
-  el.className = 'mini';
-  el.setAttribute('role', 'region');
-  el.setAttribute('aria-label', 'Now playing');
-  el.innerHTML = `
-    <button type="button" class="mini__btn" data-mini-pause aria-label="Pause">
-      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/></svg>
-    </button>
-    <span class="mini__txt"><span class="mini__t" data-mini-title></span><span class="tc" data-mini-time></span></span>
-    <button type="button" class="mini__go" data-mini-go>Show player</button>`;
-  document.body.append(el);
-  el.hidden = true;
-  $('[data-mini-pause]', el)!.addEventListener('click', () => {
-    audios.forEach((a) => a.pause());
-    el.hidden = true;
-  });
-  $('[data-mini-go]', el)!.addEventListener('click', () => {
-    const owner = el.dataset.owner ? document.getElementById(el.dataset.owner) : null;
-    owner?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'center' });
-    $<HTMLButtonElement>('[data-toggle]', owner || document)?.focus({ preventScroll: true });
-  });
-  return el;
-}
 
 document.addEventListener('media:play', (e) => {
   const src = (e as CustomEvent<PlaySource>).detail;
@@ -346,9 +320,6 @@ if (viewer) {
     loading.hidden = false;
     titleEl.textContent = trigger.dataset.title ?? '';
     metaEl.textContent = trigger.dataset.meta ?? '';
-    // Mark the row that is playing, so it is easy to find again after closing
-    $$('[data-active]').forEach((n) => n.removeAttribute('data-active'));
-    if (trigger.classList.contains('sl__row')) trigger.setAttribute('data-active', '');
     const vid = trigger.dataset.video;
     if (vid) {
       const watchUrl = `https://www.youtube.com/watch?v=${vid}`;
@@ -485,17 +456,15 @@ function bindFilter(radios: HTMLInputElement[], apply: (r: HTMLInputElement) => 
   }
 }
 
-$$('[data-filterable]').forEach((box) => {
-  const status = $('[data-filter-status]', box);
-  const items = $$<HTMLLIElement>('li[data-kind]', box);
-  bindFilter($$<HTMLInputElement>('[data-filter]', box), (r) => {
+$$('[data-room]').forEach((room) => {
+  const status = $('[data-filter-status]', room);
+  const items = $$<HTMLLIElement>('li[data-kind]', room);
+  bindFilter($$<HTMLInputElement>('[data-filter]', room), (r) => {
     const kinds = r.dataset.kinds ? r.dataset.kinds.split(',') : [];
-    let n = 0;
-    items.forEach((li) => {
-      li.hidden = kinds.length > 0 && !kinds.includes(li.dataset.kind!);
-      if (!li.hidden) n++;
-    });
+    items.forEach((li) => (li.hidden = kinds.length > 0 && !kinds.includes(li.dataset.kind!)));
+    const n = items.filter((li) => !li.hidden).length;
     if (status) status.textContent = `Showing ${n} ${n === 1 ? 'score' : 'scores'}`;
+    room.dispatchEvent(new Event('room:filtered'));
   });
 });
 
@@ -509,6 +478,7 @@ if (work) {
       c.hidden = r.value !== 'all' && !c.dataset.cats!.split(' ').includes(r.value);
       if (!c.hidden) n++;
     });
+    $('[data-work-grid]', work)?.toggleAttribute('data-filtered', r.value !== 'all');
     if (status) status.textContent = `Showing ${n} ${n === 1 ? 'project' : 'projects'}`;
   });
 }
@@ -655,7 +625,7 @@ if (formEl) {
     setBusy(true);
     statusBox.hidden = true;
     try {
-      const res = await fetch(form.action, { method: 'POST', body: payload(), headers: { Accept: 'application/json' } });
+      const res = await fetch(form.action, { method: 'POST', body: payload(), headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
       let json: { ok?: boolean; errors?: { message?: string }[] } | null = null;
       try {
         json = await res.json();
@@ -715,3 +685,19 @@ if (formEl) {
 
 /* Footer year ---------------------------------------------------------------------- */
 $$('[data-year]').forEach((el) => (el.textContent = String(new Date().getFullYear())));
+
+/* Services on the home page: one open at a time, each with its own picture ----------------- */
+const disciplines = $('[data-disciplines]');
+if (disciplines) {
+  const heads = $$<HTMLButtonElement>('[data-dc]', disciplines);
+  const pics = $$('.dc__pic', disciplines);
+  heads.forEach((h, i) =>
+    h.addEventListener('click', () => {
+      heads.forEach((o, n) => {
+        o.setAttribute('aria-expanded', String(n === i));
+        o.closest('li')!.toggleAttribute('data-open', n === i);
+        pics[n].classList.toggle('is-on', n === i);
+      });
+    }),
+  );
+}

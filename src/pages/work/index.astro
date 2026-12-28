@@ -5,15 +5,15 @@ import PageHead from '../../components/PageHead.astro';
 import WorkCard from '../../components/WorkCard.astro';
 import ContactBand from '../../components/ContactBand.astro';
 import Icon from '../../components/Icon.astro';
-import { projects, editorReelOnly, scores, links, fmt } from '../../data/site';
+import { project, projects, editorReelOnly, scores, links, fmt } from '../../data/site';
 import { url } from '../../lib/url';
 
 const filters = [
   { id: 'all', label: 'All' },
   { id: 'games', label: 'Games' },
-  { id: 'film', label: 'Film' },
-  { id: 'music', label: 'Music' },
-];
+  { id: 'film', label: 'Films' },
+  { id: 'music', label: 'Scores' },
+].map((f) => ({ ...f, n: projects.filter((p) => f.id === 'all' || p.categories.includes(f.id as never)).length }));
 ---
 
 <Base
@@ -24,27 +24,30 @@ const filters = [
 >
   <PageHead
     title="Games, films and scores"
-    lede="Original games, short films, concept trailers and scores, each marked with how it came to be."
+    lede="The studio’s own productions, concept trailers, and scores written for competitions."
     crumbs={[['Work', 'work/']]}
+    image={project('visions-of-victory').hero!.image}
+    position="50% 34%"
+    credit={{ label: 'Visions of Victory, visuals made with AI', href: 'work/visions-of-victory/' }}
   />
 
   <section class="section" aria-label="Projects">
     <div class="wrap" data-work>
-      <fieldset class="seg">
+      <fieldset class="filters">
         <legend class="sr-only">Show</legend>
         {
           filters.map((f, i) => (
-            <label class="seg__opt">
+            <label class="chip">
               <input type="radio" name="work-filter" value={f.id} checked={i === 0} data-work-filter />
-              <span>{f.label}</span>
+              <span>{f.label} <small>{f.n}</small></span>
             </label>
           ))
         }
       </fieldset>
       <p class="sr-only" aria-live="polite" data-work-status></p>
 
-      <div class="grid">
-        {projects.map((p, i) => <WorkCard p={p} size={i === 0 ? 'lead' : 'normal'} headingLevel="h2" sizes={i === 0 ? '(max-width: 760px) 100vw, 1280px' : '(max-width: 760px) 100vw, 50vw'} />)}
+      <div class="grid" data-work-grid>
+        {projects.map((p, i) => <WorkCard p={p} size={i === 0 ? 'lead' : i === projects.length - 1 ? 'wide' : 'normal'} headingLevel="h2" />)}
       </div>
     </div>
   </section>
@@ -84,18 +87,45 @@ const filters = [
     </div>
   </section>
 
-  <ContactBand />
+  <ContactBand short />
 </Base>
 
 <style>
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(48px, 5vw, 72px) clamp(24px, 3vw, 40px);
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 32px;
+    padding: 0;
+    border: 0;
   }
 
-  .grid > :global(.wc--lead) {
+  /* Rows of unequal halves: 7 and 5, then 5 and 7. A filtered list falls back to even columns */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(40px, 5vw, 80px) clamp(20px, 2.5vw, 36px);
+  }
+
+  .grid > :global(.wc) {
+    grid-column: span 6;
+  }
+
+  .grid > :global(.wc--lead),
+  .grid > :global(.wc--wide) {
     grid-column: 1 / -1;
+  }
+
+  @media (min-width: 861px) {
+  .grid:not([data-filtered]) > :global(.wc:nth-child(2)),
+  .grid:not([data-filtered]) > :global(.wc:nth-child(5)) {
+    grid-column: span 7;
+  }
+
+  .grid:not([data-filtered]) > :global(.wc:nth-child(3)),
+  .grid:not([data-filtered]) > :global(.wc:nth-child(4)) {
+    grid-column: span 5;
+  }
   }
 
   .grid > :global([hidden]) {
@@ -151,7 +181,10 @@ const filters = [
   }
 
   @media (max-width: 860px) {
-    .grid,
+    .grid > :global(.wc:nth-child(n)) {
+      grid-column: 1 / -1;
+    }
+
     .more__in {
       grid-template-columns: 1fr;
     }

@@ -1,0 +1,32 @@
+---
+// Half a laurel branch, drawn by hand as line art. `flip` gives the other side.
+interface Props {
+  flip?: boolean;
+  height?: number;
+}
+const { flip = false, height = 72 } = Astro.props;
+const leaves = [0, 1, 2, 3, 4, 5, 6, 7];
+---
+
+<svg class="laurel" width={(height * 44) / 84} height={height} viewBox="0 0 44 84" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  <g transform={flip ? 'translate(44 0) scale(-1 1)' : undefined}>
+    <path d="M37 76C16 70 6 54 9 34 11 22 17 13 26 7" stroke-linecap="round"></path>
+    {leaves.map((i) => {
+      const t = i / 7.4;
+      // Points on the stem's curve
+      const p = (a: number, b: number, c: number, d: number, u: number) => (1 - u) ** 3 * a + 3 * (1 - u) ** 2 * u * b + 3 * (1 - u) * u * u * c + u ** 3 * d;
+      const first = t < 0.62;
+      const u = first ? t / 0.62 : (t - 0.62) / 0.38;
+      const x = first ? p(37, 16, 6, 9, u) : p(9, 11, 17, 26, u);
+      const y = first ? p(76, 70, 54, 34, u) : p(34, 22, 13, 7, u);
+      const dir = -150 + t * 105;
+      const k = 1 - t * 0.28;
+      return (
+        <>
+          <path transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir - 24).toFixed(0)}) scale(${k.toFixed(2)})`} d="M0 0C4-5 10-5 14 0 10 4 4 4 0 0Z" fill="currentColor" fill-opacity=".22" />
+          <path transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir + 72).toFixed(0)}) scale(${k.toFixed(2)})`} d="M0 0C4-4 9-4 12 0 9 4 4 4 0 0Z" fill="currentColor" fill-opacity=".22" />
+        </>
+      );
+    })}
+  </g>
+</svg>

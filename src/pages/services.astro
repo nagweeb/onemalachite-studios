@@ -3,8 +3,9 @@ import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import ContactBand from '../components/ContactBand.astro';
 import ServiceRow from '../components/ServiceRow.astro';
-import { services, process, studio } from '../data/site';
-import { absolute } from '../lib/url';
+import { Image } from 'astro:assets';
+import { services, service, disciplines, project, process } from '../data/site';
+import { absolute, url } from '../lib/url';
 
 ---
 
@@ -21,18 +22,41 @@ import { absolute } from '../lib/url';
   }))}
 >
   <PageHead
-    title="Music, sound and picture for your project"
-    lede="Scores, sound design, films and edits for the stories and games you are making."
+    title="Music, film and games, made together"
+    lede="Seven services in three parts. Take one, or have the picture, the score and the sound come from the same place."
     crumbs={[['Services', 'services/']]}
+    image={project('brightwater').image}
+    position="50% 30%"
+    credit={{ label: 'Brightwater, visuals made with AI', href: 'work/brightwater/' }}
   />
 
-  <section class="section svc-sec" aria-label="All services">
-    <div class="wrap">
-      <ul class="svcs">
-        {services.map((s) => <ServiceRow s={s} />)}
-      </ul>
-    </div>
-  </section>
+  <nav class="jump wrap" aria-label="On this page">
+    <ul>
+      {disciplines.map((d) => <li><a class="link" href={`#part-${d.id}`}>{d.title}</a></li>)}
+    </ul>
+  </nav>
+
+  {
+    disciplines.map((d) => (
+      <section class="part" id={`part-${d.id}`} aria-labelledby={`h-${d.id}`}>
+        <div class="wrap part__in">
+          <div class="part__side">
+            <div class:list={['part__pic', { 'part__pic--one': d.services.length === 1 }]}>
+              <Image src={d.image} alt={d.alt} widths={[480, 800, 1200]} sizes="(max-width: 960px) 100vw, 44vw" style={`object-position: ${d.position}`} />
+              <div class="part__cap">
+                <h2 id={`h-${d.id}`} class="display part__t">{d.title}</h2>
+                <p>{d.line}</p>
+                <p class="part__seen">In the picture: <a href={url(d.seen.href)}>{d.seen.label}</a></p>
+              </div>
+            </div>
+          </div>
+          <ul class="svcs">
+            {d.services.map((id) => <ServiceRow s={service(id)!} />)}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
 
   <section class="section proc" aria-labelledby="proc-title">
     <div class="wrap">
@@ -58,17 +82,89 @@ import { absolute } from '../lib/url';
     </div>
   </section>
 
-  <ContactBand title="Not sure which service fits?" body={`Describe the project in a few lines through the form, or write to ${studio.email}.`} />
+  <ContactBand title="Not sure which service fits?" body="Describe the project in a few lines and leave the choice to us." short />
 </Base>
 
 <style>
-  .svcs {
-    border-top: 1px solid var(--line);
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    padding-block: 20px;
   }
 
-  .svc-sec {
-    padding-top: clamp(48px, 6vw, 80px);
+  .part {
+    padding-block: clamp(32px, 4vw, 56px);
   }
+
+  .part__in {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(32px, 5vw, 88px);
+    align-items: stretch;
+  }
+
+  /* The picture stays while its services scroll past */
+  .part__pic {
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+    display: grid;
+    align-items: end;
+    height: min(calc(100svh - var(--header-h) - 48px), 720px);
+    overflow: hidden;
+    border-radius: var(--r);
+    isolation: isolate;
+    background: var(--s2);
+  }
+
+  .part__pic--one {
+    height: 440px;
+  }
+
+  .part__pic :global(img) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .part__pic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(0deg, rgb(6 11 10 / 0.92) 0, rgb(6 11 10 / 0.62) 36%, transparent 70%);
+  }
+
+  .part__cap {
+    display: grid;
+    gap: 14px;
+    padding: clamp(20px, 2.5vw, 36px);
+  }
+
+  .part__cap p {
+    max-width: 28rem;
+    font-size: 1.0625rem;
+  }
+
+  .part__t {
+    font-size: clamp(2.75rem, 1.4rem + 3.8vw, 5rem);
+    line-height: 0.95;
+  }
+
+  .part__cap .part__seen {
+    font-size: 0.875rem;
+    color: #c4cdc7;
+  }
+
+  .part__seen a {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
   .proc {
     background: var(--deep-bg);
   }
@@ -100,6 +196,17 @@ import { absolute } from '../lib/url';
   }
 
   @media (max-width: 960px) {
+    .part__in {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .part__pic {
+      position: relative;
+      top: 0;
+      height: clamp(320px, 62vw, 460px);
+    }
+
     .steps {
       grid-template-columns: 1fr 1fr;
     }

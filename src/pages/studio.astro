@@ -2,8 +2,10 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ContactBand from '../components/ContactBand.astro';
+import Banding from '../components/Banding.astro';
+import Crumbs from '../components/Crumbs.astro';
 import Icon from '../components/Icon.astro';
-import { about, credits, studio, links, fmt } from '../data/site';
+import { about, project, credits, milestones, studio, links, fmt } from '../data/site';
 import { url } from '../lib/url';
 ---
 
@@ -13,33 +15,43 @@ import { url } from '../lib/url';
   section="studio/"
   crumbs={[['Studio', 'studio/']]}
 >
-  <header class="st-head">
-    <div class="wrap st-head__in">
-      <div class="st-head__copy">
-        <nav class="crumbs" aria-label="Breadcrumb">
-          <ol>
-            <li><a href={url()}>Home</a></li>
-            <li><span aria-current="page">Studio</span></li>
-          </ol>
-        </nav>
-        <h1 class="display h1">Henry “Malachite” Busili</h1>
+  <header class="st">
+    <Banding />
+    <div class="wrap st__in">
+      <div class="st__copy">
+        <Crumbs items={[['Studio', 'studio/']]} />
+        <h1 class="display st__t">Henry “Malachite” Busili</h1>
         <p class="lede">Founder of OneMalachite Studios. Composer, producer and certified audio engineer, who also writes, directs and edits.</p>
-        <ul class="roles" aria-label="Roles">
-          {about.roles.map((r) => <li>{r}</li>)}
-        </ul>
       </div>
-      <div class="st-head__portrait frame">
-        <Image src={about.portrait} alt={about.portraitAlt} widths={[320, 386]} sizes="(max-width: 860px) 70vw, 360px" loading="eager" />
+      <div class="st__pic">
+        <Image src={about.cutout} alt={about.portraitAlt} widths={[480, 720, 965]} sizes="(max-width: 860px) 80vw, 44vw" loading="eager" fetchpriority="high" />
       </div>
     </div>
   </header>
 
   <section class="section" aria-labelledby="bio-title">
     <div class="wrap bio">
-      <h2 id="bio-title" class="display h2">Background</h2>
-      <div class="prose bio__text">
-        {about.bio.map((p) => <p>{p}</p>)}
+      <h2 id="bio-title" class="display h2">Founded on one calling</h2>
+      <div class="bio__text">
+        {about.bio.slice(1).map((p) => <p>{p}</p>)}
       </div>
+    </div>
+  </section>
+
+  <section class="path" aria-labelledby="path-title">
+    <div class="wrap">
+      <h2 id="path-title" class="sr-only">The path so far</h2>
+      <ol class="path__l">
+        {
+          milestones.map((m) => (
+            <li>
+              <p class="path__y">{m.year}</p>
+              <h3>{m.href ? <a href={url(m.href)}>{m.title}</a> : m.title}</h3>
+              <p class="path__b">{m.body}</p>
+            </li>
+          ))
+        }
+      </ol>
     </div>
   </section>
 
@@ -52,12 +64,12 @@ import { url } from '../lib/url';
         data-title={about.award.speech.title}
         data-meta={about.award.event}
       >
-        <Image src={about.emblem} alt="" widths={[640, 960]} sizes="(max-width: 860px) 100vw, 50vw" />
+        <Image src={project('orbital-periapsis').image} alt="" widths={[640, 960, 1280]} sizes="(max-width: 860px) 100vw, 50vw" />
         <span class="play"><Icon name="play" /> Winner’s speech <span class="tc">{fmt(about.award.speech.seconds)}</span></span>
       </button>
       <div class="award__copy">
-        <h2 id="award-title" class="display h2">{about.award.title}</h2>
-        <p class="lede">{about.award.event}, for {about.award.work}.</p>
+        <h2 id="award-title" class="award__t">Platinum Prize</h2>
+        <p class="lede">Film/Game Music, for {about.award.work}. {about.award.event}.</p>
         <div class="award__actions">
           <a class="btn btn--ghost" href={url('work/orbital-periapsis/')}>Hear the winning score <Icon name="arrow" /></a>
         </div>
@@ -106,10 +118,6 @@ import { url } from '../lib/url';
       </div>
       <div class="prose">
         <p>{studio.mission}</p>
-        <p>
-          Both lines come from the studio’s own site, and they explain why one studio makes scores, films and a game: different expressions
-          of the same calling.
-        </p>
         <p class="values__tools">
           <span class="meta">Tools:</span>{' '}
           {about.tools.join(', ')}
@@ -118,72 +126,167 @@ import { url } from '../lib/url';
     </div>
   </section>
 
-  <ContactBand />
+  <section class="support" id="support" aria-labelledby="support-title">
+    <div class="wrap support__in">
+      <div>
+        <h2 id="support-title" class="display h3">Support the studio</h2>
+        <p>If you like the work, you can help pay for the next piece. Support is voluntary and separate from any project.</p>
+      </div>
+      <div class="support__a">
+        <a class="btn btn--ghost" href={links.coffee} target="_blank" rel="noopener">Buy Me a Coffee <Icon name="external" /><span class="sr-only"> (opens in a new tab)</span></a>
+        <a class="btn btn--ghost" href={links.paypal} target="_blank" rel="noopener">PayPal <Icon name="external" /><span class="sr-only"> (opens in a new tab)</span></a>
+      </div>
+    </div>
+  </section>
+
+  <ContactBand short />
 </Base>
 
 <style>
-  .st-head {
-    border-bottom: 1px solid var(--line);
+  .st {
+    position: relative;
+    isolation: isolate;
+    margin-top: calc(var(--header-h) * -1);
+    padding-top: var(--header-h);
+    overflow: hidden;
+    background:
+      radial-gradient(44% 80% at 74% 60%, rgb(38 160 110 / 0.46), rgb(20 90 62 / 0.2) 50%, transparent 78%),
+      linear-gradient(180deg, #081510, #0a1d16);
   }
 
-  .st-head__in {
+  .st :global(.banding) {
+    opacity: 0.7;
+    -webkit-mask-image: radial-gradient(60% 90% at 74% 50%, #000 10%, transparent 75%);
+    mask-image: radial-gradient(60% 90% at 74% 50%, #000 10%, transparent 75%);
+  }
+
+  .st__in {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
-    gap: clamp(32px, 6vw, 96px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: end;
-    padding-block: clamp(40px, 6vw, 88px);
+    gap: 24px;
+    min-height: min(76svh, 760px);
+    padding-top: 24px;
   }
 
-  .st-head__copy {
+  .st__copy {
     display: grid;
-    gap: 20px;
+    gap: 24px;
     justify-items: start;
+    align-self: center;
+    padding-bottom: clamp(40px, 6vw, 88px);
+    position: relative;
+    z-index: 1;
   }
 
-  .st-head__portrait {
-    aspect-ratio: 4 / 5;
-    border-radius: var(--r-lg);
+  .st__t {
+    margin-right: -14%;
+    font-size: clamp(3.25rem, 1.2rem + 7vw, 8.5rem);
+    line-height: 0.9;
   }
 
-  .crumbs ol {
-    display: flex;
-    gap: 8px;
-    font-size: 0.875rem;
-    color: var(--text-3);
+  .st__pic {
+    max-width: 640px;
+    justify-self: end;
   }
 
-  .crumbs li + li::before {
-    content: '/';
-    margin-right: 8px;
-  }
-
-  .crumbs a {
-    color: var(--text-2);
-  }
-
-  .roles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    font-size: 0.9375rem;
-    color: var(--text-2);
-  }
-
-  .roles li + li::before {
-    content: '·';
-    margin-right: 20px;
-    color: var(--text-3);
+  .st__pic :global(img) {
+    width: 100%;
+    -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 100%), linear-gradient(90deg, #000 80%, transparent 99%);
+    mask-image: linear-gradient(180deg, #000 74%, transparent 100%), linear-gradient(90deg, #000 80%, transparent 99%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
   }
 
   .bio {
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     gap: clamp(24px, 5vw, 80px);
   }
 
-  .bio__text p {
+  .bio__text {
+    display: grid;
+    gap: 1em;
+    max-width: 42rem;
     font-size: 1.125rem;
     line-height: 1.65;
+    color: var(--text-2);
+  }
+
+  .bio__text p:first-child {
+    font-size: 1.375rem;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .path {
+    padding-bottom: var(--section);
+  }
+
+  .path__l {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px clamp(20px, 2.5vw, 40px);
+  }
+
+  .path__l li {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    padding-top: 20px;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .path__y {
+    font-family: var(--brand);
+    font-weight: 600;
+    font-size: clamp(2.5rem, 1.4rem + 3vw, 4.5rem);
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .path__l h3 {
+    margin-top: 8px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .path__l h3 a {
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 4px;
+  }
+
+  .path__l h3 a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  .path__b {
+    font-size: 0.9375rem;
+    color: var(--text-2);
+  }
+
+  .support__in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 48px;
+    padding-block: 36px;
+    border-top: 1px solid var(--line);
+  }
+
+  .support__in p {
+    margin-top: 8px;
+    max-width: 34rem;
+    color: var(--text-2);
+  }
+
+  .support__a {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 
   .award {
@@ -210,8 +313,11 @@ import { url } from '../lib/url';
     justify-items: start;
   }
 
-  .award__copy .h2 {
-    color: var(--accent);
+  .award__t {
+    font-family: var(--brand);
+    font-weight: 600;
+    font-size: clamp(2.25rem, 1.2rem + 3.4vw, 4.25rem);
+    line-height: 1.02;
   }
 
   .cr {
@@ -276,20 +382,43 @@ import { url } from '../lib/url';
   }
 
   @media (max-width: 860px) {
-    .st-head__in,
     .bio,
     .award__in,
     .values__in {
       grid-template-columns: 1fr;
     }
 
-    .st-head__portrait {
-      max-width: 300px;
+    .path__l {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .st__in {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .st__pic {
       order: -1;
+      width: min(80%, 420px);
+      justify-self: center;
+    }
+
+    .st__copy {
+      gap: 16px;
+      margin-top: -72px;
+    }
+
+    .st__t {
+      margin-right: 0;
     }
   }
 
   @media (max-width: 560px) {
+    .path__l {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
     .cr thead {
       display: none;
     }

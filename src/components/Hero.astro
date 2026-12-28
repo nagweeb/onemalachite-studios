@@ -7,7 +7,7 @@ import wideFirst from '../assets/film/wide-first.png';
 import wideLast from '../assets/film/wide-last.png';
 import midFirst from '../assets/film/mid-first.png';
 import midLast from '../assets/film/mid-last.png';
-import { studio } from '../data/site';
+import { links } from '../data/site';
 import { url } from '../lib/url';
 
 // The first and last picture of the film (art/film.py), for wide and for upright screens
@@ -61,8 +61,8 @@ const wideSizes = 'max(100vw, 234vh)';
 
   <div class="hero__in wrap">
     <div class="hero__copy">
-      <h1 id="hero-title" class="display hero__title">{studio.tagline}</h1>
-      <p class="hero__sub">Original games, films and scores from the independent studio of composer and filmmaker Henry “Malachite” Busili.</p>
+      <h1 id="hero-title" class="display hero__title">Every world has a sound</h1>
+      <p class="hero__sub">Original scores, films and games from the independent studio of composer and filmmaker Henry “Malachite” Busili.</p>
       <div class="hero__actions">
         <a class="btn btn--primary" href={url('work/')}>View the work <Icon name="arrow" /></a>
         <a class="btn btn--ghost" href={url('contact/')}>Start a project</a>
@@ -70,6 +70,9 @@ const wideSizes = 'max(100vw, 234vh)';
     </div>
     <div class="hero__card">
       <ThemePlayer id="home-theme" />
+      <a class="hero__reel" href={links.composerReel} target="_blank" rel="noopener">
+        Hear the composer reel <Icon name="external" size={14} /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
+      </a>
     </div>
   </div>
 
@@ -151,7 +154,7 @@ const wideSizes = 'max(100vw, 234vh)';
   }
 
   .hero__title {
-    font-size: clamp(2.5rem, 1.4rem + 3.1vw, 4.25rem);
+    font-size: clamp(2.75rem, 1.4rem + 3.6vw, 5rem);
     line-height: 1;
     text-wrap: wrap;
   }
@@ -211,6 +214,23 @@ const wideSizes = 'max(100vw, 234vh)';
 
   .hero__card :global(.tp__volume) {
     display: none;
+  }
+
+  .hero__reel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    margin-top: 4px;
+    padding-inline: 16px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-2);
+    transition: color var(--fast) var(--ease);
+  }
+
+  .hero__reel:hover {
+    color: var(--text);
   }
 
   .hero__pause {

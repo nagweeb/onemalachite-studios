@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import PageHead from '../components/PageHead.astro';
 import ThemePlayer from '../components/ThemePlayer.astro';
-import ScoreList from '../components/ScoreList.astro';
+import ListeningRoom from '../components/ListeningRoom.astro';
 import ContactBand from '../components/ContactBand.astro';
 import Icon from '../components/Icon.astro';
 import { scores, composerReel, links, score, fmt } from '../data/site';
@@ -18,11 +18,17 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
 >
   <PageHead
     title="The listening room"
-    lede="Film, trailer and game scores, each played with the picture it was written for, plus the full composer reel."
+    lede="Film, trailer and game scores by Henry “Malachite” Busili. Pick one and hear it with the picture it was written for."
     crumbs={[['Music', 'music/']]}
+    image={score('3QuWR5tMN8s').image}
+    position="50% 38%"
+    credit={{ label: 'Storm Cello trailer, rescored for a Crow Hill Company competition', href: 'music/#score-3QuWR5tMN8s' }}
   >
-    <div class="theme">
-      <ThemePlayer id="music-theme" />
+    <div class="mh">
+      <a class="btn btn--primary" href="#scores">Hear {scores.length} scores to picture</a>
+      <a class="btn btn--glass" href={links.composerReel} target="_blank" rel="noopener">
+        Composer reel <Icon name="external" /><span class="sr-only"> on ReelCrafter (opens in a new tab)</span>
+      </a>
     </div>
   </PageHead>
 
@@ -40,7 +46,14 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
           All videos on YouTube <Icon name="external" size={14} /><span class="sr-only"> (opens in a new tab)</span>
         </a>
       </header>
-      <ScoreList items={scores} group="scores" filters label="Scores to picture" />
+      <ListeningRoom items={scores} id="room" filters />
+    </div>
+  </section>
+
+  <section class="section theme" aria-labelledby="theme-title">
+    <div class="wrap theme__in">
+      <h2 id="theme-title" class="display h3">The studio’s own theme</h2>
+      <ThemePlayer id="music-theme" />
     </div>
   </section>
 
@@ -49,8 +62,8 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
       <div class="reel__intro">
         <h2 id="reel-title" class="display h2">Composer reel</h2>
         <p class="lede">
-          Listen to the complete composer reel: fourteen cues, {Math.round(reelTotal / 60)} minutes, from action and romance to sci-fi and
-          suspense. Six of them can also be watched here with their picture.
+          Fourteen cues in {Math.round(reelTotal / 60)} minutes, from action and romance to <span class="nb">sci-fi</span> and suspense. The underlined ones also
+          play above, with their picture.
         </p>
         <div class="reel__actions">
           <a class="btn btn--primary" href={links.composerReel} target="_blank" rel="noopener">
@@ -64,46 +77,44 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
 
       <ol class="cues" aria-label="Composer reel contents">
         {
-          composerReel.map((c, i) => {
-            const v = c.video ? score(c.video) : undefined;
-            return (
-              <li class="cue">
-                <span class="tc cue__n">{String(i + 1).padStart(2, '0')}</span>
-                <span class="cue__txt">
-                  <span class="cue__t">{c.title}</span>
-                  <span class="cue__m">{c.mood}</span>
-                </span>
-                <span class="tc">{fmt(c.seconds)}</span>
-                {v ? (
-                  <button
-                    class="cue__watch"
-                    type="button"
-                    data-video={v.id}
-                    data-title={v.title}
-                    data-meta={`${v.role} · ${v.context}`}
-                    data-group="reel"
-                  >
-                    <Icon name="play" size={12} /> Watch<span class="sr-only"> {v.title} with picture</span>
-                  </button>
-                ) : (
-                  <span class="cue__only">Reel only</span>
-                )}
-              </li>
-            );
-          })
+          composerReel.map((c) => (
+            <li class="cue">
+              <span>
+                {c.video ? <a class="cue__t" href={`#score-${c.video}`}>{c.title}</a> : <span class="cue__t">{c.title}</span>}
+                <span class="cue__m">{c.mood}</span>
+              </span>
+              <span class="tc">{fmt(c.seconds)}</span>
+            </li>
+          ))
         }
       </ol>
     </div>
   </section>
 
-  <ContactBand title="Need music for your project?" />
+  <ContactBand short title="What should it sound like?" body="Send the picture, the script or just the idea. A few lines are enough to start." />
 </Base>
 
 <style>
+  .mh {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
   .theme {
-    width: 100%;
-    max-width: 880px;
-    margin-top: 16px;
+    padding-block: clamp(40px, 5vw, 72px);
+  }
+
+  .theme__in {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 20px clamp(32px, 5vw, 80px);
+    align-items: center;
+  }
+
+  #scores {
+    overflow: clip;
   }
 
   .reel {
@@ -112,17 +123,18 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
 
   .reel__in {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(32px, 5vw, 80px);
-    align-items: start;
+    gap: clamp(28px, 3.5vw, 48px);
   }
 
   .reel__intro {
     display: grid;
-    gap: 20px;
-    justify-items: start;
-    position: sticky;
-    top: calc(var(--header-h) + 32px);
+    grid-template-columns: minmax(0, 7fr) auto;
+    gap: 16px 48px;
+    align-items: end;
+  }
+
+  .reel__intro .h2 {
+    grid-column: 1 / -1;
   }
 
   .reel__actions {
@@ -131,27 +143,41 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
     gap: 12px;
   }
 
+  .nb {
+    white-space: nowrap;
+  }
+
   .cues {
-    border-top: 1px solid var(--line);
+    columns: 3;
+    column-gap: clamp(24px, 4vw, 64px);
   }
 
   .cue {
-    display: grid;
-    grid-template-columns: 2.5rem minmax(0, 1fr) 3.5rem 6.5rem;
-    align-items: center;
+    display: flex;
+    justify-content: space-between;
     gap: 16px;
-    min-height: 64px;
-    padding-block: 10px;
+    padding-block: 11px;
     border-bottom: 1px solid var(--line);
-  }
-
-  .cue__txt {
-    display: grid;
-    gap: 2px;
+    break-inside: avoid;
+    font-size: 0.9375rem;
+    line-height: 1.4;
   }
 
   .cue__t {
+    display: block;
     font-weight: 600;
+  }
+
+  a.cue__t {
+    margin-block: -8px;
+    padding-block: 8px;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  a.cue__t:hover {
+    text-decoration-color: var(--accent);
   }
 
   .cue__m {
@@ -159,60 +185,36 @@ const reelTotal = composerReel.reduce((t, c) => t + c.seconds, 0);
     color: var(--text-3);
   }
 
-  .cue .tc:not(.cue__n) {
-    text-align: right;
-  }
-
-  .cue__watch {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 40px;
-    border-radius: var(--r-sm);
-    border: 1px solid var(--line-strong);
-    font-size: 0.875rem;
-    font-weight: 600;
-    transition: background-color var(--fast) var(--ease);
-  }
-
-  .cue__watch:hover {
-    background: var(--s3);
-  }
-
-  .cue__only {
-    font-size: 0.8125rem;
-    color: var(--text-3);
-    text-align: center;
-  }
-
   @media (max-width: 960px) {
-    .reel__in {
-      grid-template-columns: 1fr;
+    .theme__in {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .reel__intro {
-      position: static;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cues {
+      columns: 2;
     }
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 560px) {
+    .cues {
+      columns: 1;
+    }
+
     .cue {
-      grid-template-columns: 2rem minmax(0, 1fr) auto;
-      gap: 4px 12px;
+      padding-block: 8px;
     }
 
-    .cue > .tc:not(.cue__n) {
-      grid-column: 2;
-      grid-row: 2;
-      text-align: left;
+    .cue__t,
+    .cue__m {
+      display: inline;
     }
 
-    .cue__watch,
-    .cue__only {
-      grid-column: 3;
-      grid-row: 1 / span 2;
-      padding-inline: 12px;
+    .cue__m {
+      margin-left: 6px;
     }
   }
 </style>

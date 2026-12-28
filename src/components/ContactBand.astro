@@ -1,56 +1,45 @@
 ---
+/**
+ * The end of a page. The home page closes on the whole stone from the opening film; section pages get a shorter
+ * band with the stone smaller, and project pages a band lit in the project's own colour.
+ */
+import { Image } from 'astro:assets';
+import stone from '../assets/scene/stone-wide.jpg';
 import Icon from './Icon.astro';
-import Banding from './Banding.astro';
 import { studio } from '../data/site';
 import { url } from '../lib/url';
 
 interface Props {
   title?: string;
   body?: string;
-  /** The main action. Defaults to the general inquiry form */
   primary?: { label: string; href: string };
-  /** A second action. Defaults to the Calendly call, which is for music, film and game projects */
-  secondary?: { label: string; href: string } | null;
   id?: string;
+  short?: boolean;
+  tint?: string;
 }
 const {
-  title = 'Have a film, game or trailer that needs music?',
-  body = 'Send a few lines about what you are making and when you need it, or book a call to talk it through.',
+  title = 'What are you making?',
+  body = 'A film, a game, a trailer. A few lines are enough to start.',
   primary = { label: 'Start a project', href: 'contact/' },
-  secondary,
   id = 'cb-title',
+  short = false,
+  tint,
 } = Astro.props;
-const booking = secondary === undefined;
 ---
 
-<section class="cb" aria-labelledby={id}>
-  <Banding />
+<section class:list={['cb', { 'cb--short': short || tint, 'cb--tint': tint }]} style={tint && `--mood: ${tint}`} aria-labelledby={id}>
+  {!tint && <Image class="cb__pic" src={stone} alt="" widths={[960, 1440, 2048, 2560]} sizes={short ? '(max-width: 760px) 560px, 1400px' : 'max(100vw, 1100px)'} quality={78} />}
   <div class="cb__in wrap">
-    <div class="cb__copy">
-      <h2 id={id} class="display h2">{title}</h2>
-      <p class="lede">{body}</p>
-    </div>
+    <h2 id={id} class="display cb__t">{title}</h2>
+    <p class="cb__b">{body}</p>
     <div class="cb__actions">
-      <a class="btn btn--primary" href={url(primary.href)}>{primary.label} <Icon name="arrow" /></a>
-      {
-        booking ? (
-          <a class="btn btn--ghost" href={studio.booking} target="_blank" rel="noopener">
-            <Icon name="calendar" />
-            {studio.bookingLabel}
-            <span class="sr-only"> on Calendly (opens in a new tab)</span>
-          </a>
-        ) : (
-          secondary && (
-            <a class="btn btn--ghost" href={url(secondary.href)}>
-              {secondary.label}
-            </a>
-          )
-        )
-      }
-      <p class="cb__mail">
-        or write to <a href={`mailto:${studio.email}`}>{studio.email}</a>
-      </p>
+      <a class="btn btn--primary btn--lg" href={url(primary.href)}>{primary.label} <Icon name="arrow" /></a>
+      <a class="link" href={studio.booking} target="_blank" rel="noopener">
+        {studio.bookingLabel}
+        <span class="sr-only"> on Calendly (opens in a new tab)</span>
+      </a>
     </div>
+    <p class="cb__mail"><a href={`mailto:${studio.email}`}>{studio.email}</a></p>
   </div>
 </section>
 
@@ -58,52 +47,174 @@ const booking = secondary === undefined;
   .cb {
     position: relative;
     isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: clamp(560px, 52vw, 920px);
     overflow: hidden;
-    border-top: 1px solid var(--line);
-    background: var(--deep-bg);
+    background: #040807;
+    view-timeline: --cb block;
+    --tl: --cb; /* read through a variable: the build would otherwise fold the timeline into a shorthand browsers reject */
+  }
+
+  .cb__pic {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 100% 40%;
+    transform-origin: 78% 42%;
+  }
+
+  .cb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(180deg, var(--bg) 0, transparent 20%),
+      linear-gradient(90deg, rgb(4 8 7 / 0.72) 0, transparent 58%);
   }
 
   .cb__in {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    align-items: end;
-    gap: 40px;
-    padding-block: clamp(72px, 8vw, 120px);
+    gap: 20px;
+    justify-items: start;
+    padding-block: 96px;
   }
 
-  .cb__copy {
-    display: grid;
-    gap: 20px;
-    max-width: 40rem;
+  .cb__t {
+    max-width: min(8em, 52vw);
+    font-size: clamp(3rem, 1.2rem + 5vw, 7rem);
+    line-height: 0.94;
+  }
+
+  .cb__b {
+    max-width: 28rem;
+    font-size: 1.1875rem;
+    line-height: 1.5;
+    text-wrap: balance;
+    color: var(--text-2);
   }
 
   .cb__actions {
-    display: grid;
-    gap: 12px;
-    justify-items: start;
-  }
-
-  .cb__actions .btn {
-    width: 100%;
-    max-width: 22rem;
-  }
-
-  .cb__mail {
-    font-size: 0.9375rem;
-    color: var(--text-2);
-    overflow-wrap: anywhere;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 28px;
+    margin-top: 12px;
   }
 
   .cb__mail a {
-    color: var(--text);
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 3px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text-2);
+    overflow-wrap: anywhere;
+    transition: color var(--fast) var(--ease);
   }
 
-  @media (max-width: 860px) {
-    .cb__in {
-      grid-template-columns: 1fr;
+  .cb__mail a:hover {
+    color: var(--text);
+  }
+
+  /* Section pages: the stone at the right, words and actions beside it */
+  .cb--short {
+    min-height: 0;
+  }
+
+  .cb--short .cb__in {
+    gap: 14px;
+    padding-block: clamp(56px, 6vw, 96px);
+  }
+
+  .cb--short .cb__t {
+    max-width: 11em;
+    font-size: clamp(2.5rem, 1.3rem + 3.4vw, 5rem);
+  }
+
+  .cb--short .cb__pic {
+    inset: -22% 0 auto auto;
+    width: auto;
+    height: 172%;
+    max-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent 42%, #000 62%);
+    mask-image: linear-gradient(90deg, transparent 42%, #000 62%);
+  }
+
+  .cb--short::after {
+    background: linear-gradient(180deg, var(--bg) 0, transparent 34%);
+  }
+
+  .cb--tint {
+    background:
+      radial-gradient(56% 130% at 88% 100%, color-mix(in oklab, var(--mood) 46%, #040807), transparent 72%),
+      #040807;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .cb:not(.cb--short) .cb__pic {
+        animation: cb-in linear both;
+        animation-timeline: var(--tl);
+        animation-range: entry 0% cover 60%;
+      }
+    }
+  }
+
+  @keyframes cb-in {
+    from {
+      transform: scale(1.22);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .cb {
+      min-height: 0;
+    }
+
+    .cb__pic {
+      height: 360px;
+      object-position: 87% 0;
+    }
+
+    /* Gone well before the picture ends, so no edge runs through the heading */
+    .cb:not(.cb--short)::after {
+      height: 361px;
+      background: linear-gradient(180deg, var(--bg) 0, transparent 18%, transparent 48%, #040807 80%);
+    }
+
+    .cb:not(.cb--short) .cb__in {
+      gap: 14px;
+      padding-block: 262px 12px;
+    }
+
+    .cb__t {
+      max-width: 12ch;
+    }
+
+    /* The footer right below has it */
+    .cb__mail {
+      display: none;
+    }
+
+    .cb--short:not(.cb--tint) .cb__in {
+      padding-block: 208px 44px;
+    }
+
+    .cb--short .cb__pic {
+      top: -40px;
+      right: -90px;
+      height: 330px;
+    }
+
+    .cb--short:not(.cb--tint)::after {
+      height: 291px;
+      background: linear-gradient(180deg, var(--bg) 0, transparent 22%, transparent 45%, #040807 84%);
     }
   }
 </style>

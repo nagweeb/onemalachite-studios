@@ -14,11 +14,17 @@ import type { ImageMetadata } from 'astro';
 import popExterior from '../assets/media/pop-sanctuary-exterior.jpg';
 import popStairs from '../assets/media/pop-temple-stairs.jpg';
 import popTitle from '../assets/media/pop-title.jpg';
-import emblemScene from '../assets/media/studio-emblem-scene.jpg';
 import samurai from '../assets/media/dreams-samurai.jpg';
 import brightwater from '../assets/media/brightwater-duel.jpg';
 import patterns from '../assets/media/patterns-window.jpg';
-import orbital from '../assets/media/orbital.jpg';
+import orbital from '../assets/media/orbital-station.jpg';
+import orbitalCabin from '../assets/media/orbital.jpg';
+import orbitalRiot from '../assets/media/orbital-riot.jpg';
+import warrior from '../assets/media/visions-warrior.jpg';
+import leap from '../assets/media/visions-leap.jpg';
+import brightwaterWoman from '../assets/media/brightwater-woman.jpg';
+import cutout from '../assets/media/henry-cutout.webp';
+import tints from './tints.json';
 import tethergeist from '../assets/media/tethergeist-world.jpg';
 import tethergeistTitle from '../assets/media/tethergeist.jpg';
 import tinyGarden from '../assets/media/tiny-garden.jpg';
@@ -124,8 +130,16 @@ export interface Project extends Picture {
   video: Video & { title: string };
   stills?: Picture[];
   status?: string;
+  /** How the picture sits behind the title on the project page */
+  hero?: { image?: ImageMetadata; position?: string; layout?: 'cover' | 'porthole'; mood?: string; zoom?: number };
+  /** Picture for shared links, when it should differ from the page's own */
+  card?: ImageMetadata;
+  /** The service an inquiry from this page starts with */
+  inquiry: string;
   external?: { label: string; href: string };
   disclosure?: string;
+  /** The visuals were generated with AI tools. Said wherever the piece is shown, not only on its own page. */
+  ai?: boolean;
 }
 
 export const projects: Project[] = [
@@ -163,9 +177,13 @@ export const projects: Project[] = [
       { label: 'License', value: 'Creative Commons Attribution 4.0', href: 'https://creativecommons.org/licenses/by/4.0/' },
     ],
     video: { id: 'H_7C_fkEyTI', seconds: 66, date: '2026-12-06', title: 'The Price of Purpose, official game trailer' },
-    image: popTitle,
-    alt: 'The Price of Purpose title card: the name carved in gold over the sanctuary doors',
+    image: popStairs,
+    alt: 'Torch-lit stairs climbing to the red doors of a desert sanctuary, flanked by two cat statues',
+    card: popTitle,
+    hero: { position: '50% 40%', mood: '#c98a3c' },
+    inquiry: 'games',
     stills: [
+      { image: popTitle, alt: 'The title card: the name carved in gold over the sanctuary doors' },
       { image: popExterior, alt: 'The sanctuary half buried in sand, seen from above' },
       { image: popStairs, alt: 'Torch-lit stairs climbing to the sanctuary’s red doors, flanked by two cat statues' },
     ],
@@ -192,10 +210,17 @@ export const projects: Project[] = [
       { label: 'Composer', value: 'Henry Busili' },
       { label: 'Visuals', value: 'Made with RunwayML and Artlist stock footage' },
     ],
+    ai: true,
     disclosure: 'The visuals were generated with RunwayML and combined with Artlist stock footage. Story, edit and score are original.',
     video: { id: 'LYuhuINIhrQ', seconds: 112, date: '2024-11-28', title: 'Visions of Victory' },
     image: samurai,
     alt: 'A lone samurai in blue mist, sword drawn',
+    hero: { image: warrior, position: '50% 30%', mood: '#4f9aa6' },
+    inquiry: 'cinematics',
+    stills: [
+      { image: samurai, alt: 'A lone samurai in blue mist, sword drawn' },
+      { image: leap, alt: 'Three fighters leaping between trees, in silhouette against a green sky' },
+    ],
   },
   {
     slug: 'orbital-periapsis',
@@ -220,7 +245,13 @@ export const projects: Project[] = [
     ],
     video: { id: 'q92B98F8OTw', seconds: 125, date: '2025-05-12', title: 'Orbital trailer, score by OneMalachite' },
     image: orbital,
-    alt: 'A presenter aboard a space station with Earth in the window, from the Orbital trailer',
+    alt: 'A vast station above the curve of the Earth, seen through a round opening in a ship’s hull',
+    hero: { layout: 'porthole', mood: '#3f6fc4' },
+    inquiry: 'trailer-music',
+    stills: [
+      { image: orbitalCabin, alt: 'A presenter aboard a space station with the Earth in the window' },
+      { image: orbitalRiot, alt: 'Riot police with shields in orange smoke' },
+    ],
   },
   {
     slug: 'brightwater',
@@ -242,10 +273,14 @@ export const projects: Project[] = [
       { label: 'Visuals', value: 'Made with RunwayML' },
       { label: 'Narration and music', value: 'Licensed from Artlist' },
     ],
+    ai: true,
     disclosure: 'Visuals were generated with RunwayML. Narration and music are licensed from Artlist, not composed by the studio.',
     video: { id: '-fWb4n-Yyzg', seconds: 80, date: '2024-11-19', title: 'Brightwater, concept trailer' },
     image: brightwater,
     alt: 'Two armoured knights crossing swords in white fog',
+    hero: { position: '50% 25%', mood: '#7f9fae' },
+    inquiry: 'cinematics',
+    stills: [{ image: brightwaterWoman, alt: 'A woman in profile walking through a pale, misty forest' }],
   },
   {
     slug: 'patterns',
@@ -270,6 +305,8 @@ export const projects: Project[] = [
     video: { id: 'xutKLf0-3kA', seconds: 90, date: '2024-11-08', title: 'Patterns, concept trailer' },
     image: patterns,
     alt: 'A woman sitting by a window in low light, from the Patterns trailer',
+    hero: { position: '60% 30%', mood: '#8d7f6a' },
+    inquiry: 'editing',
   },
   {
     slug: 'tethergeist',
@@ -294,9 +331,18 @@ export const projects: Project[] = [
     video: { id: '_Io7FHYI9ME', seconds: 232, date: '2025-05-01', title: 'TetherGeist, game score by OneMalachite' },
     image: tethergeist,
     alt: 'A pixel-art world of floating castles and trees, from TetherGeist',
+    // Cropped in, so the game's on-screen gauge doesn't sit behind the site's header
+    hero: { position: '50% 60%', mood: '#5a86c9', zoom: 1.2 },
+    inquiry: 'game-music',
     stills: [{ image: tethergeistTitle, alt: 'The TetherGeist title screen' }],
   },
 ];
+
+/** How a piece came about, in one line: "Contest entry, game music, 2025" */
+export const kindOf = (p: Project) => {
+  const what = p.relation.toLowerCase().endsWith(p.medium.toLowerCase()) ? p.relation : `${p.relation}, ${p.medium.toLowerCase()}`;
+  return `${what}, ${p.year}${p.ai ? '. Visuals made with AI' : ''}`;
+};
 
 export const project = (slug: string) => projects.find((p) => p.slug === slug)!;
 
@@ -312,7 +358,8 @@ export type ScoreKind = 'Film' | 'Trailer' | 'Game' | 'Documentary' | 'Commercia
 export interface Score extends Video, Picture {
   title: string;
   kind: ScoreKind;
-  context: string; // contest or commission, and who made the picture
+  tint?: string;
+  context: string; // starts with the contest it was written for, then who made the picture
   role: string;
 }
 
@@ -321,7 +368,7 @@ export const scores: Score[] = [
   {
     id: 'q92B98F8OTw', title: 'Orbital', kind: 'Trailer', seconds: 125, date: '2025-05-12',
     context: 'UJAM Sci-Fi Trailer Scoring Contest. Film by Hashem Al-Ghaili. Won Platinum at the Carl Reinecke competition as “Periapsis”',
-    role: 'Score, mix', image: orbital, alt: 'Space station interior from the Orbital trailer',
+    role: 'Score, mix', image: orbital, alt: 'A vast station above the Earth, from the Orbital trailer artwork',
   },
   {
     id: 'pew4hcRrVrI', title: 'Activities of Daily Living', kind: 'Trailer', seconds: 67, date: '2025-07-14',
@@ -380,13 +427,16 @@ export const scores: Score[] = [
     context: 'Spitfire Audio × Dream Theater competition', role: 'Orchestral arrangement', image: brokenMan, alt: 'A soldier in a misty battlefield',
   },
 ];
+for (const s of scores) s.tint = (tints as Record<string, string>)[s.id];
+/** The contest a score was written for: the first part of its context */
+export const contestOf = (s: Score) => s.context.split(/\. |, /)[0];
 export const score = (id: string) => scores.find((s) => s.id === id)!;
 
 export const scoreFilters: { id: string; label: string; kinds: ScoreKind[] }[] = [
   { id: 'all', label: 'All', kinds: [] },
-  { id: 'film', label: 'Film and trailer', kinds: ['Film', 'Trailer'] },
+  { id: 'film', label: 'Films and trailers', kinds: ['Film', 'Trailer'] },
   { id: 'game', label: 'Games', kinds: ['Game'] },
-  { id: 'other', label: 'Documentary, ad, concert', kinds: ['Documentary', 'Commercial', 'Arrangement'] },
+  { id: 'other', label: 'Documentary, ads, concert', kinds: ['Documentary', 'Commercial', 'Arrangement'] },
 ];
 
 // The composer reel on ReelCrafter (names and durations from the reel itself).
@@ -524,6 +574,43 @@ export const services: Service[] = [
   },
 ];
 
+/** The seven services, grouped the way people think about them. Used on the home page and to order the services page. */
+export interface Discipline extends Picture {
+  id: string;
+  title: string;
+  line: string;
+  does: string[];
+  services: string[]; // ids, in page order
+  seen: { label: string; href: string }; // the work in the picture
+  position?: string;
+}
+export const disciplines: Discipline[] = [
+  {
+    id: 'music', title: 'Music and audio',
+    line: 'Scores written to picture and to play, with the sound design and the mix done in the same studio.',
+    does: ['Film scoring', 'Trailer music', 'Game music', 'Adaptive audio', 'Sound design', 'Audio engineering'],
+    services: ['film-scoring', 'trailer-music', 'game-music', 'sound-design'],
+    image: stormCello, alt: 'A cellist silhouetted in orange light', position: '70% 40%',
+    seen: { label: 'Storm Cello trailer, rescored for a Crow Hill Company competition', href: 'music/#score-3QuWR5tMN8s' },
+  },
+  {
+    id: 'film', title: 'Film and cinematics',
+    line: 'Concept trailers and short films, taken from the first page to the final cut.',
+    does: ['Cinematic production', 'Concept trailers', 'Short films', 'Video editing', 'Post-production'],
+    services: ['cinematics', 'editing'],
+    image: leap, alt: 'Three fighters leaping between trees, in silhouette', position: '60% 50%',
+    seen: { label: 'Visions of Victory, visuals made with AI', href: 'work/visions-of-victory/' },
+  },
+  {
+    id: 'games', title: 'Games and interactive',
+    line: 'Small, story-led worlds in Unreal Engine, with the music and sound built alongside them.',
+    does: ['Game development', 'Unreal Engine environments', 'Short narrative experiences'],
+    services: ['games'],
+    image: popExterior, alt: 'A ruined sanctuary half buried in desert sand', position: '60% 50%',
+    seen: { label: 'The Price of Purpose', href: 'work/the-price-of-purpose/' },
+  },
+];
+
 export const service = (id: string) => services.find((s) => s.id === id);
 
 export const process = [
@@ -576,8 +663,8 @@ export const nav: NavItem[] = [
     children: [
       { href: 'work/', label: 'All work' },
       { href: 'work/?filter=games', label: 'Games' },
-      { href: 'work/?filter=film', label: 'Cinematics' },
-      { href: 'music/', label: 'Music and sound' },
+      { href: 'work/?filter=film', label: 'Films' },
+      { href: 'work/?filter=music', label: 'Scores' },
     ],
   },
   { id: 'music', href: 'music/', label: 'Music' },
@@ -588,16 +675,14 @@ export const nav: NavItem[] = [
     children: [{ href: 'services/', label: 'All services' }, ...services.map((s) => ({ href: `services/#${s.id}`, label: s.short }))],
   },
   { id: 'studio', href: 'studio/', label: 'Studio' },
-  { id: 'contact', href: 'contact/', label: 'Contact' },
 ];
 
 /* Studio / founder ---------------------------------------------------------------------- */
 
 export const about = {
   portrait: henry,
+  cutout, // the same photograph without its studio backdrop
   portraitAlt: 'Henry “Malachite” Busili, founder of OneMalachite Studios',
-  emblem: emblemScene,
-  emblemAlt: 'The OneMalachite emblem, a malachite gem in a stone crest, rising over a mountain range',
   title: popTitle,
   roles: ['Composer', 'Producer', 'Audio engineer', 'Editor', 'Writer and director', 'Game developer'],
   bio: [
@@ -614,6 +699,14 @@ export const about = {
     speech: { id: 'lXBUi4qgsyw', seconds: 70, date: '2025-06-23', title: 'Henry Busili’s Platinum Prize speech' },
   },
 };
+
+// The studio's path so far. Every date comes from the biography, the credits below or a video's own upload date.
+export const milestones: { year: string; title: string; body: string; href?: string }[] = [
+  { year: '2009', title: 'A first film credit', body: 'Music and sound design for Gabriel Chiang’s short, El Avicultor.' },
+  { year: '2024', title: 'All in', body: 'Henry leaves his job to follow the calling, and releases Patterns, Brightwater and Visions of Victory within a month.', href: 'work/?filter=film' },
+  { year: '2025', title: 'Platinum Prize', body: '“Periapsis”, his score for the Orbital trailer, wins in Film/Game Music at the Carl Reinecke International Music Competition.', href: 'work/orbital-periapsis/' },
+  { year: '2026', title: 'The studio opens', body: 'The trailer for The Price of Purpose launches OneMalachite Studios to the public.', href: 'work/the-price-of-purpose/' },
+];
 
 // Selected credits as listed on IMDb.
 export const credits: { year: number; title: string; type: string; role: string; href?: string }[] = [

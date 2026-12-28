@@ -12,7 +12,7 @@ const ext = (h: string) => (isExternal(h) ? { target: '_blank', rel: 'noopener' 
 
 <li class="svc" id={s.id}>
   <div class="svc__head">
-    <h2 class="display h3">{s.title}</h2>
+    <h3 class="display svc__t">{s.title}</h3>
     <p class="svc__for">{s.forWho}</p>
   </div>
   <div class="svc__body">
@@ -37,7 +37,7 @@ const ext = (h: string) => (isExternal(h) ? { target: '_blank', rel: 'noopener' 
       </a>
       {
         s.listen && (
-          <a class="btn btn--ghost btn--sm" href={url(s.listen.href)}>
+          <a class="link" href={url(s.listen.href)}>
             {s.listen.label}
           </a>
         )
@@ -49,10 +49,9 @@ const ext = (h: string) => (isExternal(h) ? { target: '_blank', rel: 'noopener' 
 <style>
   .svc {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 24px clamp(32px, 6vw, 96px);
-    padding-block: clamp(32px, 4vw, 48px);
-    border-bottom: 1px solid var(--line);
+    gap: 20px;
+    padding-block: clamp(28px, 3vw, 44px);
+    border-top: 1px solid var(--line-strong);
     scroll-margin-top: calc(var(--header-h) + 8px);
   }
 
@@ -66,9 +65,14 @@ const ext = (h: string) => (isExternal(h) ? { target: '_blank', rel: 'noopener' 
     align-content: start;
   }
 
+  .svc__t {
+    font-size: clamp(1.875rem, 1.4rem + 1.4vw, 2.625rem);
+    line-height: 1.04;
+  }
+
   .svc__for {
     color: var(--text-2);
-    max-width: 26rem;
+    max-width: 36rem;
   }
 
   .svc__body {
@@ -125,12 +129,31 @@ const ext = (h: string) => (isExternal(h) ? { target: '_blank', rel: 'noopener' 
   .svc__actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    align-items: center;
+    gap: 8px 24px;
   }
 
-  @media (max-width: 960px) {
+  @media (max-width: 600px) {
     .svc {
-      grid-template-columns: 1fr;
+      gap: 12px;
+      padding-block: 26px;
+    }
+
+    .svc__head {
+      gap: 6px;
+    }
+
+    .svc__body {
+      gap: 14px;
+    }
+
+    .svc__what {
+      font-size: 1rem;
+    }
+
+    .svc__inc {
+      gap: 2px;
+      font-size: 0.9375rem;
     }
   }
 </style>

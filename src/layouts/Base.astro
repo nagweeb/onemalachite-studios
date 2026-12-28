@@ -90,9 +90,11 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
 ---
 
 <!doctype html>
-<html lang="en-CA">
+<html lang="en-CA" style={`--grain: url(${url('grain.webp')})`}>
   <head>
     <meta charset="utf-8" />
+    <!-- Page dissolves (timing in global.css). Inline, because the browser decides before a linked stylesheet is sure to be read -->
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     {[fontBody, fontDisplay, fontBrand].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}

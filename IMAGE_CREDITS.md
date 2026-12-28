@@ -13,8 +13,13 @@ RunwayML visuals or Artlist footage and music; those pages say so.
 | `studio-emblem.jpg` (home-screen icons) | OneMalachite Studios profile artwork, linktr.ee/onemalachite |
 | `gem-emblem.webp`, favicons | Cut from the official Malachite logo; `favicon.svg` is a simplified redraw of the same gem |
 | `pop-sanctuary-exterior.jpg`, `pop-temple-stairs.jpg` | In-engine frames of *The Price of Purpose* official trailer (YouTube H_7C_fkEyTI) |
-| `pop-title.jpg`, `studio-emblem-scene.jpg` | Title card and studio emblem from the same trailer (promotional art) |
-| `henry-busili.jpg` | Henry's headshot on his ReelCrafter reels |
+| `src/assets/scene/stone-wide.jpg`, `stone-macro.jpg` | Rendered in Blender for this site from the opening film's own scene and stone (`art/stone.py`) |
+| `public/grain.webp` | Film grain generated for this site |
+| `pop-title.jpg`, `studio-emblem-scene.jpg` | Title card and studio emblem from the same trailer. The emblem scene is kept for reference and not shown: its lettering runs out of the frame |
+| `henry-busili.jpg`, `henry-cutout.webp` | Henry's headshot on his ReelCrafter reels; the cutout is the same photograph, enlarged, with its backdrop removed |
+| `orbital-station.jpg`, `orbital-riot.jpg` | Frames of the Orbital trailer as scored by Henry (YouTube q92B98F8OTw). The film is by Hashem Al-Ghaili |
+| `visions-warrior.jpg`, `visions-leap.jpg` | Frames of Visions of Victory (YouTube LYuhuINIhrQ) |
+| `brightwater-woman.jpg` | Frame of the Brightwater trailer (YouTube -fWb4n-Yyzg) |
 | `channel-trailer.jpg`, `brand-intro.jpg`, `brightwater.jpg`, `patterns.jpg`, `tethergeist.jpg` | Henry's reels on ReelCrafter |
 | `brightwater-duel.jpg` | Frame of the Brightwater trailer (YouTube -fWb4n-Yyzg), cropped to remove the RunwayML watermark |
 | `patterns-window.jpg` | Frame of the Patterns trailer (YouTube xutKLf0-3kA) |

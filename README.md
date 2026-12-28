@@ -16,18 +16,19 @@ npm install
 npm run dev        # http://localhost:4321
 npm run build      # type-checks, then writes the site to dist/
 npm run preview    # serves dist/ to check the real build
+npm test           # browser tests against dist/, see Tests
 ```
 
 ## Pages
 
 | URL | What |
 |---|---|
-| `/` | Opening film of the studio name with the slogan and theme player, recognition, selected work, music, services, studio, contact |
+| `/` | Opening film with the theme player, recognition, The Price of Purpose, selected work, listening room, services, founder, contact |
 | `/work/` | Every project, filterable, plus scores and editing work |
 | `/work/<slug>/` | One page per project: trailer, credits, stills, disclosures (shareable, works on refresh) |
-| `/music/` | Studio theme player, all scores to picture, composer reel cue list |
+| `/music/` | Listening room with every score to picture (`#score-<youtube id>` opens one), studio theme, composer reel cue list |
 | `/services/` | Music, film and game services; each has an inquiry button that preselects its type, and a listen or view button where there is work to show |
-| `/studio/` | Henry's background, the Platinum Prize, IMDb credits |
+| `/studio/` | Henry's background, dates, the Platinum Prize, IMDb credits, support links |
 | `/contact/` | Inquiry form, email and booking link. `?type=film-scoring` (any service id) preselects a type |
 | `/privacy/` | What is collected, why, by which services, how long, and how to ask for it (Canada, PIPEDA) |
 | `/terms/` | Inquiries and quotes, payments and refunds, copyright, accessibility, law |
@@ -43,6 +44,9 @@ npm run preview    # serves dist/ to check the real build
 | Shared pieces (header, footer, player, video viewer, cards) | `src/components/` |
 | Page shell, SEO, structured data | `src/layouts/Base.astro` |
 | Behaviour (menu, player, viewer, filters, form) | `src/scripts/main.ts` |
+| Listening room and the small "now playing" bar | `src/scripts/room.ts`, `src/scripts/mini.ts` |
+| Colour of each score, taken from its picture | `src/data/tints.json` |
+| Browser tests | `tests/`, `playwright.config.ts` |
 | Opening film: component, playback | `src/components/Hero.astro`, `src/scripts/opening.ts` |
 | Opening film: 3D scene, its sources, encoding | `art/film.py`, `art/make-sources.py`, `art/source/`, `scripts/encode-film.py` |
 | Design tokens and shared styles | `src/styles/global.css` |
@@ -51,6 +55,26 @@ npm run preview    # serves dist/ to check the real build
 
 To add a project, add an entry to `projects` in `src/data/site.ts`; its page is generated automatically. To add a
 score, add an entry to `scores` with its YouTube id, length in seconds and an image in `src/assets/media/`.
+
+## Tests
+
+`npm test` checks the production build under the same sub-folder as GitHub Pages: every page (missing files, links and
+anchors, headings, metadata, accessibility with axe), 19 screen sizes from 320 to 3440 wide, the menus, the listening
+room, the video viewer, filters, reduced motion, no JavaScript, and the form. The form's service is always replaced by a
+stand-in and all outside requests are blocked, so tests never send an inquiry. Build with the same base path first:
+
+```bash
+BASE_PATH=/onemalachite-studios npm run build && npm test
+```
+
+On a computer the tests use the installed Chrome. The `Tests` workflow on GitHub runs them in Chromium, Firefox and WebKit.
+
+## Scroll effects
+
+The walk to the sanctuary, the turning station and the drifting pictures are CSS scroll timelines, without any script.
+Browsers without them, small screens (for the walk) and visitors who ask for reduced motion get still pictures.
+Write timelines as `--tl: --name; animation-timeline: var(--tl)`: the build's CSS minifier otherwise folds the name into
+the `animation` shorthand, which browsers reject.
 
 ## The opening film
 
