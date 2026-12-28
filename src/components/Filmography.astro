@@ -349,6 +349,21 @@ const pair: { p: Project; label: string; credit: string; crop?: string }[] = [
     }
   }
 
+  /* Tablets: the frame is narrower than the picture, so the figure moves further from the title */
+  @media (min-width: 761px) and (max-width: 1100px) {
+    .cine__pic {
+      right: -29%;
+    }
+
+    .cine__t {
+      font-size: clamp(3rem, 1rem + 4.8vw, 4.75rem);
+    }
+
+    .cine__s {
+      max-width: 21rem;
+    }
+  }
+
   @media (max-width: 760px) {
     .fg {
       padding-block: 40px 28px;
