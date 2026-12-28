@@ -399,8 +399,12 @@ const wideSizes = 'max(100vw, 234vh)';
     }
   }
 
-  /* The theme's name needs the whole line on the smallest phones */
+  /* The headline and the theme's name each keep to one line on the smallest phones */
   @media (max-width: 345px) {
+    .hero__title {
+      font-size: 2.125rem;
+    }
+
     .hero__card :global(.tp) {
       column-gap: 12px;
       padding-inline: 12px;

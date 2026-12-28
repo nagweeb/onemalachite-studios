@@ -113,21 +113,20 @@ import { url } from '../lib/url';
   }
 
   @media (max-width: 760px) {
-    /* The light stands behind the head, and the shade under it fades out again before the words */
+    /* The light stands behind the head and shoulders, which fade out before the words */
     .fd {
       background:
-        radial-gradient(90% 300px at 50% 190px, rgb(38 160 110 / 0.36), rgb(20 90 62 / 0.16) 52%, transparent),
+        radial-gradient(90% 300px at 50% 220px, rgb(38 160 110 / 0.46), rgb(20 90 62 / 0.2) 52%, transparent),
         linear-gradient(180deg, var(--bg), #0a1d16);
     }
 
     .fd__pic::after {
-      inset: 62% -14% -18%;
-      background: linear-gradient(180deg, transparent, rgb(9 26 19 / 0.5) 64%, transparent);
+      display: none;
     }
 
     .fd__pic :global(img) {
-      -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 99%), linear-gradient(90deg, #000 84%, transparent 99.5%);
-      mask-image: linear-gradient(180deg, #000 70%, transparent 99%), linear-gradient(90deg, #000 84%, transparent 99.5%);
+      -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 98%), linear-gradient(90deg, #000 84%, transparent 99.5%);
+      mask-image: linear-gradient(180deg, #000 74%, transparent 98%), linear-gradient(90deg, #000 84%, transparent 99.5%);
     }
 
     .fd__in {
