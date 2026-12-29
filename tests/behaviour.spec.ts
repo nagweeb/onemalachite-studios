@@ -247,6 +247,21 @@ test.describe('music and video', () => {
     expect((await page.request.get('video/the-price-of-purpose-en.vtt')).status()).toBe(200);
   });
 
+  test('the trailer takes the whole window and has a full screen button', async ({ page }) => {
+    await page.goto('work/the-price-of-purpose/');
+    await page.getByRole('button', { name: /^Watch the trailer/ }).first().click();
+    const box = await page.locator('[data-viewer] video').boundingBox();
+    const size = page.viewportSize()!;
+    expect(Math.round(box!.width)).toBe(size.width);
+    expect(Math.round(box!.height)).toBe(size.height);
+    await expect(page.getByRole('button', { name: 'Full screen' })).toBeVisible();
+    await page.getByRole('button', { name: 'Close' }).click();
+    // Stills keep the framed view, without the button
+    await page.locator('.gal__btn').first().click();
+    await expect(page.locator('[data-v-full]')).toBeHidden();
+    await expect(page.locator('.vd--film')).toHaveCount(0);
+  });
+
   test('a trailer file that fails leaves a link to YouTube', async ({ page }) => {
     await page.route('**/the-price-of-purpose-1080p.mp4', (r) => r.abort());
     await page.goto('work/the-price-of-purpose/');
@@ -323,6 +338,68 @@ test.describe('music and video', () => {
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('[data-v-count]')).toHaveText('02 / 05');
     await expect(page.locator('[data-viewer] [data-v-stage] img')).toHaveJSProperty('complete', true);
+  });
+});
+
+test.describe('the walk to the doors', () => {
+  const films = (page: import('@playwright/test').Page) => {
+    const asked: string[] = [];
+    page.on('request', (r) => /\/walk\/.+\.mp4$/.test(r.url()) && asked.push(r.url()));
+    return asked;
+  };
+  const words = (page: import('@playwright/test').Page) =>
+    page.locator('.pop__copy').evaluate((e) => Number(getComputedStyle(e).opacity));
+  const to = (page: import('@playwright/test').Page, part: number) =>
+    page.locator('#purpose').evaluate((e, p) => {
+      const top = e.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + ((e as HTMLElement).offsetHeight - innerHeight) * p, behavior: 'instant' });
+    }, part);
+
+  test('downloads only when it comes near, and the words step aside and return', async ({ page }) => {
+    const asked = films(page);
+    await page.goto('');
+    await page.waitForTimeout(400);
+    expect(asked).toEqual([]);
+    await to(page, 0);
+    await expect.poll(() => asked.length).toBe(1);
+    await expect.poll(() => words(page)).toBe(1);
+    await to(page, 0.5);
+    await expect.poll(() => words(page)).toBe(0);
+    await to(page, 1);
+    await expect.poll(() => words(page)).toBe(1);
+    await expect(page.locator('.pop').getByRole('button', { name: /^Watch the trailer/ })).toBeVisible();
+  });
+
+  test('scrolling moves the camera forward and back', async ({ page }) => {
+    await page.goto('');
+    await to(page, 0);
+    const ready = await page.waitForSelector('.pop[data-ready]', { timeout: 8000 }).catch(() => null);
+    test.skip(!ready, 'this browser build has no H.264 decoder');
+    const at = () => page.locator('[data-walk-video]').evaluate((v: HTMLVideoElement) => v.currentTime / v.duration);
+    await to(page, 1);
+    await expect.poll(at).toBeGreaterThan(0.85);
+    await to(page, 0.3);
+    await expect.poll(at).toBeLessThan(0.5);
+  });
+
+  test('a missing file leaves the still picture, and nothing is hidden', async ({ page }) => {
+    await page.route('**/walk/*.mp4', (r) => r.abort());
+    await page.goto('');
+    await to(page, 1);
+    await expect.poll(() => words(page)).toBe(1);
+    await expect(page.locator('.pop img:visible').first()).toBeVisible();
+  });
+
+  test('reduced motion keeps a still picture at normal height', async ({ page }) => {
+    const asked = films(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('');
+    await to(page, 0);
+    const height = await page.locator('#purpose').evaluate((e) => (e as HTMLElement).offsetHeight / innerHeight);
+    expect(height).toBeLessThan(1.5);
+    await expect(page.locator('.pop__still')).toBeVisible();
+    expect(await words(page)).toBe(1);
+    expect(asked).toEqual([]);
   });
 });
 

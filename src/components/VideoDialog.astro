@@ -10,9 +10,17 @@ import Icon from './Icon.astro';
       <p class="vd__title" id="vd-title" data-v-title></p>
       <p class="vd__meta" data-v-meta></p>
     </div>
-    <button class="vd__close" type="button" data-v-close>
-      <Icon name="close" size={20} /><span class="sr-only">Close</span>
-    </button>
+    <div class="vd__tools">
+      <a class="vd__ext" data-v-ext href="#" target="_blank" rel="noopener">
+        <span class="vd__long">Open on YouTube</span><span class="vd__short">YouTube</span> <Icon name="external" size={14} /><span class="sr-only"> (opens in a new tab)</span>
+      </a>
+      <button class="vd__full" type="button" data-v-full hidden>
+        <Icon name="expand" size={18} /> <span>Full screen</span>
+      </button>
+      <button class="vd__close" type="button" data-v-close>
+        <Icon name="close" size={20} /><span class="sr-only">Close</span>
+      </button>
+    </div>
   </div>
 
   <div class="vd__stage-wrap">
@@ -35,9 +43,6 @@ import Icon from './Icon.astro';
 
   <div class="vd__foot">
     <p class="tc" data-v-count aria-live="polite"></p>
-    <a class="vd__ext" data-v-ext href="#" target="_blank" rel="noopener">
-      Open on YouTube <Icon name="external" size={14} /><span class="sr-only"> (opens in a new tab)</span>
-    </a>
   </div>
 </dialog>
 
@@ -100,6 +105,35 @@ import Icon from './Icon.astro';
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .vd__tools {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 12px;
+  }
+
+  .vd__full {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding-inline: 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color var(--fast) var(--ease);
+  }
+
+  .vd__full[hidden] {
+    display: none;
+  }
+
+  .vd__full:hover {
+    background: var(--s3);
   }
 
   .vd__close {
@@ -194,7 +228,102 @@ import Icon from './Icon.astro';
     color: var(--text);
   }
 
+  .vd__short {
+    display: none;
+  }
+
+  /* The studio's own films: the picture takes the whole window, the bar lies over it and leaves with the pointer */
+  .vd--film {
+    padding: 0;
+    background: #000;
+  }
+
+  .vd--film .vd__stage-wrap {
+    position: absolute;
+    inset: 0;
+  }
+
+  .vd--film .vd__stage {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+
+  .vd--film .vd__foot {
+    display: none;
+  }
+
+  /* Filling the window, the film itself is the only thing here; its own controls show and mark the focus */
+  .vd--film .vd__stage :global(video:focus-visible) {
+    outline: none;
+  }
+
+  .vd--film .vd__bar {
+    position: relative;
+    z-index: 3;
+    max-width: none;
+    padding: max(14px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 44px max(20px, env(safe-area-inset-left));
+    background: linear-gradient(180deg, rgb(0 0 0 / 0.86), rgb(0 0 0 / 0.66) 55%, transparent);
+    pointer-events: none;
+    transition: opacity 0.3s var(--ease);
+  }
+
+  .vd--film .vd__meta,
+  .vd--film .vd__ext {
+    color: #dfe5e1;
+  }
+
+  .vd--film .vd__tools {
+    pointer-events: auto;
+  }
+
+  .vd--film .vd__full,
+  .vd--film .vd__close {
+    background: rgb(0 0 0 / 0.5);
+  }
+
+  .vd--film .vd__full:hover,
+  .vd--film .vd__close:hover {
+    background: var(--s3);
+  }
+
+  .vd--film[data-idle] .vd__bar:not(:focus-within) {
+    opacity: 0;
+  }
+
   @media (max-width: 720px) {
+    .vd__long {
+      display: none;
+    }
+
+    .vd__short {
+      display: inline;
+    }
+
+    .vd__tools {
+      gap: 8px;
+    }
+
+    .vd__full {
+      justify-content: center;
+      width: 44px;
+      padding: 0;
+    }
+
+    .vd__full span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    /* The link is still offered when the film can't be played */
+    .vd--film .vd__ext {
+      display: none;
+    }
+
     .vd__stage-wrap {
       flex-wrap: wrap;
       align-content: center;

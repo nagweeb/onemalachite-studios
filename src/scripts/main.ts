@@ -302,10 +302,29 @@ if (viewer) {
   const errorLink = $<HTMLAnchorElement>('[data-v-error-link]', viewer)!;
   const prev = $<HTMLButtonElement>('[data-v-prev]', viewer)!;
   const next = $<HTMLButtonElement>('[data-v-next]', viewer)!;
+  const full = $<HTMLButtonElement>('[data-v-full]', viewer)!;
   let opener: HTMLElement | null = null;
   let list: HTMLElement[] = [];
   let index = 0;
   let failTimer = 0;
+
+  // Over a film the bar leaves once the pointer has rested, the way the player's own controls do
+  let idleTimer = 0;
+  const wake = () => {
+    window.clearTimeout(idleTimer);
+    viewer.removeAttribute('data-idle');
+    const v = $<HTMLVideoElement>('video', stage);
+    if (v) idleTimer = window.setTimeout(() => !v.paused && viewer.toggleAttribute('data-idle', true), 2600);
+  };
+  (['pointermove', 'pointerdown', 'keydown'] as const).forEach((e) => viewer.addEventListener(e, wake, { passive: true }));
+
+  type AppleVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+  full.addEventListener('click', () => {
+    const el = $<HTMLElement>('video, iframe', stage);
+    if (!el) return;
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else (el as AppleVideo).webkitEnterFullscreen?.(); // iPhone
+  });
 
   const isShown = (el: HTMLElement) => !el.closest('[hidden]');
   const clearStage = () => {
@@ -328,6 +347,8 @@ if (viewer) {
     titleEl.textContent = trigger.dataset.title ?? '';
     metaEl.textContent = trigger.dataset.meta ?? '';
     const vid = trigger.dataset.video;
+    viewer.classList.toggle('vd--film', !!(vid && trigger.dataset.file));
+    full.hidden = !vid;
     if (vid && trigger.dataset.file) {
       // A full quality copy on this site: plays at once, with the browser's own controls
       const v = document.createElement('video');
@@ -341,9 +362,11 @@ if (viewer) {
       }
       const watchUrl = `https://www.youtube.com/watch?v=${vid}`;
       v.addEventListener('loadeddata', () => (loading.hidden = true));
+      (['play', 'pause'] as const).forEach((e) => v.addEventListener(e, wake));
       v.addEventListener('error', () => {
         if (!stage.contains(v)) return;
         v.remove();
+        full.hidden = true;
         loading.hidden = true;
         errorBox.hidden = false;
       });
@@ -401,6 +424,8 @@ if (viewer) {
     index = Math.max(0, list.indexOf(trigger));
     load(trigger);
     if (!viewer.open) viewer.showModal();
+    // A film takes the keyboard at once (space pauses), anything else starts on the close button
+    ($<HTMLElement>('video', stage) ?? $<HTMLElement>('[data-v-close]', viewer)!).focus();
     document.documentElement.style.overflow = 'hidden';
   };
   const step = (d: number) => {
@@ -412,6 +437,7 @@ if (viewer) {
   // dialog's own close event can arrive late. Removing the iframe is what stops playback.
   const teardown = () => {
     clearStage();
+    wake();
     document.documentElement.style.overflow = '';
     const back = opener;
     opener = null;
