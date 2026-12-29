@@ -10,7 +10,7 @@ if (section?.classList.contains('is-walk')) {
   const video = section.querySelector<HTMLVideoElement>('[data-walk-video]')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const FPS = 60;
-  const EASE = 0.13; // seconds: rounds off the steps of a mouse wheel
+  const EASE = 0.16; // seconds: rounds off the steps of a mouse wheel
   let now = -1; // where the camera is, 0 to 1
   let last = 0;
   let near = false;
@@ -25,14 +25,14 @@ if (section?.classList.contains('is-walk')) {
   /** The camera sets off while the section slides in and settles as it leaves, so it never starts or stops with a jolt */
   const goal = () => {
     const h = stage.offsetHeight;
-    const lead = h * 0.45;
+    const lead = h * 0.35;
     return clamp((lead - section.getBoundingClientRect().top) / (section.offsetHeight - h + lead + h * 0.12));
   };
 
   /** The words step aside for the walk and return at the doors */
   let shown = -1;
   const words = (p: number) => {
-    const w = Math.round(Math.max(1 - soft((p - 0.2) / 0.14), soft((p - 0.76) / 0.13)) * 100) / 100;
+    const w = Math.round(Math.max(1 - soft((p - 0.3) / 0.13), soft((p - 0.75) / 0.12)) * 100) / 100;
     if (w === shown) return;
     shown = w;
     stage.style.setProperty('--words', String(w));
