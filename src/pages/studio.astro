@@ -514,7 +514,9 @@ import { url } from '../lib/url';
 
   .nm__in {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
     min-height: min(84svh, 780px);
     padding-block: clamp(64px, 7vw, 112px);
   }
@@ -581,12 +583,8 @@ import { url } from '../lib/url';
   }
 
   .nm__line {
-    position: absolute;
-    left: 75%;
-    bottom: clamp(24px, 4vh, 44px);
-    translate: -50%;
+    margin-top: 28px;
     font-size: clamp(1.25rem, 1rem + 0.7vw, 1.625rem);
-    white-space: nowrap;
     color: #dfe7df;
   }
 
@@ -668,8 +666,12 @@ import { url } from '../lib/url';
 
   @media (min-width: 861px) {
     .is-scene .nm__line {
+      position: absolute;
+      left: var(--cx);
+      translate: -50%;
+      margin: 0;
+      white-space: nowrap;
       top: calc(50% + var(--header-h) / 2 + var(--h) / 2 + 4px);
-      bottom: auto;
       opacity: var(--line-in);
     }
   }
@@ -835,17 +837,6 @@ import { url } from '../lib/url';
       max-width: 33rem;
     }
 
-    .nm__in {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .nm__line {
-      position: static;
-      translate: none;
-      margin-top: 28px;
-      white-space: normal;
-    }
 
     .is-scene .nm__world {
       bottom: auto;
