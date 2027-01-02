@@ -41,7 +41,7 @@ const isCurrent = (id: string) => section === id;
                   <ul>
                     {n.children.map((c) => (
                       <li>
-                        <a href={url(c.href)}>{c.label}</a>
+                        <a href={url(c.href)}>{c.label}{c.note && <>{' '}<small>{c.note}</small></>}</a>
                       </li>
                     ))}
                   </ul>
@@ -290,8 +290,8 @@ const isCurrent = (id: string) => section === id;
   }
 
   .dd__panel a {
-    display: flex;
-    align-items: center;
+    display: grid;
+    align-content: center;
     min-height: 40px;
     padding: 8px 12px;
     border-radius: var(--r-sm);
@@ -300,6 +300,17 @@ const isCurrent = (id: string) => section === id;
     transition:
       color var(--fast) var(--ease),
       background-color var(--fast) var(--ease);
+  }
+
+  .dd__panel small {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    color: var(--text-2);
+  }
+
+  .dd__panel a:has(small) {
+    color: var(--text);
   }
 
   .dd__panel a:hover,

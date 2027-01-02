@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import bands from '../assets/scene/stone-bands.jpg';
+import stone from '../assets/scene/stone-cut.webp';
 import ContactBand from '../components/ContactBand.astro';
 import Banding from '../components/Banding.astro';
 import Crumbs from '../components/Crumbs.astro';
@@ -51,9 +52,19 @@ import { url } from '../lib/url';
     </div>
   </section>
 
-  <section class="nm" id="the-name" aria-labelledby="name-title">
-    <div class="nm__pic" aria-hidden="true">
-      <Image src={bands} alt="" widths={[720, 1080, 1600, 2000]} sizes="(max-width: 860px) 130vw, 76vw" quality={72} />
+  <section class="nm" id="the-name" data-stone aria-labelledby="name-title">
+    <script is:inline>
+      // Decided before the first paint, so the page never changes height under a reader
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('is-scene');
+    </script>
+    <div class="nm__stage">
+    <div class="nm__world" aria-hidden="true">
+      <div class="nm__glow"></div>
+      <div class="nm__pic">
+        <Image src={bands} alt="" widths={[720, 1080, 1600, 2000]} sizes="(max-width: 860px) 190vw, 138vw" quality={72} />
+      </div>
+      <Image class="nm__stone nm__stone--face" src={stone} alt="" widths={[417, 834]} sizes="(max-width: 860px) 230px, 46vh" quality={84} />
+      <Image class="nm__stone nm__stone--rim" src={stone} alt="" widths={[417, 834]} sizes="(max-width: 860px) 230px, 46vh" quality={84} />
     </div>
     <div class="wrap nm__in">
       <div class="nm__copy">
@@ -63,8 +74,8 @@ import { url } from '../lib/url';
           Henry comes from Zambia, a country known for its copper. Malachite, a mineral with distinctive green bands, forms
           naturally around copper deposits, and he remembers seeing the stones at the Saturday market.
         </p>
-        <p>When he needed a name to make music under, he chose the stone. It is still at the heart of the studio’s mark today.</p>
-        <figure class="nm__q">
+        <p class="nm__then">When he needed a name to make music under, he chose the stone. It is still at the heart of the studio’s mark today.</p>
+        <figure class="nm__q nm__then">
           <blockquote><p>“Something that represented where I was from.”</p></blockquote>
           <figcaption>
             Henry on choosing the name,{' '}
@@ -72,6 +83,8 @@ import { url } from '../lib/url';
           </figcaption>
         </figure>
       </div>
+      <p class="nm__line display">Creativity from worlds unseen</p>
+    </div>
     </div>
   </section>
 
@@ -189,6 +202,10 @@ import { url } from '../lib/url';
 
   <ContactBand short />
 </Base>
+
+<script>
+  import '../scripts/stone';
+</script>
 
 <style>
   .st {
@@ -558,6 +575,129 @@ import { url } from '../lib/url';
     color: var(--text);
   }
 
+  .nm__glow,
+  .nm__stone {
+    display: none;
+  }
+
+  .nm__line {
+    position: absolute;
+    left: 75%;
+    bottom: clamp(24px, 4vh, 44px);
+    translate: -50%;
+    font-size: clamp(1.25rem, 1rem + 0.7vw, 1.625rem);
+    white-space: nowrap;
+    color: #dfe7df;
+  }
+
+  /* The scene (src/scripts/stone.ts): it opens deep inside the stone. Scrolling draws back until the bands are the stone
+     in the studio's mark. --s is how close the camera is, 1 at the end. */
+  .nm.is-scene {
+    --s: 4.4;
+    --face: 0;
+    --then: 1;
+    --h: min(60vh, 40vw);
+    --w: calc(var(--h) * 0.758);
+    --cx: 75%;
+    --cy: calc(50% + var(--header-h) / 2 - 14px);
+    --band: max(calc(var(--h) * 2.65), 105vh);
+  }
+
+  .is-scene .nm__world {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent 24%, rgb(0 0 0 / 0.16) 38%, #000 62%);
+    mask-image: linear-gradient(90deg, transparent 24%, rgb(0 0 0 / 0.16) 38%, #000 62%);
+  }
+
+  .is-scene .nm__pic {
+    inset: 0;
+    width: auto;
+    z-index: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+    clip-path: ellipse(calc(var(--w) * 0.43 * var(--s)) calc(var(--h) * 0.443 * var(--s)) at var(--cx) var(--cy));
+  }
+
+  .is-scene .nm__pic :global(img) {
+    position: absolute;
+    left: var(--cx);
+    top: var(--cy);
+    width: var(--band);
+    max-width: none;
+    height: auto;
+    /* The large eye of the pattern sits just above the stone's centre, so its top edge never comes into view */
+    transform-origin: 69.5% 29.5%;
+    transform: translate(-69.5%, calc(-29.5% - var(--h) * 0.071 * var(--s))) scale(calc(0.7 + 0.27 * var(--s)));
+  }
+
+  .is-scene .nm__stone,
+  .is-scene .nm__glow {
+    display: block;
+    position: absolute;
+    left: var(--cx);
+    top: var(--cy);
+    width: var(--w);
+    height: var(--h);
+    transform: translate(-50%, -50%) scale(var(--s));
+  }
+
+  .is-scene .nm__stone--face {
+    opacity: var(--face);
+  }
+
+  .is-scene .nm__stone--rim {
+    -webkit-mask-image: radial-gradient(ellipse 42.6% 43.9%, transparent 98.5%, #000 100%);
+    mask-image: radial-gradient(ellipse 42.6% 43.9%, transparent 98.5%, #000 100%);
+  }
+
+  .is-scene .nm__glow {
+    width: calc(var(--h) * 1.9);
+    height: calc(var(--h) * 1.9);
+    background: radial-gradient(closest-side, rgb(30 150 92 / 0.42), rgb(20 110 70 / 0.16) 55%, transparent);
+    transform: translate(-50%, -50%);
+    opacity: var(--face);
+  }
+
+  @media (min-width: 1024px) and (min-height: 640px) {
+    .nm.is-scene {
+      height: 175vh;
+      overflow: visible;
+      overflow: clip;
+    }
+
+    .is-scene .nm__stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    .is-scene .nm__in {
+      height: 100%;
+      min-height: 0;
+      padding-block: calc(var(--header-h) + 16px) 32px;
+    }
+
+    .is-scene .nm__then {
+      opacity: var(--then);
+      transform: translateY(calc((1 - var(--then)) * 16px));
+    }
+
+    .is-scene .nm__then:focus-within {
+      opacity: 1;
+    }
+
+    .is-scene .nm__line {
+      top: calc(50% + var(--header-h) / 2 + var(--h) / 2 + 4px);
+      bottom: auto;
+      opacity: var(--face);
+    }
+  }
+
   .path__h {
     margin-bottom: clamp(28px, 3.5vw, 48px);
   }
@@ -676,6 +816,32 @@ import { url } from '../lib/url';
       padding-top: 340px;
     }
 
+    /* On small screens the stone sits above the words and draws back while it passes, without any extra scrolling */
+    .nm.is-scene {
+      --h: 260px;
+      --cx: 50%;
+      --cy: 164px;
+      --band: 760px;
+    }
+
+    .nm__line {
+      position: static;
+      translate: none;
+      margin-top: 28px;
+      white-space: normal;
+    }
+
+    .is-scene .nm__world {
+      bottom: auto;
+      height: 352px;
+      -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent 97%);
+      mask-image: linear-gradient(180deg, #000 84%, transparent 97%);
+    }
+
+    .is-scene .nm__pic {
+      height: auto;
+    }
+
     .path__l {
       grid-template-columns: 1fr 1fr;
     }
@@ -708,6 +874,10 @@ import { url } from '../lib/url';
 
     .nm__in {
       padding-top: 270px;
+    }
+
+    .is-scene .nm__in {
+      padding-top: 344px;
     }
 
     .path__l {

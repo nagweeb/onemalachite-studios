@@ -44,6 +44,7 @@ const filters = [
           ))
         }
       </fieldset>
+      <p class="filters__note">Some projects belong to more than one group.</p>
       <p class="sr-only" aria-live="polite" data-work-status></p>
 
       <div class="grid" data-work-grid>
@@ -95,9 +96,15 @@ const filters = [
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin: 0 0 32px;
+    margin: 0 0 12px;
     padding: 0;
     border: 0;
+  }
+
+  .filters__note {
+    margin-bottom: 32px;
+    font-size: 0.9375rem;
+    color: var(--text-2);
   }
 
   /* Rows of unequal halves: 7 and 5, then 5 and 7. A filtered list falls back to even columns */

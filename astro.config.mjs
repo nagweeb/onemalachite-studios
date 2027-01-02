@@ -20,6 +20,8 @@ export default defineConfig({
   // OUT_DIR lets a test build (for example one wired to a mock form endpoint) sit beside the real one
   outDir: process.env.OUT_DIR || './dist',
   trailingSlash: 'ignore',
+  // Old addresses that people may still have. Astro does not add the base to the destination by itself.
+  redirects: { '/web-design': `${BASE_PATH.replace(/\/$/, '')}/` },
   // One entry per page (the base path is otherwise listed with and without its trailing slash), and no 404
   integrations: [sitemap({ filter: (page) => page.endsWith('/') && !page.includes('/404') })],
   image: {

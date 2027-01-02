@@ -356,9 +356,10 @@ export const projects: Project[] = [
 ];
 
 /** How a piece came about, in one line: "Contest entry, game music, 2025" */
+export const typeOf = (p: Project) =>
+  p.relation.toLowerCase().endsWith(p.medium.toLowerCase()) ? p.relation : `${p.relation}, ${p.medium.toLowerCase()}`;
 export const kindOf = (p: Project) => {
-  const what = p.relation.toLowerCase().endsWith(p.medium.toLowerCase()) ? p.relation : `${p.relation}, ${p.medium.toLowerCase()}`;
-  return `${what}, ${p.year}${p.ai ? '. Visuals made with AI' : ''}`;
+  return `${typeOf(p)}, ${p.year}${p.ai ? '. Visuals made with AI' : ''}`;
 };
 
 export const project = (slug: string) => projects.find((p) => p.slug === slug)!;
@@ -686,6 +687,8 @@ export const inquiryRoute = {
 export interface NavLink {
   href: string;
   label: string;
+  /** One line under the label in the desktop menu, where the label alone could be mistaken for another page */
+  note?: string;
 }
 export interface NavItem extends NavLink {
   id: string;
@@ -698,9 +701,9 @@ export const nav: NavItem[] = [
     label: 'Work',
     children: [
       { href: 'work/', label: 'All work' },
-      { href: 'work/?filter=games', label: 'Games' },
-      { href: 'work/?filter=film', label: 'Films' },
-      { href: 'work/?filter=music', label: 'Scores' },
+      { href: 'work/?filter=games', label: 'Games', note: 'The studio’s own game, and a score for another' },
+      { href: 'work/?filter=film', label: 'Films', note: 'A short film and two concept trailers' },
+      { href: 'work/?filter=music', label: 'Scores', note: `${projects.filter((p) => p.categories.includes('music')).length} projects. All ${scores.length} scores are under Music` },
     ],
   },
   { id: 'music', href: 'music/', label: 'Music' },
