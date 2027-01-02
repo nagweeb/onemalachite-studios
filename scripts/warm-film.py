@@ -40,8 +40,9 @@ motes = [dict(x=(rng.uniform(.03, L) if i % 2 else rng.uniform(R, .97)), y=rng.u
 def one(f):
     im = cv2.imread(f'{src}/{f:03d}.png').astype(np.float32)
     p = ((f - 270) % 240) / 240; c = 2 * np.pi * p; come = min(1, f / 70)
+    mist = float(step(60, 150, np.float32(f)))  # after the landscape has come into view
     fog = np.clip(.5 + (A - .5) * np.cos(c) + (B - .5) * np.sin(c), 0, 1)
-    add = tint * (band * fog * come)[..., None]
+    add = tint * (band * fog * mist)[..., None]
     for m in motes:
         t = (p + m['at']) % 1; a = m['a'] * np.sin(np.pi * t) ** 2 * come
         px, py = (m['x'] + m['dx'] * t) * W, (m['y'] + m['dy'] * t) * H; q = int(m['r'] * 4) + 2; ix, iy = int(px), int(py)
