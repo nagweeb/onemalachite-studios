@@ -47,6 +47,7 @@ npm test           # browser tests against dist/, see Tests
 | Listening room and the small "now playing" bar | `src/scripts/room.ts`, `src/scripts/mini.ts` |
 | Colour of each score, taken from its picture | `src/data/tints.json` |
 | Browser tests | `tests/`, `playwright.config.ts` |
+| The stone scene on the About page | `src/scripts/stone.ts`, `src/pages/studio.astro` |
 | Opening film: component, playback | `src/components/Hero.astro`, `src/scripts/opening.ts` |
 | Opening film: 3D scene, its sources, encoding | `art/film.py`, `art/make-sources.py`, `art/source/`, `scripts/encode-film.py` |
 | Design tokens and shared styles | `src/styles/global.css` |
@@ -91,7 +92,9 @@ motion or data saving, or whose connection is slow, get the finished picture ins
 ```bash
 blender -b -P art/film.py -- art/out/film/wide wide 0:509:1 20 2240
 blender -b -P art/film.py -- art/out/film/mid mid 0:509:1 16 1080
-python scripts/encode-film.py art/out/film
+python scripts/warm-film.py wide art/out/warm/wide      # light on the landscape at the sides, mist and dust; no Blender
+python scripts/warm-film.py mid art/out/warm/mid
+python scripts/encode-film.py art/out/warm
 npm run icons      # the social card uses the last picture of the film
 ```
 
