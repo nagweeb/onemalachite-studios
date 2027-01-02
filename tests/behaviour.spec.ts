@@ -341,6 +341,52 @@ test.describe('music and video', () => {
   });
 });
 
+test.describe('behind the name', () => {
+  const at = (page: import('@playwright/test').Page, part: number) =>
+    page.locator('#the-name').evaluate((e, p) => {
+      const top = e.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + ((e as HTMLElement).offsetHeight - innerHeight) * p, behavior: 'instant' });
+    }, part);
+  const close = (page: import('@playwright/test').Page) =>
+    page.locator('#the-name').evaluate((e) => Number(getComputedStyle(e).getPropertyValue('--s')));
+  const quote = (page: import('@playwright/test').Page) =>
+    page.locator('.nm__q').evaluate((e) => Number(getComputedStyle(e).opacity));
+
+  test('scrolling draws back from the bands to the stone, and every word ends up readable', async ({ page }) => {
+    await page.goto('studio/');
+    await at(page, 0);
+    await expect.poll(() => close(page)).toBeGreaterThan(2.5);
+    await at(page, 1);
+    await expect.poll(() => close(page)).toBe(1);
+    await expect.poll(() => quote(page)).toBe(1);
+    await expect(page.locator('.nm__line')).toHaveCSS('opacity', '1');
+  });
+
+  test('reduced motion keeps a still picture at normal height', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('studio/');
+    await expect(page.locator('#the-name')).not.toHaveClass(/is-scene/);
+    expect(await page.locator('#the-name').evaluate((e) => (e as HTMLElement).offsetHeight / innerHeight)).toBeLessThan(1.3);
+    expect(await quote(page)).toBe(1);
+    await expect(page.locator('.nm__line')).toBeVisible();
+  });
+});
+
+test('the old web design address leads home', async ({ page }) => {
+  await page.goto('web-design/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page).not.toHaveURL(/web-design/);
+});
+
+test('every project starts its facts the same way', async ({ page }) => {
+  for (const slug of ['the-price-of-purpose', 'visions-of-victory', 'orbital-periapsis', 'brightwater', 'patterns', 'tethergeist']) {
+    await page.goto(`work/${slug}/`);
+    const labels = await page.locator('.pj-facts dt').allTextContents();
+    expect(labels.slice(0, 2)).toEqual(['Year', 'Type']);
+    expect(labels[2]).toMatch(/role$/);
+  }
+});
+
 test.describe('the walk to the doors', () => {
   const films = (page: import('@playwright/test').Page) => {
     const asked: string[] = [];

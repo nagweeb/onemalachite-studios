@@ -25,6 +25,7 @@ if (scene) {
     const s = START ** (1 - soft(p / 0.86));
     scene.style.setProperty('--s', s.toFixed(4));
     scene.style.setProperty('--face', soft((2.3 - s) / 0.9).toFixed(3));
+    scene.style.setProperty('--line-in', soft((1.1 - s) / 0.09).toFixed(3)); // once the stone has cleared its place
     scene.style.setProperty('--then', soft((p - 0.42) / 0.26).toFixed(3));
   };
   const frame = (time: number) => {

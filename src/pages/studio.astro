@@ -596,6 +596,7 @@ import { url } from '../lib/url';
     --s: 4.4;
     --face: 0;
     --then: 1;
+    --line-in: 1;
     --h: min(60vh, 40vw);
     --w: calc(var(--h) * 0.758);
     --cx: 75%;
@@ -661,6 +662,18 @@ import { url } from '../lib/url';
     opacity: var(--face);
   }
 
+  .is-scene .nm__copy {
+    max-width: min(33rem, 45vw);
+  }
+
+  @media (min-width: 861px) {
+    .is-scene .nm__line {
+      top: calc(50% + var(--header-h) / 2 + var(--h) / 2 + 4px);
+      bottom: auto;
+      opacity: var(--line-in);
+    }
+  }
+
   @media (min-width: 1024px) and (min-height: 640px) {
     .nm.is-scene {
       height: 175vh;
@@ -689,12 +702,6 @@ import { url } from '../lib/url';
 
     .is-scene .nm__then:focus-within {
       opacity: 1;
-    }
-
-    .is-scene .nm__line {
-      top: calc(50% + var(--header-h) / 2 + var(--h) / 2 + 4px);
-      bottom: auto;
-      opacity: var(--face);
     }
   }
 
@@ -822,6 +829,15 @@ import { url } from '../lib/url';
       --cx: 50%;
       --cy: 164px;
       --band: 760px;
+    }
+
+    .is-scene .nm__copy {
+      max-width: 33rem;
+    }
+
+    .nm__in {
+      flex-direction: column;
+      align-items: flex-start;
     }
 
     .nm__line {
